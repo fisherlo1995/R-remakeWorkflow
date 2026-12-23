@@ -66,5 +66,3 @@ T-telaPipeline（讀 Z-005/telaAssets：T-007 生成 → T-008 審計 → T-009 
 `assetCardSpec.md`（構圖鎖＋資產卡規格）｜`promptSpec.md`｜`teardownGuide.md`＋`teardownTemplate.md`｜`swapGuide.md`＋`swapTemplate.md`｜`remakeTemplate.md`｜`optimizationDimensions.md`＋`optimizeTemplate.md`｜`htmlReport.md`
 
 > **時域去拖影（Temporal Latent Upscaler）**：TELA 0.5.26 已接入、預設關閉；僅作 **T-008 審計檢出殘影／拖影或動作過快變形** 的單鏡修復工具，不是流水線階段；詳見 `t7-tela-generate/SKILL.md`「時域去拖影」章節。
-
-<!-- autoSyncTest -->
