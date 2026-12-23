@@ -58,23 +58,23 @@ metadata:
 
 - **Projects 根**＝`fisherlo1995/projects` 倉庫；本機預設 `E:\projects`（`Z_PROJECTS_DIR`／`T_PROJECTS_DIR` 可覆蓋）。
 - 目錄：`<Projects>/<productSlug>/T-001/`（產品級）、`<Projects>/<productSlug>/<videoSlug>/Z-001…Z-005`（視頻級）。
-- 技能本體：`D:\Los-TELA-WebUI-Windows\skills\reavideoskills\R-remakeWorkflow\`（repo：`fisherlo1995/reavideoskills`）。
-- 本機鏡像：`C:\Users\USER\.agents\skills\z-remakeworkflow\`、`C:\Users\USER\AppData\Local\Doubao\User Data\Profile 1\.doubao\agent_mode\workspace\.user_skills\z-remakeworkflow\`（細寫目錄名）。
+- 技能本體：`D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\`（repo：`fisherlo1995/R-remakeWorkflow`）。
+- 本機鏡像：`C:\Users\USER\.agents\skills\r-remakeworkflow\`、`C:\Users\USER\AppData\Local\Doubao\User Data\Profile 1\.doubao\agent_mode\workspace\.user_skills\r-remakeworkflow\`（細寫目錄名）。
 - 環境變數：`Z_PROJECTS_DIR`、`Z_PROJECTS_REPO`、`Z_PROJECTS_REMOTE`。
 
 ### 每一步開始必做（pull）＋完成必做（sync）
 
 ```powershell
 # 開始本步前：拉 GitHub 最新版（回傳 ok:true 才開始）
-node D:\Los-TELA-WebUI-Windows\skills\reavideoskills\R-remakeWorkflow\scripts\z-sync.mjs pull
+node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs pull
 
 # 完成本步後（PASS + HTML 出齊）：commit＋push
-node D:\Los-TELA-WebUI-Windows\skills\reavideoskills\R-remakeWorkflow\scripts\z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x --message "Z 系列：<videoSlug> Step x …"
+node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x --message "Z 系列：<videoSlug> Step x …"
 ```
 
 - 新產品：`z-sync.mjs new-product --product <productSlug>`；同產品新參考視頻：`z-sync.mjs new-video --product <productSlug> --video <videoSlug>`。
 - 狀態檢查：`node …\scripts\z-status.mjs <Projects>/<productSlug>/<videoSlug>`。
-- 技能本體改動後：commit＋push `reavideoskills`，再用 `z-sync.mjs sync-skills --dir <目錄> --prune-prefix z0-,z2-,z3-,z4-,z5-,z- --clean` 同步兩個本機 skills 目錄（同步後 `list-skills` 驗指紋）。
+- 技能本體改動後：commit＋push `R-remakeWorkflow`，再用 `z-sync.mjs sync-skills --dir <目錄> --prune-prefix z0-,z2-,z3-,z4-,z5-,z- --clean` 同步兩個本機 skills 目錄（同步後 `list-skills` 驗指紋）。
 
 ---
 
