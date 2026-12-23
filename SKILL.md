@@ -1,7 +1,7 @@
 ---
 name: R-remakeWorkflow
 version: 3.5.0
-description: Z 系列唯一技能（五步一體，已整合原 z0-remakeWorkflow／z2-videoTeardown／z3-swapPlan／z4-remakeProduction／z5-promptOptimize）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（Z-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，Z-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；對話中只把「台詞清單」交用戶修改，待用戶明確通過，Z-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，Z-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，Z-005；完成後直接進入已合併 T-007／T-008／T-009 的單一 P 技能 `T-telaPipeline`，不再詢問用戶是否進入 P 技能）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「Z 系列怎麼用／下一步／這一步做什麼」時也用此技能。
+description: Z 系列唯一技能（五步一體，已整合原 z0-remakeWorkflow／z2-videoTeardown／z3-swapPlan／z4-remakeProduction／z5-promptOptimize）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（Z-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，Z-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；對話中只把「台詞清單」交用戶修改，待用戶明確通過，Z-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，Z-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，Z-005；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「Z 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
   - Write
@@ -29,7 +29,7 @@ metadata:
 # R-remakeWorkflow — 爆款改編流水線（Z 系列唯一技能）
 
 > 原 `z0-remakeWorkflow`／`z2-videoTeardown`／`z3-swapPlan`／`z4-remakeProduction`／`z5-promptOptimize` 已合併成本技能，舊 5 個 Z 技能已移除。
-> 本技能包辦 Step 1～Step 5；Step 5 完成後**直接進入**已合併 T-007／T-008／T-009 的單一 P 技能：`T-telaPipeline`（無須再詢問用戶是否進入 P 技能）。
+> 本技能包辦 Step 1～Step 5；Step 5 完成後**直接進入**已合併 T-007／T-008／T-009 的單一 T 技能：`T-telaPipeline`（無須再詢問用戶是否進入 T 技能）。
 > 開工前先讀本文件；細節看 `references/`（`assetCardSpec.md`、`promptSpec.md`、`teardownGuide.md`、`swapGuide.md`、`optimizationDimensions.md`、`htmlReport.md`、各 `*Template.md`）。
 
 ---
@@ -43,8 +43,8 @@ metadata:
 | **2** | `Z-002/` | 替換方案 | 列**完整版本方案＋每版總概括**（A／B／C／ABC…：一句講清用什麼取代原片什麼，再列改什麼）＋保留鎖；通過時寫 `selectedBundle`＋`approval.status="approved"` | ⛔ **必須交用戶選擇／說「通過」**，未 approved 不得去 Step 3 |
 | **3** | `Z-003/` | 劇本＋演出台詞 | **只出劇本**：逐鏡沿用原視頻鏡號／時間碼／鏡長；每鏡台詞、speaker、語氣、表情、動作走位、畫面文字；**不出分鏡、不出 compositionLock、不出資產提示詞** | ⛔ **必須用戶修改並明確說「通過」**，寫 `script.json.approval.status="approved"` 才可去 Step 4 |
 | **4** | `Z-004/` | 分鏡＋資產卡（提示詞→生成） | 先寫 `storyboard.json`（逐鏡 `compositionLock`）＋`assets.json` 提示詞（只列重點資產；提示詞只存檔、不在對話中主動發送，生成失敗才單獨發失敗資產的提示詞）；進入 Step 4 後場景／改動道具／角色形象圖＋角色設定圖按提示詞自動用 **seedream 5.5** 生成（角色形象圖生成後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、都無先問用戶提供；角色之前無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成 | ⛔ **先過 Z-003 劇本 Gate**；**角色參考／產品圖缺失時先問用戶，不要擅自生成**；全部生成後交用戶確認才進 Z-005 |
-| **5** | `Z-005/` | 提示詞＋TELA assets | H3 六段式／Seedance 提示詞＋`telaAssets/` 逐鏡素材包＋優化記錄（**留在 Z 技能，不交給 P 技能**） | Step 5 PASS＋sync 後**直接進入 P 技能**（`T-telaPipeline`），不須再問用戶 |
-| 之後 | P 技能（`T-telaPipeline`） | P 技能（T-007→T-008→T-009 合併） | **直接使用合併的 P 技能**讀 `Z-005/telaAssets/`：一采→逐鏡審計→Gate 1→二采→Gate 2→超分→Gate 3→T-009 後期 | 由 P 技能規則；三個人工 Gate 都要當次發母版並等用戶明確「通過」 |
+| **5** | `Z-005/` | 提示詞＋TELA assets | H3 六段式／Seedance 提示詞＋`telaAssets/` 逐鏡素材包＋優化記錄（**留在 Z 技能，不交給 T 技能**） | Step 5 PASS＋sync 後**直接進入 T 技能**（`T-telaPipeline`），不須再問用戶 |
+| 之後 | T 技能（`T-telaPipeline`） | T 技能（T-007→T-008→T-009 合併） | **直接使用合併的 T 技能**讀 `Z-005/telaAssets/`：一采→逐鏡審計→Gate 1→二采→Gate 2→超分→Gate 3→T-009 後期 | 由 T 技能規則；三個人工 Gate 都要當次發母版並等用戶明確「通過」 |
 
 **每步輸出目錄分開，永不混放**：`Z-001`、`Z-002`、`Z-003`、`Z-004`、`Z-005` 各自成一個文件夾；子目錄（`source/`、`rea/`、`originalAssets/`、`assets_src/`、`refs/`、`telaAssets/`）只放在所屬步驟目錄內。`Z-003` 只有劇本檔（`script.json/md/html`）；分鏡 `storyboard.*` 與資產提示詞 `assets.*` 一律放 `Z-004`，不可偷步寫進 `Z-003`。
 
@@ -389,7 +389,7 @@ Z-004/
 
 ## Step 5 — 提示詞＋TELA assets（`Z-005/`）
 
-> **提示詞與 TELA assets 留在 Z 技能內完成**（不推給 P 技能）。合併後的 P 技能 `T-telaPipeline` 只負責讀 `Z-005/telaAssets/` 執行生成、審計與後期。
+> **提示詞與 TELA assets 留在 Z 技能內完成**（不推給 T 技能）。合併後的 T 技能 `T-telaPipeline` 只負責讀 `Z-005/telaAssets/` 執行生成、審計與後期。
 
 ### 輸入
 - `Z-004/storyboard.json`、`Z-004/assets.json`＋`refs/`、`Z-002/swapPlan.json`（`selectedBundle`）。
@@ -421,7 +421,7 @@ Z-005/
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\z-check-prompts.mjs <…>/Z-005` → PASS（Z5-G1…G12）。
 7. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-005 --message "Z-005 提示詞＋telaAssets"`。
-8. **直接進入 P 技能**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 P 技能**；不得分開叫用 `t7-tela-generate`／`t8-tela-audit`／`t9-tela-sound-cover`。P 技能的三個人工 Gate（一采／二采／超分）仍須當次將母版發用戶並等明確「通過」。
+8. **直接進入 T 技能**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 T 技能**；不得分開叫用 `t7-tela-generate`／`t8-tela-audit`／`t9-tela-sound-cover`。T 技能的三個人工 Gate（一采／二采／超分）仍須當次將母版發用戶並等明確「通過」。
 
 ### 自檢
 - [ ] `segments.json` shots 覆蓋 `Z-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
@@ -434,8 +434,8 @@ Z-005/
 
 ## 交接（Step 5 之後）
 
-- **直接進入（硬性）**：Step 5 PASS＋sync 後，直接進入 P 技能開始生成，不再詢問「是否進入 P 技能？」。
-- **P 技能（`T-telaPipeline`，T-007＋T-008＋T-009 已合併）**：**直接使用本合併技能**，讀 `<Projects>/<productSlug>/<videoSlug>/Z-005/telaAssets/`，由同一入口依序完成：T-007 一采→T-008 逐鏡逐幀審計→Gate 1 `master_first.mp4` 發用戶確認→二采→審計→Gate 2→超分→審計→Gate 3→自動接續 T-009 後期。**不要分開叫用 t7／t8／t9 原技能。**
+- **直接進入（硬性）**：Step 5 PASS＋sync 後，直接進入 T 技能開始生成，不再詢問「是否進入 T 技能？」。
+- **T 技能（`T-telaPipeline`，T-007＋T-008＋T-009 已合併）**：**直接使用本合併技能**，讀 `<Projects>/<productSlug>/<videoSlug>/Z-005/telaAssets/`，由同一入口依序完成：T-007 一采→T-008 逐鏡逐幀審計→Gate 1 `master_first.mp4` 發用戶確認→二采→審計→Gate 2→超分→審計→Gate 3→自動接續 T-009 後期。**不要分開叫用 t7／t8／t9 原技能。**
 - 回退：T-008 發現提示詞問題 → 改 `Z-005`（重跑 z-check-prompts）→ 重抽；若替換內容出錯 → 返 `Z-002` 重新過用戶 Gate。
 
 | 從 | 到 | 讀什麼 |
@@ -444,7 +444,7 @@ Z-005/
 | Step 2 | Step 3 | `Z-002/swapPlan.json`（`approval.status="approved"`＋`selectedBundle`＋總概括） |
 | Step 3 | Step 4 | `Z-003/script.json`（`approval.status="approved"`）＋`script.md/html` |
 | Step 4 | Step 5 | `Z-004/storyboard.json`＋`Z-004/assets.json`＋`refs/` |
-| Step 5 | P 技能 | `Z-005/telaAssets/`（用 `T-telaPipeline`） |
+| Step 5 | T 技能 | `Z-005/telaAssets/`（用 `T-telaPipeline`） |
 
 ---
 
@@ -467,7 +467,7 @@ Z-005/
 ├── Z-003/  script.json/md/html（劇本＋演出台詞，無分鏡／資產提示詞）
 ├── Z-004/  storyboard.md/json/html｜assets.md/json/html｜assets_src/｜refs/
 ├── Z-005/  videoPrompts.json/html｜h3Prompts.md/html｜optimizationLog.*｜promptDiff.md｜optimizationReport.html｜telaAssets/
-├── T-007/  …（P 技能產物）
+├── T-007/  …（T 技能產物）
 ├── T-008/  …
 └── T-009/  …
 ```
