@@ -74,7 +74,7 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync -
 
 - 新產品：`z-sync.mjs new-product --product <productSlug>`；同產品新參考視頻：`z-sync.mjs new-video --product <productSlug> --video <videoSlug>`。
 - 狀態檢查：`node …\scripts\z-status.mjs <Projects>/<productSlug>/<videoSlug>`。
-- 技能本體改動後：commit＋push `R-remakeWorkflow`，再用 `z-sync.mjs sync-skills --dir <目錄> --prune-prefix z0-,z2-,z3-,z4-,z5-,z- --clean` 同步兩個本機 skills 目錄（同步後 `list-skills` 驗指紋）。
+- 技能本體改動後：commit＋push `R-remakeWorkflow`，再把技能內容複製到兩個本機鏡像目錄（`C:\Users\USER\.agents\skills\r-remakeworkflow\` 與 Profile 1 `.user_skills\r-remakeworkflow\`，排除 `.git`）。
 
 ---
 
