@@ -1,0 +1,486 @@
+#!/usr/bin/env node
+// R-remakeWorkflow Step 5 提示詞與 TELA assets 質量門（零依賴）
+// 用法：node z-check-prompts.mjs <Z-005 目錄>
+
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
+
+const SIX = ['subject_definitions:', 'summary:', 'retention_analysis:', 'detailed_description:', 'overall_soundscape:', 'non_diegetic_music:'];
+const str = v => typeof v === 'string' && v.trim().length > 0;
+const num = v => typeof v === 'number' && Number.isFinite(v);
+const arr = v => Array.isArray(v);
+
+function alignFrames(frames) { return 5 + 17 * Math.max(0, Math.round((frames - 5) / 17)); }
+const FPS = 24, MIN_FRAMES = 5, MAX_SEGMENT_FRAMES = 1440;
+function alignFramesSec(span) {
+  const raw = Math.round(Number(span) * FPS);
+  return Math.max(MIN_FRAMES, MIN_FRAMES + 17 * Math.round((raw - MIN_FRAMES) / 17));
+}
+function isPerShot(seg) { return Boolean(seg && (seg.mode === 'perShot' || (Array.isArray(seg.shots) && seg.shots.length))); }
+function segmentLetter(index) {
+  let n = index; let s = '';
+  do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
+  return s;
+}
+// 平均分段：最少段數、每段 Σframes < 1440（<60 秒）、切點只在分鏡邊界、先最小化最大段長再最小化平方和
+function partitionFrames(frames) {
+  const n = frames.length;
+  const prefix = [0];
+  for (let i = 0; i < n; i++) prefix.push(prefix[i] + frames[i]);
+  const sum = (a, b) => prefix[b] - prefix[a];
+  const dp = Array(n + 1).fill(null);
+  dp[0] = { segs: 0, max: 0, sq: 0, cuts: [] };
+  for (let i = 1; i <= n; i++) {
+    for (let j = 0; j < i; j++) {
+      if (!dp[j]) continue;
+      const s = sum(j, i);
+      if (s >= MAX_SEGMENT_FRAMES) continue;
+      const cand = { segs: dp[j].segs + 1, max: Math.max(dp[j].max, s), sq: dp[j].sq + s * s, cuts: [...dp[j].cuts, [j, i]] };
+      const cur = dp[i];
+      if (!cur || cand.segs < cur.segs || (cand.segs === cur.segs && cand.max < cur.max)
+        || (cand.segs === cur.segs && cand.max === cur.max && cand.sq < cur.sq)) dp[i] = cand;
+    }
+  }
+  return dp[n] ? dp[n].cuts : null;
+}
+
+// 電影式逐鏡模式（shots[]／mode:"perShot"）
+function checkPerShot(dir, tela, seg, chk) {
+  const shots = (Array.isArray(seg.shots) ? seg.shots : []).slice().sort((a, b) => Number(a.startSec ?? 0) - Number(b.startSec ?? 0));
+
+  // Z5-G1
+  chk('Z5-G1', ['z004-tela-assets.v1', 'z004-tela-assets.v2'].includes(seg.schema) && seg.mode === 'perShot'
+    && str(seg.aspect) && num(seg.totalDurationSec) && seg.totalDurationSec > 0 && shots.length >= 1,
+    `segments.json schema／mode=perShot／aspect／totalDurationSec／shots（shots=${shots.length}）`);
+
+  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ T-007 平均分段 <60 秒（切點只在分鏡邊界）
+  let g2 = shots.length >= 1;
+  const g2notes = [];
+  let prevEnd = 0;
+  for (const s of shots) {
+    const span = Number(s.endSec ?? 0) - Number(s.startSec ?? 0);
+    if (!(span > 0)) { g2 = false; g2notes.push(`${s.shotId || s.code} 時間跨度非正`); }
+    if (Math.abs(Number(s.startSec ?? -1) - prevEnd) > 0.01) { g2 = false; g2notes.push(`${s.shotId || s.code} 起點不接上一鏡`); }
+    if (s.timelineDurationSec !== undefined && Math.abs(Number(s.timelineDurationSec) - span) > 0.02) { g2 = false; g2notes.push(`${s.shotId || s.code} timelineDurationSec≠span`); }
+    const expect = alignFramesSec(span);
+    if (Number(s.frames) !== expect) { g2 = false; g2notes.push(`${s.shotId || s.code} frames=${s.frames}≠${expect}`); }
+    const dur = Number((Number(s.frames) / FPS).toFixed(3));
+    if (Math.abs(Number(s.durationSec ?? dur) - dur) > 0.03) { g2 = false; g2notes.push(`${s.shotId || s.code} durationSec≠frames/24`); }
+    if (s.alignedSec !== undefined && Math.abs(Number(s.alignedSec) - dur) > 0.03) { g2 = false; g2notes.push(`${s.shotId || s.code} alignedSec≠frames/24`); }
+    if (!/^[A-Z]+\d+$/.test(String(s.code || ''))) { g2 = false; g2notes.push(`${s.shotId || '?'} code 無效（需 A1、A2…）`); }
+    prevEnd = Number(s.endSec);
+  }
+  if (shots.length && Math.abs(Number(shots[0].startSec) - 0) > 0.01) { g2 = false; g2notes.push('首鏡不是 0 起'); }
+  if (shots.length && Math.abs(prevEnd - Number(seg.totalDurationSec)) > 0.15) { g2 = false; g2notes.push('末鏡 endSec 與 totalDurationSec 不一致'); }
+
+  const cuts = shots.length ? partitionFrames(shots.map(s => Number(s.frames))) : null;
+  let groups = [];
+  if (!cuts) { g2 = false; g2notes.push('無法平均分段（每段需 <60 秒）'); }
+  else {
+    groups = cuts.map(([a, b], segIdx) => ({
+      id: segmentLetter(segIdx),
+      shotCodes: shots.slice(a, b).map((_, k) => `${segmentLetter(segIdx)}${k + 1}`),
+      shotIds: shots.slice(a, b).map(s => s.shotId),
+      frames: shots.slice(a, b).reduce((x, s) => x + Number(s.frames), 0),
+      startSec: Number(shots[a].startSec), endSec: Number(shots[b - 1].endSec),
+      alignedSec: Number((shots.slice(a, b).reduce((x, s) => x + Number(s.frames), 0) / FPS).toFixed(3)),
+    }));
+    groups.forEach((g, segIdx) => {
+      shots.slice(cuts[segIdx][0], cuts[segIdx][1]).forEach((s, k) => {
+        if (s.code !== g.shotCodes[k]) { g2 = false; g2notes.push(`${s.shotId || '?'} code=${s.code} 應為 ${g.shotCodes[k]}`); }
+        if (s.segment !== undefined && s.segment !== g.id) { g2 = false; g2notes.push(`${s.shotId || '?'} segment=${s.segment} 應為 ${g.id}`); }
+      });
+    });
+  }
+  if (Array.isArray(seg.segments) && seg.segments.length) {
+    if (groups.length && seg.segments.length !== groups.length) { g2 = false; g2notes.push(`segments 數=${seg.segments.length}≠計算值 ${groups.length}`); }
+    seg.segments.forEach((sg, i) => {
+      const g = groups[i];
+      if (!g) return;
+      const sid = String(sg.id ?? sg.segId ?? '');
+      if (sid !== g.id) { g2 = false; g2notes.push(`segments[${i}] id=${sid}≠${g.id}`); }
+      if (arr(sg.shotCodes) && sg.shotCodes.join(',') !== g.shotCodes.join(',')) { g2 = false; g2notes.push(`段 ${g.id} shotCodes 不一致`); }
+      if (arr(sg.shotIds) && sg.shotIds.join(',') !== g.shotIds.join(',')) { g2 = false; g2notes.push(`段 ${g.id} shotIds 不一致`); }
+      const sf = Number(sg.frames ?? 0);
+      if (sf && sf !== g.frames) { g2 = false; g2notes.push(`段 ${g.id} frames=${sf}≠${g.frames}`); }
+      if (Number(sg.frames ?? 0) >= MAX_SEGMENT_FRAMES) { g2 = false; g2notes.push(`段 ${g.id} 幀數 ≥1440（≥60 秒）`); }
+      const sd = Number(sg.durationSec ?? sg.alignedSec ?? 0);
+      if (sd && Math.abs(sd - g.alignedSec) > 0.03) { g2 = false; g2notes.push(`段 ${g.id} durationSec=${sd}≠${g.alignedSec}`); }
+    });
+  } else {
+    g2notes.push('未提供 segments[]（自動分段摘要可由 shots 推導）');
+  }
+  chk('Z5-G2', g2, `逐鏡 17k+5 對齊（無 ≥5 秒下限）、A1…/B1… 命名、平均分段每段 <60 秒（${g2notes.join('；') || 'ok'}）`);
+
+  // Z5-G3 逐鏡覆蓋 storyboard
+  let g3 = shots.length >= 1 && shots.every(s => str(s.shotId));
+  const g3notes = [];
+  const ids = shots.map(s => s.shotId);
+  if (new Set(ids).size !== ids.length) { g3 = false; g3notes.push('shotId 重複'); }
+  const sb = existsSync(join(dirname(dir), 'Z-003', 'storyboard.json')) ? readJson(join(dirname(dir), 'Z-003', 'storyboard.json')) : undefined;
+  if (sb && arr(sb.shots)) {
+    if (shots.length !== sb.shots.length) { g3 = false; g3notes.push(`鏡數 ${shots.length}≠storyboard ${sb.shots.length}`); }
+    sb.shots.forEach((x, i) => {
+      const s = shots[i];
+      if (!s) return;
+      if (s.shotId !== x.id) { g3 = false; g3notes.push(`第${i + 1}鏡 id=${s.shotId}≠${x.id}`); }
+      if (Math.abs(Number(s.startSec) - Number(x.startSec)) > 0.02 || Math.abs(Number(s.endSec) - Number(x.endSec)) > 0.02) { g3 = false; g3notes.push(`${x.id} 時間碼不一致`); }
+    });
+  } else g3notes.push('未見 storyboard.json（略過逐鏡對帳）');
+  chk('Z5-G3', g3, `逐鏡 shotId 覆蓋 storyboard 不重不漏（${g3notes.join('；') || 'ok'}）`);
+
+  // Z5-G4 每鏡 promptFile 六段式、只有 [Shot 1]、無時間碼
+  let g4 = shots.length >= 1;
+  const g4notes = [];
+  for (const s of shots) {
+    const pf = s.promptFile ? join(tela, s.promptFile) : '';
+    if (!pf || !existsSync(pf)) { g4 = false; g4notes.push(`${s.code} 缺 promptFile`); continue; }
+    const text = readFileSync(pf, 'utf8');
+    if (!sixOk(text)) { g4 = false; g4notes.push(`${s.code} 六段式不符`); continue; }
+    if (!text.includes('[Shot 1]')) { g4 = false; g4notes.push(`${s.code} 無 [Shot 1]`); }
+    if (/\[Shot\s+(?:[2-9]|\d{2,})\]/.test(text)) { g4 = false; g4notes.push(`${s.code} 出現 [Shot 2+]（應一鏡一條）`); }
+    if (/\bAt\s+\d{2}:\d{2}\.\d{3}/.test(text)) { g4 = false; g4notes.push(`${s.code} 出現時間碼`); }
+  }
+  chk('Z5-G4', g4, `每鏡 promptFile 存在且含 H3 六段式＋單一 [Shot 1]（${g4notes.join('；') || 'ok'}）`);
+
+  // Z5-G5 每鏡 refs 1–9、檔案存在、<Picture N> 對得上；同一 T-007 段所有鏡 refs 必須同組同序
+  let g5 = shots.length >= 1; const g5notes = [];
+  const segRefs = new Map();
+  for (const s of shots) {
+    const refs = arr(s.refs) ? s.refs : [];
+    if (refs.length < 1 || refs.length > 9) { g5 = false; g5notes.push(`${s.code} refs=${refs.length}（需 1–9）`); }
+    if (new Set(refs).size !== refs.length) { g5 = false; g5notes.push(`${s.code} refs 重複`); }
+    if (s.segment) {
+      const key = refs.join('|');
+      if (!segRefs.has(s.segment)) segRefs.set(s.segment, { key, code: s.code });
+      else if (segRefs.get(s.segment).key !== key) {
+        g5 = false;
+        g5notes.push(`${s.code} 與同段 ${s.segment}（${segRefs.get(s.segment).code}）refs 不同組／不同序（T-007 storyboard 需同段共用同一組 refs）`);
+      }
+    }
+    for (const rf of refs) if (!existsSync(join(tela, 'refs', rf))) { g5 = false; g5notes.push(`${s.code} 缺 refs/${rf}`); }
+    const pf = s.promptFile ? join(tela, s.promptFile) : '';
+    if (existsSync(pf)) {
+      const text = readFileSync(pf, 'utf8');
+      const pics = [...text.matchAll(/<Picture\s+(\d+)>/g)].map(m => Number(m[1]));
+      if (pics.length && Math.max(...pics) > refs.length) { g5 = false; g5notes.push(`${s.code} <Picture ${Math.max(...pics)}> > refs(${refs.length})`); }
+      const dOpen = (text.match(/<d>/g) || []).length, dClose = (text.match(/<\/d>/g) || []).length;
+      if (dOpen !== dClose) { g5 = false; g5notes.push(`${s.code} <d> 不成對`); }
+    }
+  }
+  chk('Z5-G5', g5, `每鏡 refs 1–9、檔案存在、<Picture N> 對得上（${g5notes.join('；') || 'ok'}）`);
+
+  // Z5-G6 負向詞
+  const np = join(tela, 'prompts', 'np.txt');
+  const npOk = existsSync(np) && readFileSync(np, 'utf8').trim().length > 0;
+  const ng = seg.globalNegativePrompt || {};
+  chk('Z5-G6', npOk && str(ng.cn) && str(ng.en), 'np.txt 非空、globalNegativePrompt CN／EN 非空');
+
+  // Z5-G7 videoPrompts.json（逐鏡 shots[]）
+  let g7 = true; const g7notes = ['未見 videoPrompts.json（略過）'];
+  const vpFile = join(dir, 'videoPrompts.json');
+  if (existsSync(vpFile)) {
+    const vp = readJson(vpFile);
+    g7notes.length = 0;
+    g7 = Boolean(vp) && arr(vp.shots) && vp.shots.length === shots.length;
+    if (g7) {
+      vp.shots.forEach((v, i) => {
+        const s = shots[i];
+        if (v.code !== s.code || v.shotId !== s.shotId) { g7 = false; g7notes.push(`index${i} code／shotId 不一致`); }
+        if (!str(v.seedance) || !v.seedance.trimStart().startsWith('時長：')) { g7 = false; g7notes.push(`${v.code} seedance 首行非「時長：」`); }
+        if (!v.h3 || !sixOk(v.h3.cn) || !sixOk(v.h3.en)) { g7 = false; g7notes.push(`${v.code} h3.cn/en 六段式不符`); }
+        if (!arr(v.dialogueFlow)) { g7 = false; g7notes.push(`${v.code} 缺 dialogueFlow`); }
+        if (!str(v.content)) { g7 = false; g7notes.push(`${v.code} 缺 content`); }
+      });
+    } else g7notes.push('vp.shots 數量／結構不符（逐鏡模式需 shots[]）');
+  }
+  chk('Z5-G7', g7, `videoPrompts.json 逐鏡對應（${g7notes.join('；') || 'ok'}）`);
+
+  // Z5-G8 storyboard vs Z-003
+  let g8 = true; const g8notes = [];
+  if (sb && arr(sb.shots)) {
+    const swapFile = join(dirname(dir), 'Z-002', 'swapPlan.json');
+    if (existsSync(swapFile)) {
+      const sw = readJson(swapFile);
+      const cards = arr(sw?.shotCards) ? sw.shotCards : [];
+      g8 = sb.shots.length === cards.length;
+      for (let i = 0; i < Math.min(sb.shots.length, cards.length); i++) {
+        const a = sb.shots[i], b = cards[i];
+        if (a.id !== b.shot || Math.abs(a.startSec - b.startSec) > 0.01 || Math.abs(a.endSec - b.endSec) > 0.01) { g8 = false; g8notes.push(`${a.id} 時間碼不一致`); }
+        if (a.shotSize !== b.keep?.shotSize || a.camera !== b.keep?.camera) { g8 = false; g8notes.push(`${a.id} 景別／運鏡不一致`); }
+      }
+    } else g8notes.push('未見 Z-002 swapPlan.json（略過鎖定對帳）');
+    // storyboard 時間碼以原片為準；segments 另有 17k+5 對齊，totalDuration 只作寬鬆提醒\n    if (Math.abs((sb.totalDurationSec ?? -1) - seg.totalDurationSec) > 2) { g8notes.push('提示：storyboard totalDuration 與 segments 相差 >2 秒（對齊差異）'); }
+  } else g8notes.push('未見 storyboard.json（略過）');
+  chk('Z5-G8', g8, `storyboard 與 Z-002 鎖定一致（${g8notes.join('；') || 'ok'}）`);
+
+  // Z5-G9 assets.json
+  let g9 = true; const g9notes = ['未見 assets.json（略過）'];
+  const assetsFile = join(dirname(dir), 'Z-004', 'assets.json');
+  if (existsSync(assetsFile)) {
+    const a = readJson(assetsFile);
+    const list = arr(a?.assets) ? a.assets : [];
+    g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
+    g9notes.length = 0;
+    for (const x of list) {
+      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'Z-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
+    }
+  }
+  chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
+
+  // Z5-G12 用戶確認 Gate（Step 4 資產卡通過）— 只做狀態核對；詳細 lineage 由 z-check-assets.mjs 負責
+  let g12 = true; let g12notes = ['未見 assets.json（略過）'];
+  if (existsSync(assetsFile)) {
+    const a = readJson(assetsFile);
+    const ua = a?.userApproval;
+    g12notes.length = 0;
+    g12 = Boolean(ua && ua.status === 'approved' && str(ua.approvedAt) && ua.characterApproved === true);
+    if (!g12) g12notes.push('缺 assets.json.userApproval（需 status:"approved"、approvedAt、characterApproved:true）');
+  }
+  chk('Z5-G12', g12, `Step 4 用戶確認 Gate（${g12notes.join('；') || 'ok'}）`);
+
+  // Z5-G10 人讀檔（Z-005 目錄）
+  let g10 = true; let g10msg = '（非 Z-005 目錄，略過）';
+  if (basename(dir) === 'Z-005') {
+    const need = ['h3Prompts.md', 'videoPrompts.json'];
+    const missing = need.filter(f => !existsSync(join(dir, f)));
+    g10 = missing.length === 0;
+    g10msg = missing.length ? `缺 ${missing.join('、')}` : 'h3Prompts.md／videoPrompts.json 存在';
+  }
+  chk('Z5-G10', g10, g10msg);
+
+  // Z5-G11 HTML 報告
+  const baseDir = basename(dir);
+  if (baseDir === 'Z-004') {
+    const htmls = ['script.html', 'storyboard.html', 'assets.html', 'h3Prompts.html', 'videoPrompts.html'];
+    const notes = []; let g11 = true;
+    for (const f of htmls) {
+      const p = join(dir, f);
+      if (!existsSync(p)) { g11 = false; notes.push(`缺 ${f}`); continue; }
+      const st = statSync(p); const t = readFileSync(p, 'utf8').toLowerCase();
+      if (st.size < 2000 || !t.includes('<html') || !t.includes('</html>')) { g11 = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`); }
+    }
+    chk('Z5-G11', g11, `Z-004 五份 HTML 齊（${notes.join('；') || 'ok'}）`);
+  } else if (baseDir === 'Z-005') {
+    const htmls = ['optimizationReport.html', 'h3Prompts.html'];
+    const notes = []; let ok = true;
+    for (const f of htmls) {
+      const p = join(dir, f);
+      if (!existsSync(p)) { ok = false; notes.push(`缺 ${f}`); continue; }
+      const st = statSync(p); const t = readFileSync(p, 'utf8').toLowerCase();
+      if (st.size < 2000 || !t.includes('<html') || !t.includes('</html>')) { ok = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`); }
+    }
+    chk('Z5-H1', ok, `Z-005 HTML 齊（optimizationReport.html／h3Prompts.html）（${notes.join('；') || 'ok'}）`);
+  }
+}
+
+function sixOk(text) {
+  if (!str(text)) return false;
+  const t = text.replace(/^\uFEFF/, '').trimStart();
+  if (!t.startsWith(SIX[0])) return false;
+  let last = -1;
+  for (const key of SIX) {
+    const idx = t.indexOf(key);
+    if (idx < 0 || idx <= last) return false;
+    last = idx;
+  }
+  return true;
+}
+
+function readJson(file) {
+  try { return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch { return undefined; }
+}
+
+function main() {
+  const arg = process.argv[2];
+  if (!arg) { console.error('用法：node z-check-prompts.mjs <Z-005 目錄>'); process.exit(2); }
+  const dir = resolve(arg);
+  const tela = join(dir, 'telaAssets');
+  const segFile = join(tela, 'segments.json');
+  if (!existsSync(segFile)) { console.log(`FAIL: 找不到 ${segFile}`); process.exit(1); }
+
+  const fails = [], pass = [];
+  const chk = (id, cond, msg) => (cond ? pass : fails).push(`${id} ${msg}`);
+
+  const seg = readJson(segFile);
+  if (!seg) { console.log('FAIL: segments.json 解析失敗'); process.exit(1); }
+
+  // 電影式逐鏡模式（Z-004 新格式：mode:"perShot"＋shots[]；舊 15 秒 segments 相容）
+  if (isPerShot(seg)) {
+    checkPerShot(dir, tela, seg, chk);
+    for (const p of pass) console.log(`PASS  ${p}`);
+    for (const f of fails) console.log(`FAIL  ${f}`);
+    console.log(`\n結果：${fails.length ? `FAIL（${fails.length} 項）` : 'PASS'}`);
+    process.exit(fails.length ? 1 : 0);
+  }
+
+  // Z5-G1
+  chk('Z5-G1', seg.schema === 'z004-tela-assets.v1' && str(seg.aspect) && num(seg.totalDurationSec) && seg.totalDurationSec > 0 && arr(seg.segments) && seg.segments.length >= 1,
+    `segments.json schema／aspect／totalDurationSec／segments（segments=${(seg.segments || []).length}）`);
+
+  const segs = arr(seg.segments) ? seg.segments : [];
+
+  // Z5-G2 時間與 frames
+  let g2 = segs.length >= 1;
+  const g2notes = [];
+  let prevEnd = 0;
+  for (const s of segs) {
+    const span = (s.endSec ?? 0) - (s.startSec ?? 0);
+    if (Math.abs((s.startSec ?? -1) - prevEnd) > 0.01) g2 = false;
+    if (Math.abs((s.timelineDurationSec ?? span) - span) > 0.01) g2 = false;
+    if ((s.timelineDurationSec ?? 0) < 5 || (s.durationSec ?? 0) < 5) { g2 = false; g2notes.push(`${s.segId} <5s`); }
+    const expect = alignFrames(Math.round((s.durationSec ?? 0) * 24));
+    if ((s.frames ?? -1) !== expect) { g2 = false; g2notes.push(`${s.segId} frames=${s.frames}≠${expect}`); }
+    prevEnd = s.endSec;
+  }
+  if (segs.length && Math.abs(prevEnd - seg.totalDurationSec) > 0.15) g2 = false;
+  if (segs.length && Math.abs((segs[0].startSec ?? -1) - 0) > 0.01) g2 = false;
+  chk('Z5-G2', g2, `分段連續、≥5 秒、frames 對齊 17k+5（${g2notes.join('；') || 'ok'}）`);
+
+  // Z5-G3 shot coverage
+  const sb = existsSync(join(dirname(dir), 'Z-003', 'storyboard.json')) ? readJson(join(dirname(dir), 'Z-003', 'storyboard.json')) : undefined;
+  const covered = segs.flatMap(s => arr(s.shotIds) ? s.shotIds : []);
+  const dup = covered.filter((x, i) => covered.indexOf(x) !== i);
+  let g3 = segs.every(s => arr(s.shotIds) && s.shotIds.length >= 1) && dup.length === 0;
+  if (sb && arr(sb.shots)) {
+    const all = sb.shots.map(x => x.id);
+    g3 = g3 && all.length === covered.length && all.every(id => covered.includes(id));
+  }
+  chk('Z5-G3', g3, `每段 shotIds 非空、全段覆蓋 storyboard 不重不漏（covered=${covered.length}${dup.length ? `，重複：${dup.join(',')}` : ''}）`);
+
+  // Z5-G4 promptFile 六段式
+  let g4 = segs.length >= 1;
+  const g4notes = [];
+  for (const s of segs) {
+    const pf = s.promptFile ? join(tela, s.promptFile) : '';
+    if (!pf || !existsSync(pf)) { g4 = false; g4notes.push(`${s.segId} 缺 promptFile`); continue; }
+    const text = readFileSync(pf, 'utf8');
+    if (!sixOk(text)) { g4 = false; g4notes.push(`${s.segId} 六段式不符`); continue; }
+    if (!text.includes('[Shot 1]')) { g4 = false; g4notes.push(`${s.segId} 無 [Shot 1]`); }
+  }
+  chk('Z5-G4', g4, `每段 promptFile 存在且含 H3 六段式＋[Shot 1]（${g4notes.join('；') || 'ok'}）`);
+
+  // Z5-G5 refs
+  let g5 = true; const g5notes = [];
+  for (const s of segs) {
+    const refs = arr(s.refs) ? s.refs : [];
+    if (refs.length > 9) { g5 = false; g5notes.push(`${s.segId} refs=${refs.length}>9`); }
+    for (const rf of refs) if (!existsSync(join(tela, 'refs', rf))) { g5 = false; g5notes.push(`${s.segId} 缺 refs/${rf}`); }
+    const pf = s.promptFile ? join(tela, s.promptFile) : '';
+    if (existsSync(pf)) {
+      const text = readFileSync(pf, 'utf8');
+      const pics = [...text.matchAll(/<Picture\s+(\d+)>/g)].map(m => Number(m[1]));
+      if (pics.length && Math.max(...pics) > refs.length) { g5 = false; g5notes.push(`${s.segId} <Picture ${Math.max(...pics)}> > refs(${refs.length})`); }
+      const dOpen = (text.match(/<d>/g) || []).length, dClose = (text.match(/<\/d>/g) || []).length;
+      if (dOpen !== dClose) { g5 = false; g5notes.push(`${s.segId} <d> 不成對`); }
+    }
+  }
+  chk('Z5-G5', g5 && segs.length >= 1, `每段 refs ≤9、檔案存在、<Picture N> 對得上（${g5notes.join('；') || 'ok'}）`);
+
+  // Z5-G6 負向詞
+  const np = join(tela, 'prompts', 'np.txt');
+  const npOk = existsSync(np) && readFileSync(np, 'utf8').trim().length > 0;
+  const ng = seg.globalNegativePrompt || {};
+  chk('Z5-G6', npOk && str(ng.cn) && str(ng.en), 'np.txt 非空、globalNegativePrompt CN／EN 非空');
+
+  // Z5-G7 videoPrompts.json
+  let g7 = true; const g7notes = ['未見 videoPrompts.json（略過）'];
+  const vpFile = join(dir, 'videoPrompts.json');
+  if (existsSync(vpFile)) {
+    const vp = readJson(vpFile);
+    g7 = Boolean(vp) && arr(vp.segments) && vp.segments.length === segs.length;
+    g7notes.length = 0;
+    if (g7) {
+      vp.segments.forEach((v, i) => {
+        const s = segs[i];
+        if (v.segId !== s.segId) { g7 = false; g7notes.push(`index${i} segId 不一致`); }
+        if (!str(v.seedance) || !v.seedance.trimStart().startsWith('時長：')) { g7 = false; g7notes.push(`${v.segId} seedance 首行非「時長：」`); }
+        if (!v.h3 || !sixOk(v.h3.cn) || !sixOk(v.h3.en)) { g7 = false; g7notes.push(`${v.segId} h3.cn/en 六段式不符`); }
+        if (!arr(v.dialogueFlow)) { g7 = false; g7notes.push(`${v.segId} 缺 dialogueFlow`); }
+      });
+    } else g7notes.push('segments 數量／結構不符');
+  }
+  chk('Z5-G7', g7, `videoPrompts.json 對應（${g7notes.join('；') || 'ok'}）`);
+
+  // Z5-G8 storyboard vs Z-003
+  let g8 = true; const g8notes = [];
+  if (sb && arr(sb.shots)) {
+    const swapFile = join(dirname(dir), 'Z-002', 'swapPlan.json');
+    if (existsSync(swapFile)) {
+      const sw = readJson(swapFile);
+      const cards = arr(sw?.shotCards) ? sw.shotCards : [];
+      g8 = sb.shots.length === cards.length;
+      for (let i = 0; i < Math.min(sb.shots.length, cards.length); i++) {
+        const a = sb.shots[i], b = cards[i];
+        if (a.id !== b.shot || Math.abs(a.startSec - b.startSec) > 0.01 || Math.abs(a.endSec - b.endSec) > 0.01) { g8 = false; g8notes.push(`${a.id} 時間碼不一致`); }
+        if (a.shotSize !== b.keep?.shotSize || a.camera !== b.keep?.camera) { g8 = false; g8notes.push(`${a.id} 景別／運鏡不一致`); }
+      }
+    } else g8notes.push('未見 Z-002 swapPlan.json（略過鎖定對帳）');
+    // storyboard 時間碼以原片為準；segments 另有 17k+5 對齊，totalDuration 只作寬鬆提醒\n    if (Math.abs((sb.totalDurationSec ?? -1) - seg.totalDurationSec) > 2) { g8notes.push('提示：storyboard totalDuration 與 segments 相差 >2 秒（對齊差異）'); }
+  } else g8notes.push('未見 storyboard.json（略過）');
+  chk('Z5-G8', g8, `storyboard 與 Z-002 鎖定一致（${g8notes.join('；') || 'ok'}）`);
+
+  // Z5-G9 assets.json
+  let g9 = true; const g9notes = ['未見 assets.json（略過）'];
+  const assetsFile = join(dirname(dir), 'Z-004', 'assets.json');
+  if (existsSync(assetsFile)) {
+    const a = readJson(assetsFile);
+    const list = arr(a?.assets) ? a.assets : [];
+    g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
+    g9notes.length = 0;
+    for (const x of list) {
+      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'Z-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
+    }
+  }
+  chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
+
+  // Z5-G10 人讀檔（Z-005 目錄）
+  let g10 = true; let g10msg = '（非 Z-005 目錄，略過）';
+  if (basename(dir) === 'Z-005') {
+    const need = ['h3Prompts.md', 'videoPrompts.json'];
+    const missing = need.filter(f => !existsSync(join(dir, f)));
+    g10 = missing.length === 0;
+    g10msg = missing.length ? `缺 ${missing.join('、')}` : 'h3Prompts.md／videoPrompts.json 存在';
+  }
+  chk('Z5-G10', g10, g10msg);
+
+  // Z5-G11：Z-004 五份 HTML 報告（必做；只在 Z-004 目錄檢查）
+  const baseDir = basename(dir);
+  if (baseDir === 'Z-004') {
+    const htmls = ['script.html', 'storyboard.html', 'assets.html', 'h3Prompts.html', 'videoPrompts.html'];
+    const notes = [];
+    let g11 = true;
+    for (const f of htmls) {
+      const p = join(dir, f);
+      if (!existsSync(p)) { g11 = false; notes.push(`缺 ${f}`); continue; }
+      const st = statSync(p);
+      const t = readFileSync(p, 'utf8').toLowerCase();
+      if (st.size < 2000 || !t.includes('<html') || !t.includes('</html>')) {
+        g11 = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`);
+      }
+    }
+    chk('Z5-G11', g11, `Z-004 五份 HTML 齊（script／storyboard／assets／h3Prompts／videoPrompts）（${notes.join('；') || 'ok'}）`);
+  } else if (baseDir === 'Z-005') {
+    // Z-005 複檢時順便驗 Z-005 自己的 HTML 報告
+    const htmls = ['optimizationReport.html', 'h3Prompts.html'];
+    const notes = [];
+    let ok = true;
+    for (const f of htmls) {
+      const p = join(dir, f);
+      if (!existsSync(p)) { ok = false; notes.push(`缺 ${f}`); continue; }
+      const st = statSync(p);
+      const t = readFileSync(p, 'utf8').toLowerCase();
+      if (st.size < 2000 || !t.includes('<html') || !t.includes('</html>')) {
+        ok = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`);
+      }
+    }
+    chk('Z5-H1', ok, `Z-005 HTML 齊（optimizationReport.html／h3Prompts.html）（${notes.join('；') || 'ok'}）`);
+  }
+
+  for (const p of pass) console.log(`PASS  ${p}`);
+  for (const f of fails) console.log(`FAIL  ${f}`);
+  console.log(`\n結果：${fails.length ? `FAIL（${fails.length} 項）` : 'PASS'}`);
+  process.exit(fails.length ? 1 : 0);
+}
+
+main();
