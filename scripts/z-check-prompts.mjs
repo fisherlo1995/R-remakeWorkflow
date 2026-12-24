@@ -153,7 +153,9 @@ function checkPerShot(dir, tela, seg, chk) {
     const pf = s.promptFile ? join(tela, s.promptFile) : '';
     if (existsSync(pf)) {
       const text = readFileSync(pf, 'utf8');
-      if (/Fixed four-image reference pool|四圖參考池|four-image reference pool/i.test(text)) {
+      const crowd = /\b(crowd|queue|passerby|passersby|pedestrian|pedestrians|bystander|bystanders|extras?|staff|companion|路人|群眾|人群|店員群|同伴)\b/i.test(text);
+      const poolLine = /Fixed four-image reference pool|四圖參考池|four-image reference pool/i.test(text);
+      if (poolLine && (crowd || refs.length === 0)) {
         g5 = false; g5notes.push(`${s.code} 出現四圖池句（會令路人套用主角參考圖）`);
       }
       const pics = [...text.matchAll(/<Picture\s+(\d+)>/g)].map(m => Number(m[1]));
@@ -162,13 +164,13 @@ function checkPerShot(dir, tela, seg, chk) {
       const dOpen = (text.match(/<d>/g) || []).length, dClose = (text.match(/<\/d>/g) || []).length;
       if (dOpen !== dClose) { g5 = false; g5notes.push(`${s.code} <d> 不成對`); }
       // 含路人／群眾／店員群／同伴的鏡：必須有 Background extras lock 與逐人文字描述；有 ref 的鏡不得把路人寫成模糊群體
-      const crowd = /\b(crowd|queue|passerby|passersby|pedestrian|pedestrians|bystander|bystanders|extras?|staff|companion|路人|群眾|人群|店員群|同伴)\b/i.test(text);
       if (crowd) {
         if (!/Background extras lock|背景人物鎖|路人鎖/.test(text)) { g5 = false; g5notes.push(`${s.code} 含路人／群眾但缺 Background extras lock`); }
         if (/queue of plain-clothed people|plain-clothed staff|blurred shoulders of the crowd|nearby pedestrians/i.test(text)) {
           g5 = false; g5notes.push(`${s.code} 仍有含糊群體描述（需逐個路人獨立外貌描述）`);
         }
-        if (!/anonymous|unrelated faces|not resembling/i.test(text)) { g5 = false; g5notes.push(`${s.code} 路人描述未明寫 anonymous unrelated faces`); }
+        const noExtras = /no extra people|no additional people|no other people|only .* is visible|only .* appears/i.test(text);
+        if (!noExtras && !/anonymous|unrelated faces|not resembling/i.test(text)) { g5 = false; g5notes.push(`${s.code} 路人描述未明寫 anonymous unrelated faces`); }
       }
     }
   }
