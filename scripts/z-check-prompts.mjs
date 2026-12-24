@@ -143,38 +143,45 @@ function checkPerShot(dir, tela, seg, chk) {
   }
   chk('Z5-G4', g4, `每鏡 promptFile 存在且含 H3 六段式＋單一 [Shot 1]（${g4notes.join('；') || 'ok'}）`);
 
-  // Z5-G5 每鏡 refs 1–9、檔案存在、<Picture N> 對得上；同一 T-007 段所有鏡 refs 必須同組同序
+  // Z5-G5 逐鏡 refs 0–9（只列本鏡實際使用；路人鏡可 0 張；禁止四圖池／未使用圖名）、檔案存在、<Picture N> 對得上
   let g5 = shots.length >= 1; const g5notes = [];
-  const segRefs = new Map();
   for (const s of shots) {
     const refs = arr(s.refs) ? s.refs : [];
-    if (refs.length < 1 || refs.length > 9) { g5 = false; g5notes.push(`${s.code} refs=${refs.length}（需 1–9）`); }
+    if (refs.length > 9) { g5 = false; g5notes.push(`${s.code} refs=${refs.length}（上限 9）`); }
     if (new Set(refs).size !== refs.length) { g5 = false; g5notes.push(`${s.code} refs 重複`); }
-    if (s.segment) {
-      const key = refs.join('|');
-      if (!segRefs.has(s.segment)) segRefs.set(s.segment, { key, code: s.code });
-      else if (segRefs.get(s.segment).key !== key) {
-        g5 = false;
-        g5notes.push(`${s.code} 與同段 ${s.segment}（${segRefs.get(s.segment).code}）refs 不同組／不同序（T-007 storyboard 需同段共用同一組 refs）`);
-      }
-    }
     for (const rf of refs) if (!existsSync(join(tela, 'refs', rf))) { g5 = false; g5notes.push(`${s.code} 缺 refs/${rf}`); }
     const pf = s.promptFile ? join(tela, s.promptFile) : '';
     if (existsSync(pf)) {
       const text = readFileSync(pf, 'utf8');
+      if (/Fixed four-image reference pool|四圖參考池|four-image reference pool/i.test(text)) {
+        g5 = false; g5notes.push(`${s.code} 出現四圖池句（會令路人套用主角參考圖）`);
+      }
       const pics = [...text.matchAll(/<Picture\s+(\d+)>/g)].map(m => Number(m[1]));
+      if (!refs.length && pics.length) g5 = false, g5notes.push(`${s.code} refs=0 但提示詞引用 <Picture ${Math.max(...pics)}>（應純文字 T2VA）`);
       if (pics.length && Math.max(...pics) > refs.length) { g5 = false; g5notes.push(`${s.code} <Picture ${Math.max(...pics)}> > refs(${refs.length})`); }
       const dOpen = (text.match(/<d>/g) || []).length, dClose = (text.match(/<\/d>/g) || []).length;
       if (dOpen !== dClose) { g5 = false; g5notes.push(`${s.code} <d> 不成對`); }
+      // 含路人／群眾／店員群／同伴的鏡：必須有 Background extras lock 與逐人文字描述；有 ref 的鏡不得把路人寫成模糊群體
+      const crowd = /\b(crowd|queue|passerby|passersby|pedestrian|pedestrians|bystander|bystanders|extras?|staff|companion|路人|群眾|人群|店員群|同伴)\b/i.test(text);
+      if (crowd) {
+        if (!/Background extras lock|背景人物鎖|路人鎖/.test(text)) { g5 = false; g5notes.push(`${s.code} 含路人／群眾但缺 Background extras lock`); }
+        if (/queue of plain-clothed people|plain-clothed staff|blurred shoulders of the crowd|nearby pedestrians/i.test(text)) {
+          g5 = false; g5notes.push(`${s.code} 仍有含糊群體描述（需逐個路人獨立外貌描述）`);
+        }
+        if (!/anonymous|unrelated faces|not resembling/i.test(text)) { g5 = false; g5notes.push(`${s.code} 路人描述未明寫 anonymous unrelated faces`); }
+      }
     }
   }
-  chk('Z5-G5', g5, `每鏡 refs 1–9、檔案存在、<Picture N> 對得上（${g5notes.join('；') || 'ok'}）`);
+  chk('Z5-G5', g5, `每鏡 refs 0–9（逐鏡只列本鏡使用）、檔案存在、<Picture N> 對得上、路人鏡有獨立描述＋Background extras lock（${g5notes.join('；') || 'ok'}）`);
 
-  // Z5-G6 負向詞
+  // Z5-G6 負向詞（含針對路人套用參考臉的禁令）
   const np = join(tela, 'prompts', 'np.txt');
-  const npOk = existsSync(np) && readFileSync(np, 'utf8').trim().length > 0;
+  const npText = existsSync(np) ? readFileSync(np, 'utf8') : '';
+  const npOk = npText.trim().length > 0;
+  const crowdNegOk = /cloned from reference|duplicated faces|cloned people|background people resembling|extras cloned|路人.*參考|複製人|重複.*臉/i.test(npText);
+  if (!crowdNegOk) g5notes.push('np.txt 缺路人／背景人物參考圖污染負面詞');
   const ng = seg.globalNegativePrompt || {};
-  chk('Z5-G6', npOk && str(ng.cn) && str(ng.en), 'np.txt 非空、globalNegativePrompt CN／EN 非空');
+  chk('Z5-G6', npOk && crowdNegOk && str(ng.cn) && str(ng.en), `np.txt 非空且含針對路人套參考臉／複製臉的負面詞（${crowdNegOk ? 'ok' : '缺'}）、globalNegativePrompt CN／EN 非空`);
 
   // Z5-G7 videoPrompts.json（逐鏡 shots[]）
   let g7 = true; const g7notes = ['未見 videoPrompts.json（略過）'];

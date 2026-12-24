@@ -416,7 +416,9 @@ Z-005/
    - A1、A2…／B1… 命名：按原順序**平均分段、每段 <60 秒（<1440 幀）、切點只在分鏡邊界**；
    - `segments.json` `shots[]` 保留 `shotId`＝`Z-004/storyboard.json` 鏡號、`code`＝A1…、`startSec/endSec`＝原片時間碼、`timelineDurationSec`、`frames`、`alignedSec`、`durationSec`、`segment`、`orderInSegment`、`promptFile`、`negativePromptFile`、`refs[]`。
 2. **寫 `videoPrompts.json`（逐鏡）**：`shots[]` 每鏡：`code`／`shotId`／`content`／`dialogueFlow[]`／`seedance`（首行「時長：」）／`h3{cn,en}`（六段式：`subject_definitions:`／`summary:`／`retention_analysis:`／`detailed_description:`／`overall_soundscape:`／`non_diegetic_music:`）／`refs[]`。
-3. **寫 `telaAssets/prompts/<code>.txt`**：每鏡一條 H3 六段式 EN（只有 `[Shot 1]`、無時間碼）；`np.txt` 全局反向詞；把 `Z-004/refs` 複製到 `Z-005/telaAssets/refs/`（同段所有鏡 `refs` 必須同組同序 ≤9 張，`<Picture N>` 對得上）。**`refs[]`、`pool[].file`、`telaAssets/refs/` 檔名必須沿用資產 ID（如 `C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`），不得改成 `1.PNG`、`2.PNG` 等流水號；`<Picture N>` 只代表 `refs[]` 中的第 N 個順序。**
+3. **寫 `telaAssets/prompts/<code>.txt`**：每鏡一條 H3 六段式 EN（只有 `[Shot 1]`、無時間碼）；`np.txt` 全局反向詞；把 `Z-004/refs` 複製到 `Z-005/telaAssets/refs/`。**`refs[]`、`pool[].file`、`telaAssets/refs/` 檔名必須沿用資產 ID（如 `C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`），不得改成 `1.PNG`、`2.PNG` 等流水號；`<Picture N>` 只代表該鏡 `refs[]` 中的第 N 個順序。**
+   - **逐鏡 refs（禁止四圖池）**：每鏡只列本鏡實際使用的參考圖（0–9 張）；不得寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名；沒有用到任何資產的鏡（典型是路人／群眾／純文字場景鏡）`refs: []`、提示詞不提 `<Picture N>`。
+   - **路人／背景人物（硬規則）**：含路人、群眾、店員群、同伴的鏡頭，**T-007 必須逐鏡生成並只傳本鏡 refs**，不得把主角參考圖共用給路人鏡；每個路人要獨立列出年齡／臉型／髮型／身高體型／衣著顏色款式／配件／舉止，寫明 `ordinary anonymous unrelated faces`、`not resembling any referenced character`；`detailed_description` 加 `Background extras lock:`；負面詞加入 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01 or C12`、`crowd wearing white aprons copied from character sheets`、`duplicated faces` 等；禁止「queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體詞。
 4. **8 維自檢／優化**（D1–D8：真人感／電影感／台詞（防重複、防漏字）／方言／對話／物理規則／產品一致與使用狀態／廣告法合規）：只改提示詞文字、不改結構；寫 `optimizationLog.json`／`optimizationLog.md`／`promptDiff.md`；重渲 `h3Prompts.md/html`。
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\z-check-prompts.mjs <…>/Z-005` → PASS（Z5-G1…G12）。
@@ -426,7 +428,7 @@ Z-005/
 ### 自檢
 - [ ] `segments.json` shots 覆蓋 `Z-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
 - [ ] 每鏡 promptFile 六段式齊、只有 `[Shot 1]`、無時間碼
-- [ ] refs 1–9、同段同序、`<Picture N>` 對得上
+- [ ] refs 每鏡 0–9（只列本鏡實際使用）、不得四圖池、不得列未使用圖名；`<Picture N>` 對得上；含路人鏡的 refs 不含主角圖，且逐個路人有獨立描述＋`Background extras lock`＋針對性負面詞
 - [ ] `np.txt`＋`globalNegativePrompt` 非空
 - [ ] `z-check-prompts.mjs` PASS
 

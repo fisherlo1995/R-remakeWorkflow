@@ -9,9 +9,11 @@
 - **一鏡一條提示詞**：每個分鏡（`storyboard.shots[i]`）獨立一條 H3 提示詞，檔名 `prompts/<code>.txt`（`A1`＝第一段第一個分鏡、`A2`…；`B1`＝第二段第一個分鏡…）。
 - **逐鏡幀數**：該鏡時間跨度 `span` → `frames = 5 + 17 × round((span × 24 − 5) ÷ 17)`（17k+5，最短 5 幀）；`alignedSec = durationSec = frames ÷ 24`。
 - **分段（T-007 平均分段）**：最少段數；每段 Σframes `< 1440`（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
-- 每鏡 `refs` **1–9 張**；提示詞裡的 `<Picture N>` 是**該鏡局部編號**，依 `shots[].refs` 陣列順序（1 起算）。
+- 每鏡 `refs` **0–9 張**（0 張＝純文字 T2VA，僅用於本鏡完全沒有任何已建資產的角色／場景／產品）；提示詞裡的 `<Picture N>` 是**該鏡局部編號**，依 `shots[].refs` 陣列順序（1 起算）。
+- **逐鏡 refs，禁止共用「四圖池」**：每鏡只列、只傳本鏡真正用到的參考圖；不得在提示詞寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名——TELA storyboard job 的 refs 是整段共用，這會令路人／背景人物套用主角臉。
+- **路人／背景人物規則（硬規則，2026-12-24 用戶定）**：含路人、群眾、店員群、同伴等背景人物的鏡頭，**一律逐鏡生成**，不得與主角鏡共用同一組 refs；不使用主角參考圖的路人鏡 `refs: []`（T2VA 純文字）；每個路人必須有**各自獨立的文字人物描述**（年齡、臉型、髮型、身高體型、衣著顏色款式、配件、舉止），明寫 `ordinary anonymous unrelated faces`、`not resembling any referenced character`，禁止「a queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體描述；負面詞必須針對性禁止 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01/C12`、`crowd wearing white aprons copied from character sheets` 等。
 - `<Subject N>` 在該鏡內固定不換號；同一張參考圖在同一鏡只掛一個編號。
-- 參考圖取捨優先：① 該鏡出場角色 ② 該鏡主要場景（主視角） ③ 產品 `PR01` ④ 關鍵道具 ⑤ 次要道具。
+- 參考圖取捨優先：① 該鏡出場角色 ② 該鏡主要場景（主視角） ③ 產品 `PR01` ④ 關鍵道具 ⑤ 次要道具；沒有已建資產又純文字可生成的鏡頭可 0 張，但仍須寫完整文字錨點。
 
 ## 二、H3 官方六段式（順序固定，缺段／改名／重複＝FAIL）
 
@@ -110,7 +112,7 @@ non_diegetic_music:
 至少包含：
 
 - 畫面類：字幕、水印、logo、品牌字、畫面文字、時間碼、箭頭、數據卡、UI、全息面板、分鏡格線、透視變形、鏡像背面。
-- 人物類：換臉、換服裝、五官漂移、角色造型漂移、髮型變化、多餘人物、多餘手指、肢體穿模、手遮擋接口或印字、塑料皮膚、過度磨皮、數字人、遊戲 CG、插畫感、3D 渲染。
+- 人物類：換臉、換服裝、五官漂移、角色造型漂移、髮型變化、多餘人物、多餘手指、肢體穿模、手遮擋接口或印字、塑料皮膚、過度磨皮、數字人、遊戲 CG、插畫感、3D 渲染；**背景人物類（必加）**：`background extras cloned from reference faces`、`background people resembling C01 or C12`、`lead face duplicated on any extra`、`reference character face reused on passerby`、`crowd wearing white aprons copied from character sheets`、`uniformed crowd copied from character sheet`、`repeated identical faces`、`duplicated faces`、`cloned people`、`background extras wearing KUFEISHA badge`、`random white-apron staff`、`unknown recurring mascot`、`crowd faces copied from <Picture 1>`。
 - 產品類：第二件商品、改動產品包裝、新增產品文字、改動接口或配件（按 T-001 調整）。
 - 合規類：T-001 `bannedWords` 的英文對應（絕對化用語、未確認規格）。
 - T-001 `aiRisks[].negativePrompt` 全部合併進來。
@@ -124,6 +126,7 @@ non_diegetic_music:
 - **只有 `[Shot 1]` 且無時間碼**；不得有 `[Shot 2+]` 或 `At 00:xx.xxx`。
 - `<Subject N>`／`<Picture N>` 每鏡一致；`<d>` 成對且含語言標籤。
 - `retention_analysis` 覆蓋每個 `<Subject N>` 並帶 `fully_preserved`／`partially_preserved`。
+- **背景人物鎖**：含路人／群眾的鏡在 `detailed_description` 加 `Background extras lock:`，逐一列明每個路人的獨立外貌、衣著與位置，並寫「與任何參考角色無關、不得套用主角臉／白圍裙／KUFEISHA 徽章」；同鏡不得重複同一張臉。
 - 一鏡一主體、越肩構圖、產品鎖句、鏡尾主動態。
 - EN 版無中文（除台詞與標籤）、無全角標點。
-- 每鏡 `refs` 1–9 且 `<Picture N>` 對得上。
+- 每鏡 `refs` 0–9 張，`<Picture N>` 對得上；無 `<Picture N>` 的鏡 refs 必須為 0；不得出現「四圖參考池」或未使用圖名；同段各鏡 refs 可以不同（T-007 會自動逐鏡生成）。
