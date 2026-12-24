@@ -1,7 +1,7 @@
 ---
 name: R-remakeWorkflow
-version: 3.8.2
-description: Z 系列唯一技能（五步一體，已整合原 z0-remakeWorkflow／z2-videoTeardown／z3-swapPlan／z4-remakeProduction／z5-promptOptimize）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（Z-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，Z-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**Z-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 T 技能首輪一采之後，Z-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，Z-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，Z-005；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「Z 系列怎麼用／下一步／這一步做什麼」時也用此技能。
+version: 3.10.0
+description: Z 系列唯一技能（五步一體，已整合原 z0-remakeWorkflow／z2-videoTeardown／z3-swapPlan／z4-remakeProduction／z5-promptOptimize，並蒸餾 short-drama-teardown 扒劇引擎至 Z-001 高精度拆解通道：雙通道門禁、人物同人歸併／稱謂鎖名／逐句嘴型綁定、OS-VO 四維、防漏字、三段式逐字稿／還原劇本／骨架卡）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（Z-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，Z-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**Z-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 T 技能首輪一采之後，Z-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，Z-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，Z-005；寫提示詞前後先過六雷區合規與 **Fast Preflight 生成前預檢**〔A–F＋十道硬門〕，結果寫入 `optimizationLog.json` 的 `preflight`／`complianceReview`；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「Z 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
   - Write
@@ -30,7 +30,7 @@ metadata:
 
 > 原 `z0-remakeWorkflow`／`z2-videoTeardown`／`z3-swapPlan`／`z4-remakeProduction`／`z5-promptOptimize` 已合併成本技能，舊 5 個 Z 技能已移除。
 > 本技能包辦 Step 1～Step 5；Step 5 完成後**直接進入**已合併 T-007／T-008／T-009 的單一 T 技能：`T-telaPipeline`（無須再詢問用戶是否進入 T 技能）。
-> 開工前先讀本文件；細節看 `references/`（`assetCardSpec.md`、`promptSpec.md`、`teardownGuide.md`、`swapGuide.md`、`optimizationDimensions.md`、`htmlReport.md`、各 `*Template.md`）。
+> 開工前先讀本文件；細節看 `references/`（`assetCardSpec.md`、`promptSpec.md`、`teardownGuide.md`、`swapGuide.md`、`optimizationDimensions.md`、`preflightAndCompliance.md`、`htmlReport.md`、各 `*Template.md`）。
 
 ---
 
@@ -55,6 +55,11 @@ metadata:
 > **v3.6.0 改動（2026-12-24 用戶明確要求）**：**台詞審閱由 Z-003 移到 T 技能首輪一采之後**。Z-003 寫完 `script.*`＋`z-check-script.mjs` PASS 後**不再等用戶講「劇本通過」**，直接進 Z-004 → Z-005 → T 技能（`T-telaPipeline`）首輪一采；首輪一采**不做 T-008 審計**，整段一采完成即 `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4`，**立即把 MP4＋逐鏡台詞表（`z-dialogue-list.mjs`）發到對話**（移動端先 `FileBatchUpload` 取 URL 再 `<RichMediaCard>`）；用戶看片後回覆如何修改 → 改 `Z-003/script.*`、`Z-004/storyboard.*`、`Z-005/videoPrompts.json`＋`telaAssets/prompts/<code>.txt`／`h3Prompts.*` → 只重抽受影響鏡（`shotQueue --stage first --code X --force`）→ 重拼再發；用戶明確講「通過」後才寫 `script.approval.status="approved"`，然後回到 T 標準流程（T-008 逐鏡審計 → Gate 1 一采 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）。
 >
 > **v3.8.0 新增（2026-12-24 用戶明確要求，角色鎖硬門）**：**角色鎖（CHARACTER LOCK）是 Z-004／Z-005／T 技能的強制規則，男女主與所有 `Cxx` 角色一律適用，不是可選項**。① **Z-004**：每張 `type:"character"` 資產卡必須有 `characterLock: { cn, en }`（8 項臉部錨點：臉型／劉海髮型／眼眉／鼻／唇／膚色／妝容／年齡＋不換臉不變臉句）與 `faceRef:"Cxx_FACE.PNG"`；`promptPack.roleImage.promptCN` 必須包含 `characterLock.cn` 原文；角色形象圖／設定圖生成後，由正面臉部**裁切**（不可 AI 重畫臉）出 `refs/Cxx_FACE.PNG`（長邊 ≥512px、雙眼完整、無遮擋、中性表情）並用 `<RichMediaCard>` 發用戶；Z4-G10 硬門缺任一即 FAIL。② **Z-005**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG` 基準圖＋`Cxx_FACE.PNG` 專用臉部錨定參考；`videoPrompts.json` 的 `h3.cn` 與 `h3.en`、`telaAssets/prompts/<code>.txt` 必須有**同一角色全片逐字一致**的角色鎖段（`角色鎖（Cxx）：…`／`CHARACTER LOCK (Cxx): …`），`detailed_description` 有固定角色臉身份句，負面詞加入 `face morph／identity drift／face swap／mid-shot face change`；Z5-G14 硬門缺任一即 FAIL，T-007 生成前亦會拒生成。③ **T-008** 必須逐鏡對 `Cxx_FACE.PNG`＋同角色跨鏡並排比對臉，臉一變即 S1/S0 FAIL；詳見 T-004／T-005 角色鎖規格與 T-008 步驟 3.7。
+>
+> **v3.9.0 新增（2026-12-25 用戶明確要求）**：**合規與預檢蒸餾入 Z 技能**。`references/preflightAndCompliance.md` 收錄 **Fast Preflight**（A–F 白話預檢＋包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生十道硬門；逐鏡 H3 Ref2VA 不適用項寫 N/A＋原因）＋**六雷區合規審核**（極限詞／行業越界與超範圍功效／虛構人設與官媒背書／公域站外導流／畫面字幕隱私與 AI 標識／搬運未核實數據與爭議引戰）。Z-002 做六雷區初篩、Z-003 逐句查台詞與畫面文字、Z-004 查分鏡文字與資產提示詞合規、**Z-005 入 T 前完整跑一次並把 `preflight`／`complianceReview` 寫入 `optimizationLog.json` 與 `optimizationReport.html`**；第一次 PASS 即停，FAIL 集中修一次只復跑失敗項＋包絡硬門；`z-check-prompts.mjs` PASS＋sync 後才可入 T。**此為 Z 技能自身的生成前預檢，不代表把任何「優化技能」併入 Z；亦唔取代 T 技能入口預檢（v1.10.0）：`T-telaPipeline` 在 T-007 前會按實際 T-005／Z-005 提示詞與 TELA assets 再跑一次 T 入口版，R 與 T 兩邊都要 PASS／FIXED。**
+
+>
+> **v3.10.0 新增（2026-12-25 用戶明確要求）**：**扒劇引擎（short-drama-teardown V3.1）蒸餾入 Z-001**，新增 `references/shortDramaTeardown.md`。當原片無字幕／字幕殘缺／`rea-video` 的說話人或角色名錯亂，或用戶明講「扒劇／還原劇本／骨架分析」時，在 `rea-video` 後、寫 `teardown.json` 前跑扒劇補強通道：① 進場雙通道門禁（A 連結／B 裸片）先聲明；② 通道 B 三把鎖（全片同人歸併／台詞稱謂反向鎖唯一名／逐句時間碼中點 1:1 綁畫面嘴型）；③ 防漏字雙軌（≥3.5s 斷層查打鬥或漏句、ASR 碎句回聽合併）＋OS/VO 四維；④ 三段交付（逐字稿／還原劇本／骨架卡）；⑤ 修正後回填 `teardown.*`，唯一名寫入 `cast[]`；骨架卡存 `Z-001/teardownExtra/skeleton.md`。**唔改**原片鏡號／時間碼／鏡長，**唔改** existing Z2-G1…G7 門檻；`rea-video` 照跑，扒劇係補強唔係取代。
 
 ---
 
@@ -94,7 +99,7 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync -
 4. **道具規則**：道具不需要多，**只有改動／移動了的道具才生成**（`changed:true`→`needGenerate:true`）；其他道具只寫 `detailedDescription`＋≥3 錨點（`status:"text-only"`）；如道具只是產品本身（PR01），則 `props[]` 只留產品一項，其餘原片道具全部降級為場景陳設文字（`textOnlyDressing`）。
 5. **劇本→分鏡分段 Gate（v3.6.0：改為「先出片、後審台詞」）**：`Z-003/script.*`（劇本＋演出台詞）與 `Z-004/storyboard.*`（分鏡＋`compositionLock`）分開兩步、分開文件夾；兩者都以 `Z-001/teardown.json` 與 `Z-002/swapPlan.json`（已通過 `approval.status="approved"`＋`selectedBundle`）為唯一基準。**Z-003 唔再卡 approved**：script 檔齊＋`z-check-script.mjs` PASS 就建立 Z-004（`script.approval.status="pending"` 代表「待一采台詞審閱」）；台詞審閱移到 T 技能首輪一采之後（見 Step 5／交接）。
 6. **每步產物分開文件夾**：`Z-001`…`Z-005` 各自獨立；亦要文檔（`.md`／`.json`）＋**至少一份可離線打開的 HTML**（≥2KB、`<html>`…`</html>`，見 `references/htmlReport.md`）。
-7. **不編造**：原片有就有、冇就 `pending`／`risks`；合規（廣告法、不用絕對化詞、醫療功效不誇大、品牌 Logo 不照搬）。
+7. **不編造**：原片有就有、冇就 `pending`／`risks`；合規（廣告法、不用絕對化詞、醫療功效不誇大、品牌 Logo 不照搬）；Z-002～Z-005 須過六雷區合規審核（詳見 `references/preflightAndCompliance.md`）。
 8. **每一鏡的提示詞唯一來源**：Step 5 的 `telaAssets/prompts/*.txt`＋`videoPrompts.json`；Step 5 留在 Z 技能做，不推給 T-007／T-008。
 9. **每一步 PASS 才進下一步**：每個 check 腳本最後一行「結果：PASS」。
 10. **每一步開始 pull、完成 sync**（見上）。
@@ -124,6 +129,12 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync -
    - **Z-004**：產品卡抄齊 `usagePhases`，不另生成三態圖（四宮格只畫使用前外觀）；
    - **Z-005**：含產品／關鍵道具鏡頭的「產品使用狀態鎖句」按該鏡階段只寫對應那一態（`before_use` 單品未接線未插電／`in_use` 插腳完全沒入＋唯一線材／`after_use` 受電端手機屏幕顯示充電中）；負面詞對應。
 
+18. **合規與預檢（2026-12-25 用戶明確要求，v3.9.0；蒸餾自 08_FAST_PREFLIGHT＋compliance-check）**：
+   - **Z-002**：每版方案的口播／賣點／畫面文字先過六雷區初篩，踩線寫法直接換，不靠後期補救；`risks[]` 記合規風險。
+   - **Z-003**：逐句查 `dialogue`／`onScreenText`／`performance`；台詞逐字只按已通過 `dialogueMap.to`；極限詞、越界功效、虛構背書、站外導流、隱私／AI 標識、搬運／未核實數據／爭議引戰一律不在劇本出現。
+   - **Z-004**：分鏡畫面文字、品牌 Logo、功效字幕、對比圖先查六雷區；資產提示詞不得要求照搬原片 Logo／字幕；提示詞只存 CN 的規則不變。
+   - **Z-005（必做，入 T 前）**：按 `references/preflightAndCompliance.md` 完整跑一次 **Fast Preflight**：A–F 白話預檢 → 十道硬門（包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生；逐鏡 H3 Ref2VA 不適用項寫 N/A＋原因）→ 機械驗證（`z-check-script`／`z-check-storyboard`／`z-check-assets`／`z-check-prompts` 全 PASS；外部 validate 腳本無則如實記）→ 六雷區合規覆核；把 `preflight`（a_f／hardGates／mechanical／result）與 `complianceReview`（sixAreas／hits／result）寫入 `Z-005/optimizationLog.json`，並在 `optimizationLog.md`、`optimizationReport.html` 顯示。第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；未 PASS 不得 sync、不得進 T。**Z 技能的預檢只寫在 Z 技能內；不要把「優化技能」目錄的任何技能併入 Z。**
+
 ---
 
 ## Step 1 — 拆解＋原片資產圖（`Z-001/`）
@@ -140,6 +151,7 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync -
 3. **rea-video 拆解**：
    `node …\scripts\z-teardown.mjs decompose --video <…>/Z-001/source/source.mp4 --out <…>/Z-001/rea [--vlm] [--lang zh]`
    產出 `Z-001/rea/`（`shots/shot_001.jpg`、`video/`、`report.md`、`breakdown.json` …）。
+   **3B 扒劇補強（按需，2026-12-25 v3.10.0）**：若無字幕／字幕殘缺／`speaker`、角色名明顯錯亂，或用戶要求「扒劇／還原劇本／骨架分析」，讀 `references/shortDramaTeardown.md` 執行：先聲明通道 A/B → 通道 B 建唯一人物視覺檔（同人特效／戰損歸併）→ 台詞稱謂反向鎖唯一名 → 逐句中點 1:1 綁畫面嘴型 → 防漏字＋OS/VO 四維 → 產《扒劇逐字稿》《還原劇本》《骨架卡》放 `Z-001/teardownExtra/`；再把修正後的對白／說話人／`△` 動作／唯一名回填 `teardown.json`。**唔改鏡號、時間碼、鏡長**。
 4. **寫 `teardown.json`／`teardown.md`**（模板：`references/teardownTemplate.md`，指南：`references/teardownGuide.md`）：
    - `schema:"z002-teardown.v1"`、`source.durationSec`、`source.videoSlug`、`summary`、`structure`、`shots[]`（`id`／`startSec`／`endSec`／`shotSize`／`camera`／`visual`／`action`／`dialogue`／`speaker`／`onScreenText`／`sfx`／`production`／`transition`）、`dialogue`、`cast[]`（`id`／`type`／`name`／`description`／`shots[]`）、`packaging`、`audio`、`dna`、`doNotCopy`、`pending`。
    - **cast 分類**：`character`（C01…）／`scene`（SC01…）／`prop`（P01…）／`product`（PR01…）／`animal`（AN01…）。
@@ -201,6 +213,7 @@ Z-002/
    - `shotCards[]`（逐鏡：`shot`／`startSec`／`endSec`／`subject`／`scene`／`action`／`dialogue`／`keep{shotSize,camera}`／`options[]`（可選替換方案）／`chosen`）
    - `risks[]`、`pending[]`
    - **`options[]` 細項總表**：每個決策點一組選項（`id`／`topic`／`choices[]`／`recommended`／`status:"pending"`）。用戶揀完寫 `status:"chosen"`、`chosen`；之後在 `approval` 記綠。**`options[]` 只作版本包背後的細項對照，交給用戶時以「A／B／C／ABC 版本」為主，不要叫用戶逐組選。**
+   - **六雷區合規初篩（v3.9.0）**：每版方案的口播台詞／賣點／畫面文字選項先過六雷區（極限詞、行業越界／超範圍功效、虛構人設／官媒背書、公域站外導流、畫面字幕隱私與 AI 標識、搬運未核實數據／爭議引戰）；踩線寫法直接換成合規講法，唔好留到後期；有疑慮寫入 `risks[]`，詳見 `references/preflightAndCompliance.md`。
 4. **HTML `swapPlan.html`**：最前面顯示「方案版本（A／B／C／ABC＋推薦）」＋「資產生成範圍（只生成重點資產）」，其後才是保留鎖、逐鏡表、台詞、細項選項對照。
 5. **質量門 ⛔**：`node …\scripts\z-check-swap.mjs <…>/Z-002` → PASS（Z3-G1…G12）。check 會對 `Z-001/teardown.json` 時間碼，並檢查真實拍攝（禁止不插牆／手持機身假裝充電）。
 6. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-002 --message "Z-002 替換方案（待用戶選擇）"`。
@@ -273,6 +286,7 @@ Z-003/
    - `dialogue` 必須包含已通過 `dialogueMap.to` 的完整台詞（同一鏡多句用「／」串接）；未在 `dialogueMap` 的鏡沿用原片台詞；無台詞用 `""`。
    - `speaker` 有台詞時必填（多人用「C01→C03」）；`onScreenText` 依 `textMap.to`，沒有就用 `""`。
 3. **寫 `script.md`／`script.html`**：逐鏡清楚列時間碼、鏡號、場景、人物、動作、**演出指示**、台詞、speaker、語氣、畫面文字；HTML 必做（≥2KB）。
+3.5 **六雷區合規逐句預檢（v3.9.0）**：逐句查 `dialogue`／`onScreenText`／`performance` 文案（極限詞與絕對化承諾、行業越界／超範圍功效、虛構人設／官媒背書／無憑證促銷、公域站外導流、隱私與 AI 標識、搬運／未核實數據／爭議引戰）；台詞只按已通過 `dialogueMap.to`，有踩線即場改劇本再落檔；有疑慮記入 `script.json` 對應鏡 `pending` 說明，詳見 `references/preflightAndCompliance.md`。
 4. **質量門 ⛔**：`node …\scripts\z-check-script.mjs <…>/Z-003` → PASS（Z3S-G1…G6）。
 5. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-003 --message "Z-003 劇本＋演出台詞（台詞審閱移至 T 一采後）"`。
 6. **▶ 直接進 Step 4（唔在此等用戶通過）**：
@@ -343,7 +357,8 @@ Z-004/
    - **角色人聲（Voice）卡**：`type:"voice"`，`characterId` 綁定角色、一對一、只收有台詞角色（見 D）。
    - 資產卡尚未生成時：`referencePolicy:{mode:"pending"}`, `userApproval:{status:"pending",characterApproved:false}`；角色／場景／產品 `needGenerate:true`。
 4. **寫 `storyboard.html`／`assets.html`**（必做，≥2KB；storyboard.html 顯示構圖鎖欄位）。
-5. **提示詞階段質量門 ⛔**：
+5. **提示詞階段質量門與合規預檢 ⛔**：
+   - **六雷區預檢（v3.9.0）**：分鏡畫面文字（`onScreenText` 等）、品牌 Logo、功效字幕、前後對比圖、資產提示詞的文字訴求逐項查六雷區（極限詞／行業越界／虛構背書／站外導流／隱私與 AI 標識／搬運未核實數據與爭議引戰）；不得要求照搬原片 Logo／字幕；命中直接改 `storyboard.*`／`assets.*`，再跑下面機檢。
    - `node …\scripts\z-check-storyboard.mjs <…>/Z-004` → PASS（Z3-G1…G6；Z3-G0 只驗 Z-003 劇本已備（pending／approved 均可，台詞審閱在 T 一采後）＋分鏡構圖鎖）
    - `node …\scripts\z-check-assets.mjs <…>/Z-004 --prompts-only` → PASS（略過生成／角色 Gate 檢查，只驗提示詞規格、原片參考與重點資產範圍）
 6. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-004 --message "Z-004 分鏡＋資產卡提示詞（待生成場景／道具／產品；角色如有上傳參考人像才生成形象圖）"`。
@@ -440,6 +455,13 @@ Z-005/
    - **延續鏡錨點（2026-12-24 A10 教訓）**：爆炸後延續鏡（下一鏡同場景仍見濃煙）不可只靠 prompt 的 CONTINUITY LOCK 無錨 T2VA 生成——模型會重置成乾淨首幀並把已炸沒的人重新生成。必須把上一鏡尾幀（全屏濃煙）作 Ref2VA `--firstFrame`＋`--refs` 同一張錨點，prompt 標明 `<Picture 1>` 僅為 continuity smoke frame（無臉無人）、嚴禁把被炸者帶回；拍板驗收第一幀必須已是濃煙全屏、被炸者不在。
    - **ASR 實測台詞時序＋口型同步（T-007/T-008 後期；2026-12-24 音畫錯位教訓）**：爆炸鏡完成後用 faster_whisper 逐字時間戳量 `speech_end`，必須 `blast_sec ≥ speech_end + 0.04s`；**ASR 通過不代表口型同步**。**嚴禁對有出鏡說話人的鏡頭做後期 `atempo`／剪接／平移／變速重組台詞音軌**（A2 以 atempo=1.22 壓縮並提前到 0.18s，導致嘴型與聲音完全對不上而被用戶退回）；時序不足時先改 prompt 加幀級 `TIMING LOCK`（台詞只佔 frames A–B、閉口停頓 frames B+1–C、C+1 才起爆）重抽，必要時加長 frames 並同步更新所有層與分段。**即使純畫外音亦禁止後期 atempo／剪接／移位重整台詞音軌**（A7 二次教訓：atempo 1.40 壓速後語速不對；畫外音時序不足一律加幀級 SPEECH SPEED／TIMING LOCK 重抽，必要時延長 frames）。TELA 原生若仍停頓不足或殘留 8–17 幀，只准 T-007 最小後期補救（① pause-hold：閉嘴幀去胸口亮核後定格 4 幀＝0.167s 插在原生起爆幀前，原生起爆 0–2 幀原封保留；② 起爆+3 幀起以同鏡原生不透明純粉霧覆蓋殘留；台詞音軌全程 passthrough；必須寫 `T-007/postfix/<code>_postfix.json` 記錄 `pauseHoldFrames`／`blastOriginNative`／`tailPatchStartFrame`／`postProcessedDialogueAudio=false`）。口型驗收：有出鏡說話人時逐幀比對嘴唇開合與語音包絡 ±0.08s；後期只可疊加合成 BOOM（低頻 sweep＋低通 noise＋crack，峰值 0.93，RMS 高於台詞段），不可改台詞音軌；改過台詞音軌即 FAIL 重抽。
 4. **8 維自檢／優化**（D1–D8：真人感／電影感／台詞（防重複、防漏字）／方言／對話／物理規則／產品一致與使用狀態／廣告法合規）：只改提示詞文字、不改結構；寫 `optimizationLog.json`／`optimizationLog.md`／`promptDiff.md`；重渲 `h3Prompts.md/html`。
+4.5 **Fast Preflight 生成前預檢（v3.9.0 必做，入 T 前）**：讀 `references/preflightAndCompliance.md`，按 Z-003／Z-004／Z-005 完整跑一次：
+   - **A–F 白話預檢**（A 銜接／B 空間／C 人和物／D 動作／E 戲／F 技術；不適用寫原因）；
+   - **十道硬門**（包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生；逐鏡 H3 Ref2VA 不適用項寫 `N/A`＋原因，2.5 合同／CUT 本體不得硬套）；
+   - **機械驗證**：`z-check-script`／`z-check-storyboard`／`z-check-assets`／`z-check-prompts` 全 PASS；外部 validate 腳本本機沒有就如實寫「未提供腳本，人工檢查」，不得聲稱腳本 PASS；
+   - **六雷區**合規審核（口播、字幕、畫面、資產卡文字、對外內容一起查）；
+   - 寫入 `optimizationLog.json`：`preflight.a_f`、`preflight.hardGates`、`preflight.mechanical`、`preflight.result`（PASS／FIXED）與 `complianceReview.sixAreas`／`hits`／`result`；同步寫入 `optimizationLog.md`，並在 `optimizationReport.html` 新增「生成前預檢與六雷區」摘要；
+   - 第一次 PASS 即記錄並停止；FAIL → 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查；未 PASS 前不得 sync、不得入 T。
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\z-check-prompts.mjs <…>/Z-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
 7. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-005 --message "Z-005 提示詞＋telaAssets"`。
@@ -456,6 +478,7 @@ Z-005/
 - [ ] 所有台詞（含畫外音）：原音軌未被 atempo／剪接／移位重組（只可純疊加 BOOM）；有出鏡說話人需口型逐幀對位 ±0.08s；ASR 通過≠口型同步；若用 pause-hold／粉霧尾段補救必須有 `T-007/postfix/<code>_postfix.json` 記錄且台詞音軌 passthrough
 - [ ] `np.txt`＋`globalNegativePrompt` 非空（含換臉／變臉／五官漂移／face morph／identity drift／mid-shot face change）
 - [ ] **角色鎖（Z5-G14）**：每鏡含 `Cxx` 時 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 有角色鎖段且同一角色全片逐字一致、≥5 項臉部錨點＋不換臉／不變臉句、`detailed_description` 有固定角色臉身份句
+- [ ] **合規與預檢（v3.9.0）**：Z-002 六雷區初篩、Z-003 逐句查、Z-004 分鏡文字與資產提示詞查；Z-005 已跑 Fast Preflight（A–F、十道硬門逐項 PASS／N-A＋原因、機械驗證四支 z-check PASS），六雷區無踩線；`optimizationLog.json` 已寫 `preflight`（a_f／hardGates／mechanical／result）與 `complianceReview`（sixAreas／hits／result），`optimizationReport.html` 已顯示「生成前預檢與六雷區」；一次 PASS 即停，FAIL 只修一次並只復跑失敗項＋包絡硬門
 - [ ] `z-check-prompts.mjs` PASS
 
 ---
@@ -506,17 +529,19 @@ Z-005/
 
 腳本（`R-remakeWorkflow/scripts/`）：`z-sync.mjs`（pull／sync／new-product／new-video／sync-skills／list-skills）、`z-status.mjs`、`z-teardown.mjs`（resolve／download／decompose／check）、`z-extract-assets.mjs`、`z-check-swap.mjs`、`z-check-script.mjs`、`z-check-storyboard.mjs`、`z-check-assets.mjs`、`z-check-prompts.mjs`、`z-dialogue-list.mjs`（讀 `Z-003/script.json`＋`Z-005/telaAssets/segments.json` 輸出精簡逐鏡台詞表（只兩欄：鏡號 code｜台詞；無台詞標「（無台詞）」），給 T 首輪一采台詞審閱貼對話用）。
 
-參考（`R-remakeWorkflow/references/`）：`assetCardSpec.md`（構圖鎖＋資產卡規格）、`promptSpec.md`、`teardownGuide.md`＋`teardownTemplate.md`、`swapGuide.md`＋`swapTemplate.md`、`remakeTemplate.md`、`optimizationDimensions.md`＋`optimizeTemplate.md`、`htmlReport.md`。
+參考（`R-remakeWorkflow/references/`）：`assetCardSpec.md`（構圖鎖＋資產卡規格）、`promptSpec.md`、`teardownGuide.md`＋`teardownTemplate.md`、`shortDramaTeardown.md`（扒劇引擎→Z-001 蒸餾版：雙通道／三把鎖／OS-VO／骨架卡）、`swapGuide.md`＋`swapTemplate.md`、`remakeTemplate.md`、`optimizationDimensions.md`＋`optimizeTemplate.md`、`preflightAndCompliance.md`（Fast Preflight＋六雷區）、`htmlReport.md`。
 
 ---
 
 ## 自檢清單（全流程）
 
 - [ ] 每一步目錄分開（Z-001…Z-005），每步有文檔＋HTML
+- [ ] 如啟動扒劇補強：通道已聲明、唯一人物表已建（同人變化唔拆名）、逐句中點綁畫面嘴型、OS/VO 已標、≥3.5s 斷層已查、逐字稿／還原劇本／骨架卡在 `Z-001/teardownExtra/`，且 `teardown.json` 已回填唯一名與修正對白（原鏡號／時間碼不變）
 - [ ] Step 2 每版有 `oneLine` 總概括＋完整 `changes`＋推薦，用戶明確「通過」才 `approved`
 - [ ] Step 3 只出劇本＋演出台詞，無分鏡／資產提示詞；Z-003 唔等台詞通過（pending 即入 Step 4）；用戶看 T 首輪一采（MP4＋逐鏡台詞）後明確「通過」才 `script.approval.status="approved"`
 - [ ] Step 4 先分鏡＋五類完整中文提示詞（只存 CN，負面詞併入 prompt 末尾「負面：」；提示詞只保存在檔案、**不在對話中主動發送**，只有生成失敗或報錯時才單獨發失敗資產的提示詞，除非用戶有實質指令要求發提示詞）→ 進入 Step 4 自動用 seedream 5.5 生成：場景／改動道具按提示詞生成；產品先查 T-001（有資產圖直接用、只有產品圖才生成、都無先問用戶）；角色先查之前指定參考人像（有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖；無先問用戶，說「直接生成」則不用參考圖直接生成）→ 全部生成後交用戶確認
 - [ ] Step 4 每鏡 `compositionLock`；只換已通過版本方案內容
 - [ ] Step 4 只有重點資產卡生成；角色形象圖 9:16 全身、其餘 16:9；改動道具才生成；角色設定圖／產品設定圖不得含任何主體描述
 - [ ] Step 5 提示詞＋telaAssets 留在 Z 技能並 PASS
+- [ ] Step 5 已過 Fast Preflight（A–F＋十道硬門＋機械＋六雷區），`optimizationLog.json` 有 `preflight`／`complianceReview`，未 PASS 不入 T
 - [ ] 每步 `z-sync.mjs` commit＋push 成功
