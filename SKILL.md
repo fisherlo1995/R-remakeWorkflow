@@ -1,6 +1,6 @@
 ---
 name: R-remakeWorkflow
-version: 3.6.0
+version: 3.7.0
 description: Z 系列唯一技能（五步一體，已整合原 z0-remakeWorkflow／z2-videoTeardown／z3-swapPlan／z4-remakeProduction／z5-promptOptimize）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（Z-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，Z-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**Z-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 T 技能首輪一采之後，Z-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，Z-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，Z-005；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「Z 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
@@ -428,6 +428,9 @@ Z-005/
 3. **寫 `telaAssets/prompts/<code>.txt`**：每鏡一條 H3 六段式 EN（只有 `[Shot 1]`、無時間碼）；`np.txt` 全局反向詞；把 `Z-004/refs` 複製到 `Z-005/telaAssets/refs/`。**`refs[]`、`pool[].file`、`telaAssets/refs/` 檔名必須沿用資產 ID（如 `C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`），不得改成 `1.PNG`、`2.PNG` 等流水號；`<Picture N>` 只代表該鏡 `refs[]` 中的第 N 個順序。**
    - **逐鏡 refs（禁止四圖池）**：每鏡只列本鏡實際使用的參考圖（0–9 張）；不得寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名；沒有用到任何資產的鏡（典型是路人／群眾／純文字場景鏡）`refs: []`、提示詞不提 `<Picture N>`。
    - **路人／背景人物（硬規則）**：含路人、群眾、店員群、同伴的鏡頭，**T-007 必須逐鏡生成並只傳本鏡 refs**，不得把主角參考圖共用給路人鏡；每個路人要獨立列出年齡／臉型／髮型／身高體型／衣著顏色款式／配件／舉止，寫明 `ordinary anonymous unrelated faces`、`not resembling any referenced character`；`detailed_description` 加 `Background extras lock:`；負面詞加入 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01 or C12`、`crowd wearing white aprons copied from character sheets`、`duplicated faces` 等；禁止「queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體詞。
+   - **路人主體鏡零污染（2026-12-24 二次退回後定）**：當整鏡主體就是路人（例如年輕情侶說「我今年才二十岁。」、路人排隊、路人特寫、路人爆炸延續鏡），`segments.json` 該鏡 `refs` 必須 `[]`、該鏡 prompt 必須寫 `Reference images supplied for this shot: none. Generate ... purely from the text descriptions ... do not import, copy or approximate any character face, character sheet, clothing, badge, charger or logo from any other shot.`，`<Subject N>` 逐人描述（不得只寫「一對情侶」）；該鏡**專屬** negative（`<code>_negative.txt`）必須列 `passersby cloned from C01 or C12 reference, background extras with lead actor faces, young couple faces copied from character sheets, duplicated faces, repeated identical faces, cloned people`；`segments[].refs` 及 prompt 內不得留 `Fixed four-image reference pool`／`<Picture`，也不得以肯定句引用 C01／C12 外貌（如需提及只能寫 `is NOT C01/C12 and never resembles` 否定句）；T-007 對應 `shotQueue.json` 該鏡 `refs=[]`、`chain=false`。
+   - **爆炸／粉霧吞沒鏡四鎖（2026-12-24 用戶退回後定，Z-005 必寫）**：① **時序鎖**：角色完整說完最後一字→嘴唇閉合→停半拍 0.15–0.25 秒靜默→爆炸才開始；粉霧／煙塵／金光不得早於台詞結束，BOOM 不得蓋台詞；② **消失鎖**：被炸角色 2–3 幀內被不透明濃粉霧完全吞沒，尾幀完全看不到臉／髮／衣／肩／手／腿／鞋／圍裙／胸背／頭形／剪影，不得只罩頭或只遮半邊；多角色四連爆逐個消失；③ **音效鎖**：`overall_soundscape` 必須在起爆格寫 `one loud punchy explosion BOOM with a deep low-end thump, sharp air blast transient and debris-burst whoosh at the exact burst onset, clearly audible`，不得寫弱悶響／無聲；④ **延續鎖**：下一鏡若同場景延續，第一幀即濃煙／粉霧填滿原地、被炸角色完全不在、同伴與道具延續，禁乾淨無煙首幀或角色重現。爆炸鏡專屬 negative 必須包含 `person still visible inside smoke, body remaining after explosion, face visible through powder, silhouette inside smoke, legs or shoes or apron still standing, character not erased, explosion while still speaking, powder before dialogue ends, weak muffled pop, no boom, silent explosion, clean smoke-free opening frame, hard jump cut`。
+   - **鏡長容量**：爆炸鏡 frames 必須容納「完整台詞＋0.15–0.25 秒停頓＋起爆吞噬」；不足時先加長到最近 `17k+5` 並同步 Z-003 時間碼／Z-004 分鏡／segments／videoPrompts／shotQueue（並維持 A/B 平均分段，`z-check-prompts` PASS），不可硬塞。
 4. **8 維自檢／優化**（D1–D8：真人感／電影感／台詞（防重複、防漏字）／方言／對話／物理規則／產品一致與使用狀態／廣告法合規）：只改提示詞文字、不改結構；寫 `optimizationLog.json`／`optimizationLog.md`／`promptDiff.md`；重渲 `h3Prompts.md/html`。
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\z-check-prompts.mjs <…>/Z-005` → PASS（Z5-G1…G12）。
@@ -439,7 +442,8 @@ Z-005/
 ### 自檢
 - [ ] `segments.json` shots 覆蓋 `Z-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
 - [ ] 每鏡 promptFile 六段式齊、只有 `[Shot 1]`、無時間碼
-- [ ] refs 每鏡 0–9（只列本鏡實際使用）、不得四圖池、不得列未使用圖名；`<Picture N>` 對得上；含路人鏡的 refs 不含主角圖，且逐個路人有獨立描述＋`Background extras lock`＋針對性負面詞
+- [ ] refs 每鏡 0–9（只列本鏡實際使用）、不得四圖池、不得列未使用圖名；`<Picture N>` 對得上；含路人鏡的 refs 不含主角圖，且逐個路人有獨立描述＋`Background extras lock`＋針對性負面詞；**路人主體鏡 refs=[]、prompt 無四圖池／C01／C12 字樣、專屬 negative 含 passersby cloned from C01 or C12 reference 等、T-007 shotQueue refs=[] chain=false**
+- [ ] 爆炸鏡四鎖齊（Speech→半拍→Blast 時序鎖、Total Erasure 消失鎖、Audible BOOM 音效鎖、Post-blast Continuity 延續鎖）＋專屬爆炸 negative；鏡長足夠容納完整台詞＋停頓＋起爆
 - [ ] `np.txt`＋`globalNegativePrompt` 非空
 - [ ] `z-check-prompts.mjs` PASS
 

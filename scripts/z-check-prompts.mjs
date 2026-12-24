@@ -145,6 +145,11 @@ function checkPerShot(dir, tela, seg, chk) {
 
   // Z5-G5 逐鏡 refs 0–9（只列本鏡實際使用；路人鏡可 0 張；禁止四圖池／未使用圖名）、檔案存在、<Picture N> 對得上
   let g5 = shots.length >= 1; const g5notes = [];
+  const negTextOf = s => {
+    const nf = s.negativePromptFile ? basename(String(s.negativePromptFile)) : '';
+    const p = nf ? join(tela, 'prompts', nf) : '';
+    return existsSync(p) ? readFileSync(p, 'utf8') : '';
+  };
   for (const s of shots) {
     const refs = arr(s.refs) ? s.refs : [];
     if (refs.length > 9) { g5 = false; g5notes.push(`${s.code} refs=${refs.length}（上限 9）`); }
@@ -172,9 +177,28 @@ function checkPerShot(dir, tela, seg, chk) {
         const noExtras = /no extra people|no additional people|no other people|only .* is visible|only .* appears/i.test(text);
         if (!noExtras && !/anonymous|unrelated faces|not resembling/i.test(text)) { g5 = false; g5notes.push(`${s.code} 路人描述未明寫 anonymous unrelated faces`); }
       }
+      // 路人主體鏡零污染（2026-12-24 二次退回）：台詞主體是年輕情侶／兩名路人 → refs 必須 []、prompt 明寫 none、無 <Picture>、專屬 negative 含禁項
+      const passerbyMain = /two (ordinary |young )?passersby|two ordinary young passersby|young couple|路人主體|情侶.*路人|路人.*情侶/i.test(text)
+        || (/two passersby/i.test(text) && /<d>/.test(text));
+      if (passerbyMain) {
+        if (refs.length) { g5 = false; g5notes.push(`${s.code} 路人主體鏡 refs=${refs.length}（必須 []，不得傳主角參考圖）`); }
+        if (!/Reference images supplied for this shot:\s*none/i.test(text)) { g5 = false; g5notes.push(`${s.code} 路人主體鏡缺 Reference images supplied for this shot: none`); }
+        if (/<Picture\s+\d+>/.test(text)) { g5 = false; g5notes.push(`${s.code} 路人主體鏡不得引用 <Picture N>`); }
+        const nt = negTextOf(s);
+        if (!nt) { g5 = false; g5notes.push(`${s.code} 路人主體鏡缺專屬 negativePromptFile`); }
+        else if (!/cloned from (C01|C12|reference)|lead face duplicated|copied from character sheets|passed.*cloned|passersby cloned|background extras with lead actor faces/i.test(nt)) {
+          g5 = false; g5notes.push(`${s.code} 路人主體鏡 negative 未禁主角參考臉污染`);
+        }
+      }
+      if (crowd && !passerbyMain) {
+        const nt = negTextOf(s);
+        if (nt && !/cloned from reference|lead face duplicated|duplicated faces|cloned people|background people resembling/i.test(nt)) {
+          g5 = false; g5notes.push(`${s.code} 含路人鏡 negative 未禁背景人物套參考臉`);
+        }
+      }
     }
   }
-  chk('Z5-G5', g5, `每鏡 refs 0–9（逐鏡只列本鏡使用）、檔案存在、<Picture N> 對得上、路人鏡有獨立描述＋Background extras lock（${g5notes.join('；') || 'ok'}）`);
+  chk('Z5-G5', g5, `每鏡 refs 0–9（逐鏡只列本鏡使用）、檔案存在、<Picture N> 對得上、路人鏡有獨立描述＋Background extras lock、路人主體鏡 refs=[]＋專屬 negative（${g5notes.join('；') || 'ok'}）；`);
 
   // Z5-G6 負向詞（含針對路人套用參考臉的禁令）
   const np = join(tela, 'prompts', 'np.txt');
@@ -184,6 +208,37 @@ function checkPerShot(dir, tela, seg, chk) {
   if (!crowdNegOk) g5notes.push('np.txt 缺路人／背景人物參考圖污染負面詞');
   const ng = seg.globalNegativePrompt || {};
   chk('Z5-G6', npOk && crowdNegOk && str(ng.cn) && str(ng.en), `np.txt 非空且含針對路人套參考臉／複製臉的負面詞（${crowdNegOk ? 'ok' : '缺'}）、globalNegativePrompt CN／EN 非空`);
+
+  // Z5-G13 爆炸／粉霧吞沒鏡四鎖（2026-12-24 用戶退回後新增）
+  let g13 = true; const g13notes = [];
+  for (const s of shots) {
+    const pf = s.promptFile ? join(tela, s.promptFile) : '';
+    if (!existsSync(pf)) continue;
+    const text = readFileSync(pf, 'utf8');
+    const hasBoom = /\bBOOM(S)?\b|explosion BOOM/i.test(text);
+    const explosive = hasBoom && /(explosion|detonat|blast|erupt)/i.test(text) && !/\bNO explosion\b/i.test(text);
+    if (!explosive) continue;
+    const hasDialogue = /<d>/i.test(text);
+    const isContinuation = /CONTINUITY LOCK/i.test(text);
+    if (hasDialogue && !isContinuation) {
+      if (!/TIMING LOCK/i.test(text)) { g13 = false; g13notes.push(`${s.code} 缺 TIMING LOCK（台詞→停頓→爆炸）`); }
+      if (!/DISAPPEARANCE LOCK/i.test(text)) { g13 = false; g13notes.push(`${s.code} 缺 DISAPPEARANCE LOCK（角色完全消失）`); }
+      if (!/half-beat|half beat/i.test(text)) { g13 = false; g13notes.push(`${s.code} 缺停半拍描述`); }
+    }
+    if (isContinuation) {
+      if (!/CONTINUITY LOCK/i.test(text)) { g13 = false; g13notes.push(`${s.code} 延續鏡缺 CONTINUITY LOCK`); }
+      if (!/no clean|NO clean|smoke-free|no smoke-free/i.test(text)) { g13 = false; g13notes.push(`${s.code} 延續鏡未禁乾淨首幀`); }
+    }
+    if (!hasDialogue && !isContinuation) {
+      if (!/no people|NO people|no human|no couple|no man, no woman/i.test(text)) { g13 = false; g13notes.push(`${s.code} 無人物爆炸鏡未明寫 no people`); }
+    }
+    const nt = negTextOf(s);
+    if (!nt) { g13 = false; g13notes.push(`${s.code} 爆炸鏡缺專屬 negativePromptFile`); }
+    else if (!/still visible inside smoke|body remaining after explosion|silhouette inside smoke|character not erased|smoke-free opening frame|person still visible/i.test(nt)) {
+      g13 = false; g13notes.push(`${s.code} 爆炸鏡 negative 未禁角色殘留煙中／乾淨重置`);
+    }
+  }
+  chk('Z5-G13', g13, `爆炸／粉霧吞沒鏡四鎖齊（TIMING／DISAPPEARANCE／BOOM／CONTINUITY）＋專屬 negative（${g13notes.join('；') || 'ok'}）`);
 
   // Z5-G7 videoPrompts.json（逐鏡 shots[]）
   let g7 = true; const g7notes = ['未見 videoPrompts.json（略過）'];
