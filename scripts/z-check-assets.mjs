@@ -9,6 +9,7 @@
 //  - 生成圖：refFile 存在、尺寸 16:9、角色（userRef→baseFile→finalFile）／場景（main_view_direct）lineage
 //  - 用戶 Gate：角色卡生成後用戶通過（characterApproved=true）才生成其餘資產卡（status=approved）
 //  - 角色人聲（voice）：VO 卡必須 characterId 綁定角色卡；Z-003 每個有台詞 speaker 都要有人聲卡；refFile 音頻存在
+//  - 角色鎖（characterLock）：每個 character 卡必須有 characterLock{cn,en}＋faceRef（Cxx_FACE.PNG）；roleImage.promptCN 含 CN 角色鎖原文；正式生成後 Cxx_FACE.PNG 檔案存在且長邊 ≥512（Z4-G10）
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -298,6 +299,54 @@ function main() {
     g9notes.push('未找到 Z-003/script.json（略過有台詞角色比對）');
   }
   chk('Z4-G9', g9, `角色人聲（voice）characterId 綁定角色＋有台詞角色齊（${g9notes.join('；') || 'ok'}）`);
+
+  // Z4-G10 角色鎖（CHARACTER LOCK）＋男女主專用臉部錨定參考（Cxx_FACE.PNG；2026-12-24 用戶定）
+  const g10notes = [];
+  let g10 = true;
+  const lockAnchors = (line, lang) => {
+    const patterns = lang === 'cn'
+      ? [/臉型|臉廓/, /劉海|髮際線|髮型|髮長/, /眼型|眼距|眉眼|眉形|眼/, /鼻/, /唇/, /膚色|膚質/, /妝/, /年齡/]
+      : [/face\s*shape|jawline/i, /bangs|hairline|hairstyle|hair\s*length/i, /eye|brow/i, /nose/i, /lip/i, /skin\s*tone|skin\s*texture|fair\s*skin|\bskin\b/i, /makeup/i, /age|twenties|thirties|forties/i];
+    return patterns.filter(re => re.test(line)).length;
+  };
+  for (const x of list.filter(y => y.type === 'character')) {
+    const lock = x.characterLock;
+    if (!lock || typeof lock !== 'object') {
+      g10 = false; g10notes.push(`${x.id} 缺 characterLock{cn,en}（男女主與所有角色必填）`); continue;
+    }
+    const cn = String(lock.cn || ''); const en = String(lock.en || '');
+    if (!str(cn)) { g10 = false; g10notes.push(`${x.id} characterLock.cn 缺`); }
+    if (!str(en)) { g10 = false; g10notes.push(`${x.id} characterLock.en 缺`); }
+    if (str(cn)) {
+      const n = lockAnchors(cn, 'cn');
+      if (n < 5) { g10 = false; g10notes.push(`${x.id} characterLock.cn 僅 ${n}/8 臉部錨點（至少 5 項）`); }
+      if (!/不換臉/.test(cn) || !/不變臉/.test(cn)) { g10 = false; g10notes.push(`${x.id} characterLock.cn 缺不換臉／不變臉`); }
+    }
+    if (str(en)) {
+      const n = lockAnchors(en, 'en');
+      if (n < 5) { g10 = false; g10notes.push(`${x.id} characterLock.en 僅 ${n}/8 臉部錨點（至少 5 項）`); }
+      ['no face morph', 'no identity drift', 'no face swap', 'no mid-shot face change'].forEach(p => {
+        if (!en.toLowerCase().includes(p)) { g10 = false; g10notes.push(`${x.id} characterLock.en 缺「${p}」`); }
+      });
+    }
+    const faceRef = String(x.faceRef || '');
+    const expected = new RegExp(`^${x.id}_FACE\\.png$`, 'i');
+    if (!faceRef) { g10 = false; g10notes.push(`${x.id} 缺 faceRef（需 ${x.id}_FACE.PNG）`); }
+    else if (!expected.test(faceRef)) { g10 = false; g10notes.push(`${x.id} faceRef=${faceRef} 需命名為 ${x.id}_FACE.PNG`); }
+    const rolePrompt = String(x.promptPack?.roleImage?.promptCN || '');
+    if (str(cn) && !rolePrompt.replace(/\s+/g, '').includes(cn.replace(/\s+/g, ''))) {
+      g10 = false; g10notes.push(`${x.id} promptPack.roleImage.promptCN 未包含 characterLock.cn 原文（角色形象圖也必須角色鎖）`);
+    }
+    if (!promptsOnly && faceRef) {
+      const fp = join(dir, 'refs', faceRef);
+      if (!existsSync(fp)) { g10 = false; g10notes.push(`${x.id} 缺角色臉部錨定參考檔 refs/${faceRef}（男女主必備，由原參考圖／已批准劇照裁切）`); }
+      else {
+        const dims = readDims(fp);
+        if (!dims || Math.max(dims.width, dims.height) < 512) { g10 = false; g10notes.push(`${x.id} refs/${faceRef} 尺寸不足或無法讀取（長邊需 ≥512px）`); }
+      }
+    }
+  }
+  chk('Z4-G10', g10, `角色鎖（characterLock CN/EN 臉部錨點＋不換臉句）＋男女主專用臉部錨定參考 faceRef（Cxx_FACE.PNG；${promptsOnly ? '--prompts-only 略過檔案檢查' : '檔案存在且長邊≥512'}；${g10notes.join('；') || 'ok'}）`);
 
   for (const p of pass) console.log(`PASS  ${p}`);
   for (const f of fails) console.log(`FAIL  ${f}`);

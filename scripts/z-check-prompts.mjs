@@ -10,6 +10,24 @@ const str = v => typeof v === 'string' && v.trim().length > 0;
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const arr = v => Array.isArray(v);
 
+// 角色鎖（CHARACTER LOCK，2026-12-24 用戶定）：Z-005 必須逐鏡鎖定男女主／所有 Cxx 的臉
+function extractLockLine(text, cid, lang) {
+  const re = lang === 'cn'
+    ? new RegExp(`角色鎖\\s*[（(]\\s*${cid}\\s*[）)]\\s*[：:]\\s*([^\\n]+)`, 'i')
+    : new RegExp(`CHARACTER\\s+LOCK\\s*\\(\\s*${cid}\\s*\\)\\s*[:：]\\s*([^\\n]+)`, 'i');
+  const hit = String(text || '').match(re);
+  return hit ? hit[1].trim() : '';
+}
+function lockAnchorCount(line, lang) {
+  const patterns = lang === 'cn'
+    ? [/臉型|臉廓/, /劉海|髮際線|髮型|髮長/, /眼型|眼距|眉眼|眉形|眼/, /鼻/, /唇/, /膚色|膚質/, /妝/, /年齡/]
+    : [/face\s*shape|jawline/i, /bangs|hairline|hairstyle|hair\s*length/i, /eye|brow/i, /nose/i, /lip/i, /skin\s*tone|skin\s*texture|fair\s*skin|\bskin\b/i, /makeup/i, /age|twenties|thirties|forties/i];
+  return patterns.filter(re => re.test(line)).length;
+}
+function refIdOf(raw) {
+  return String(raw || '').trim().replace(/\.(png|jpe?g|webp|gif)$/i, '').split(/[\s（(：:]/)[0].toUpperCase();
+}
+
 function alignFrames(frames) { return 5 + 17 * Math.max(0, Math.round((frames - 5) / 17)); }
 const FPS = 24, MIN_FRAMES = 5, MAX_SEGMENT_FRAMES = 1440;
 function alignFramesSec(span) {
@@ -117,7 +135,10 @@ function checkPerShot(dir, tela, seg, chk) {
   const g3notes = [];
   const ids = shots.map(s => s.shotId);
   if (new Set(ids).size !== ids.length) { g3 = false; g3notes.push('shotId 重複'); }
-  const sb = existsSync(join(dirname(dir), 'Z-003', 'storyboard.json')) ? readJson(join(dirname(dir), 'Z-003', 'storyboard.json')) : undefined;
+  const sb004 = join(dirname(dir), 'Z-004', 'storyboard.json');
+  const sb003 = join(dirname(dir), 'Z-003', 'storyboard.json');
+  const sbPath = existsSync(sb004) ? sb004 : sb003;
+  const sb = existsSync(sbPath) ? readJson(sbPath) : undefined;
   if (sb && arr(sb.shots)) {
     if (shots.length !== sb.shots.length) { g3 = false; g3notes.push(`鏡數 ${shots.length}≠storyboard ${sb.shots.length}`); }
     sb.shots.forEach((x, i) => {
@@ -259,6 +280,93 @@ function checkPerShot(dir, tela, seg, chk) {
     } else g7notes.push('vp.shots 數量／結構不符（逐鏡模式需 shots[]）');
   }
   chk('Z5-G7', g7, `videoPrompts.json 逐鏡對應（${g7notes.join('；') || 'ok'}）`);
+
+  // Z5-G14 角色鎖（CHARACTER LOCK，男女主／所有 Cxx 強制；2026-12-24 用戶定）
+  let g14 = true; const g14notes = [];
+  const vpForLock = existsSync(vpFile) ? readJson(vpFile) : null;
+  const vpByCode = new Map((vpForLock?.shots || []).map(v => [String(v.code), v]));
+  const sbByShot = new Map((sb?.shots || []).map(x => [String(x.id), x]));
+  const lockSeen = new Map();
+  const lockConflict = new Set();
+  const ngLock = seg.globalNegativePrompt || {};
+  if (!/換臉|變臉|五官漂移|臉部突變/.test(String(ngLock.cn || ''))) { g14 = false; g14notes.push('globalNegativePrompt.cn 缺換臉／變臉／五官漂移／臉部突變'); }
+  if (!/face morph/i.test(String(ngLock.en || '')) || !/identity drift/i.test(String(ngLock.en || '')) || !/mid-shot face change/i.test(String(ngLock.en || ''))) {
+    g14 = false; g14notes.push('globalNegativePrompt.en 缺 face morph／identity drift／mid-shot face change');
+  }
+  if (!/face morph/i.test(npText) || !/identity drift/i.test(npText) || !/mid-shot face change/i.test(npText)) {
+    g14 = false; g14notes.push('np.txt 缺 face morph／identity drift／mid-shot face change');
+  }
+  for (const s of shots) {
+    const code = String(s.code);
+    const isPasserby = /two (ordinary |young )?passersby|two ordinary young passersby|young couple|路人主體/i.test(String(s.promptFile || '')) || false;
+    const refs = arr(s.refs) ? s.refs : [];
+    const refIds = refs.map(refIdOf);
+    const chars = new Set();
+    refIds.forEach(id => { const hit = id.match(/^C(\d{2})(?:_|$)/); if (hit) chars.add(`C${hit[1]}`); });
+    const sbShot = sbByShot.get(String(s.shotId));
+    const sbChars = sbShot?.characters ?? sbShot?.subjects;
+    const sbAssetRefs = arr(sbShot?.assetRefs) ? sbShot.assetRefs : [];
+    const extraRefs = [...(arr(s.assetRefs) ? s.assetRefs : []), ...sbAssetRefs];
+    [...extraRefs, ...(arr(sbChars) ? sbChars : [])].forEach(c => {
+      const id = String(c || '').match(/(?:^|[^A-Za-z0-9])(C\d{2})(?=$|[^0-9])/);
+      if (id) chars.add(id[1]);
+    });
+    const v = vpByCode.get(code);
+    const pf = s.promptFile ? join(tela, s.promptFile) : '';
+    const enPrompt = existsSync(pf) ? readFileSync(pf, 'utf8') : '';
+    [String(v?.h3?.cn || ''), String(v?.h3?.en || ''), enPrompt].forEach(text => {
+      for (const m of text.matchAll(/(?:角色鎖\s*[（(]\s*(C\d{2})\s*[）)]|CHARACTER\s+LOCK\s*\(\s*(C\d{2})\s*\))/gi)) chars.add(String(m[1] || m[2]).toUpperCase());
+    });
+    if (!chars.size) continue;
+    for (const cid of [...chars].sort()) {
+      const hasBase = refs.some(r => refIdOf(r) === cid);
+      const hasFace = refs.some(r => refIdOf(r) === `${cid}_FACE` || refIdOf(r).startsWith(`${cid}_FACE_`));
+      if (!hasBase) { g14 = false; g14notes.push(`${code} refs 缺 ${cid}.PNG 基準參考圖`); }
+      if (!hasFace) { g14 = false; g14notes.push(`${code} refs 缺 ${cid}_FACE.PNG 專用臉部錨定參考`); }
+      const hCn = String(v?.h3?.cn || '');
+      const hEn = String(v?.h3?.en || '');
+      if (!existsSync(pf)) { g14 = false; g14notes.push(`${code} 缺 promptFile（無法驗角色鎖 EN）`); }
+      const cnLine = extractLockLine(hCn, cid, 'cn');
+      const enLine = extractLockLine(hEn, cid, 'en');
+      const pfLine = extractLockLine(enPrompt, cid, 'en');
+      if (!cnLine) { g14 = false; g14notes.push(`${code} h3.cn 缺角色鎖（${cid}）：…`); }
+      if (!enLine) { g14 = false; g14notes.push(`${code} h3.en 缺 CHARACTER LOCK (${cid}): …`); }
+      if (!pfLine) { g14 = false; g14notes.push(`${code} promptFile 缺 CHARACTER LOCK (${cid}): …`); }
+      if (enLine && pfLine && enLine.replace(/\s+/g, ' ').trim() !== pfLine.replace(/\s+/g, ' ').trim()) {
+        g14 = false; g14notes.push(`${code} h3.en 與 promptFile 的 ${cid} 角色鎖不一致`);
+      }
+      if (cnLine) {
+        const n = lockAnchorCount(cnLine, 'cn');
+        if (n < 5) { g14 = false; g14notes.push(`${code} CN ${cid} 角色鎖僅 ${n}/8 臉部錨點`); }
+        if (!/不換臉/.test(cnLine) || !/不變臉/.test(cnLine)) { g14 = false; g14notes.push(`${code} CN ${cid} 角色鎖缺不換臉／不變臉`); }
+        const norm = cnLine.replace(/\s+/g, ' ').trim();
+        const key = `${cid}|cn`;
+        if (!lockSeen.has(key)) lockSeen.set(key, { code, line: norm });
+        else if (lockSeen.get(key).line !== norm && !lockConflict.has(key)) {
+          lockConflict.add(key); g14 = false; g14notes.push(`${cid} CN 角色鎖跨鏡不一致（${lockSeen.get(key).code} vs ${code}）`);
+        }
+      }
+      if (enLine) {
+        const n = lockAnchorCount(enLine, 'en');
+        if (n < 5) { g14 = false; g14notes.push(`${code} EN ${cid} 角色鎖僅 ${n}/8 臉部錨點`); }
+        ['no face morph', 'no identity drift', 'no face swap', 'no mid-shot face change'].forEach(p => {
+          if (!enLine.toLowerCase().includes(p)) { g14 = false; g14notes.push(`${code} EN ${cid} 角色鎖缺「${p}」`); }
+        });
+        const norm = enLine.replace(/\s+/g, ' ').trim();
+        const key = `${cid}|en`;
+        if (!lockSeen.has(key)) lockSeen.set(key, { code, line: norm });
+        else if (lockSeen.get(key).line !== norm && !lockConflict.has(key)) {
+          lockConflict.add(key); g14 = false; g14notes.push(`${cid} EN 角色鎖跨鏡不一致（${lockSeen.get(key).code} vs ${code}）`);
+        }
+      }
+      const cnDetailOk = /固定角色臉|臉部(?:身份)?鎖定|同一張.*臉/.test(hCn) && /不突然變臉|不換臉|不變臉|不漂移/.test(hCn);
+      const enDetailOk = /fixed character face|face identity locked|face identity lock/i.test(hEn) && /no face morph|no identity drift|no face swap/i.test(hEn)
+        && /fixed character face|face identity locked|face identity lock/i.test(enPrompt) && /no face morph|no identity drift|no face swap/i.test(enPrompt);
+      if (!cnDetailOk) { g14 = false; g14notes.push(`${code} h3.cn 缺固定角色臉身份句（同一張臉、不突然變臉）`); }
+      if (!enDetailOk) { g14 = false; g14notes.push(`${code} h3.en／promptFile 缺固定角色臉身份句`); }
+    }
+  }
+  chk('Z5-G14', g14, `角色鎖（CHARACTER LOCK，男女主強制）：每鏡 refs 有 Cxx＋Cxx_FACE、H3 CN/EN 與 promptFile 角色鎖逐字一致、固定角色臉身份句、全局負面詞齊（${g14notes.join('；') || 'ok'}）`);
 
   // Z5-G8 storyboard vs Z-003
   let g8 = true; const g8notes = [];

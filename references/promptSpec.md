@@ -11,6 +11,7 @@
 - **分段（T-007 平均分段）**：最少段數；每段 Σframes `< 1440`（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
 - 每鏡 `refs` **0–9 張**（0 張＝純文字 T2VA，僅用於本鏡完全沒有任何已建資產的角色／場景／產品）；提示詞裡的 `<Picture N>` 是**該鏡局部編號**，依 `shots[].refs` 陣列順序（1 起算）。
 - **逐鏡 refs，禁止共用「四圖池」**：每鏡只列、只傳本鏡真正用到的參考圖；不得在提示詞寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名——TELA storyboard job 的 refs 是整段共用，這會令路人／背景人物套用主角臉。
+- **角色鎖（CHARACTER LOCK，硬規則，v3.7.0；男女主與所有 `Cxx` 強制）**：每個含 `Cxx` 角色的鏡，`refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（Z-004 專用正面臉部錨定參考），排前段；`h3.cn`、`h3.en`、`promptFile` 必須有角色鎖行且同一角色全片逐字一致（CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`）；`detailed_description` 必須有固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）。缺任一即 `z-check-prompts.mjs` Z5-G14 FAIL，T-007 生成前也會拒生成。詳見 T-005 角色鎖硬規則。
 - **路人／背景人物規則（硬規則，2026-12-24 用戶定）**：含路人、群眾、店員群、同伴等背景人物的鏡頭，**一律逐鏡生成**，不得與主角鏡共用同一組 refs；不使用主角參考圖的路人鏡 `refs: []`（T2VA 純文字）；每個路人必須有**各自獨立的文字人物描述**（年齡、臉型、髮型、身高體型、衣著顏色款式、配件、舉止），明寫 `ordinary anonymous unrelated faces`、`not resembling any referenced character`，禁止「a queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體描述；負面詞必須針對性禁止 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01/C12`、`crowd wearing white aprons copied from character sheets` 等。
 - `<Subject N>` 在該鏡內固定不換號；同一張參考圖在同一鏡只掛一個編號。
 - 參考圖取捨優先：① 該鏡出場角色 ② 該鏡主要場景（主視角） ③ 產品 `PR01` ④ 關鍵道具 ⑤ 次要道具；沒有已建資產又純文字可生成的鏡頭可 0 張，但仍須寫完整文字錨點。
@@ -32,6 +33,7 @@ non_diegetic_music:
   - CN：`全局語言：現代標準中文（繁體用語），語速自然、吐字清晰、句尾收乾脆，不誇張舞台腔。`
   - EN：`Global language: Modern Standard Mandarin (Traditional Chinese usage), natural pace, clear articulation, crisp line endings, no theatrical accent.`
 - 之後每個主體一行：`<Subject N> 是【身份】，由 <Picture N> 定義：【可核對外型錨點】`；場景寫 `<Picture N> 定住【場景名】的空間布局與光位`。
+- **角色鎖行（`Cxx` 角色必加，緊接該主體行）**：CN `角色鎖（C01）：<characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (C01): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`。同一角色全片所有鏡逐字一致，不可改寫。`detailed_description` 內再加固定角色臉身份句（臉部以 `<Picture N>`（`C01_FACE.PNG`）與 `<Picture M>`（`C01.PNG`）為唯一身份錨定，全程同一張固定角色臉、不突然變臉；EN `Face identity locked to <Picture N> and <Picture M>; the same fixed character face ... no face morph, no identity drift, no face swap, no mid-shot face change.`）。
 - 只寫能畫出來的東西；不寫性格與心理。
 - 寫明聲線分配：`<Subject 1>→S1、<Subject 2>→S2`（不同角色不共用 S 編號）。
 
@@ -112,7 +114,7 @@ non_diegetic_music:
 至少包含：
 
 - 畫面類：字幕、水印、logo、品牌字、畫面文字、時間碼、箭頭、數據卡、UI、全息面板、分鏡格線、透視變形、鏡像背面。
-- 人物類：換臉、換服裝、五官漂移、角色造型漂移、髮型變化、多餘人物、多餘手指、肢體穿模、手遮擋接口或印字、塑料皮膚、過度磨皮、數字人、遊戲 CG、插畫感、3D 渲染；**背景人物類（必加）**：`background extras cloned from reference faces`、`background people resembling C01 or C12`、`lead face duplicated on any extra`、`reference character face reused on passerby`、`crowd wearing white aprons copied from character sheets`、`uniformed crowd copied from character sheet`、`repeated identical faces`、`duplicated faces`、`cloned people`、`background extras wearing KUFEISHA badge`、`random white-apron staff`、`unknown recurring mascot`、`crowd faces copied from <Picture 1>`。
+- 人物類：換臉、變臉、五官漂移、臉部突變、角色造型漂移、同角色不同臉、髮型變化、`face morph`、`identity drift`、`face swap`、`mid-shot face change`、`facial feature pop`、`character change`、`face suddenly changes`、`different face between shots`、多餘人物、多餘手指、肢體穿模、手遮擋接口或印字、塑料皮膚、過度磨皮、數字人、遊戲 CG、插畫感、3D 渲染；**背景人物類（必加）**：`background extras cloned from reference faces`、`background people resembling C01 or C12`、`lead face duplicated on any extra`、`reference character face reused on passerby`、`crowd wearing white aprons copied from character sheets`、`uniformed crowd copied from character sheet`、`repeated identical faces`、`duplicated faces`、`cloned people`、`background extras wearing KUFEISHA badge`、`random white-apron staff`、`unknown recurring mascot`、`crowd faces copied from <Picture 1>`。
 - 產品類：第二件商品、改動產品包裝、新增產品文字、改動接口或配件（按 T-001 調整）。
 - 合規類：T-001 `bannedWords` 的英文對應（絕對化用語、未確認規格）。
 - T-001 `aiRisks[].negativePrompt` 全部合併進來。
@@ -130,3 +132,4 @@ non_diegetic_music:
 - 一鏡一主體、越肩構圖、產品鎖句、鏡尾主動態。
 - EN 版無中文（除台詞與標籤）、無全角標點。
 - 每鏡 `refs` 0–9 張，`<Picture N>` 對得上；無 `<Picture N>` 的鏡 refs 必須為 0；不得出現「四圖參考池」或未使用圖名；同段各鏡 refs 可以不同（T-007 會自動逐鏡生成）。
+- **角色鎖（Z5-G14）**：含 `Cxx` 的鏡 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 角色鎖行逐字一致且≥5 項臉部錨點、不換臉／不變臉（EN 四個 no face morph／identity drift／face swap／mid-shot face change）；`detailed_description` 有固定角色臉身份句；`np.txt`／`globalNegativePrompt` 含相關負面詞。

@@ -93,7 +93,8 @@
 | 4 | `propOrPetSheet` | 道具或寵物設定圖 | **image_to_image** | 僅用於改動道具或寵物重點資產；**不重述參考圖主體描述**，只寫保持參考圖一致＋設定圖排版。未改動道具仍 text-only 不生成 |
 | 5 | `productSheet` | 產品設定圖 | **image_to_image** | **不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**；只寫嚴格以產品參考圖（T-001 產品圖或使用者圖）為唯一依據、保持一致、多視圖排版、背景光線質感。必須 `containsSubjectDescription:false` |
 
-- 角色生成順序：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ `assets_src/<id>-role-image.png` → **立即自動**以該圖圖生圖跑 `roleSheet`（T-004 16:9 四欄無頭模板）→ `refs/<refFile>`；沒有：先問用戶提供參考人像，若用戶說「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後交用戶確認（`characterApproved=true`）。
+- 角色生成順序：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ `assets_src/<id>-role-image.png` → **立即自動**以該圖圖生圖跑 `roleSheet`（T-004 16:9 四欄無頭模板）→ `refs/<refFile>`；沒有：先問用戶提供參考人像，若用戶說「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。**`roleSheet` 生成後，由正面頭部裁切 `refs/<id>_FACE.PNG`（只裁切、不可 AI 重畫；正面、雙眼完整、無遮擋、中性表情、長邊 ≥512px）並以 `<RichMediaCard>` 發用戶，回填 `faceRef`**。全部生成後交用戶確認（`characterApproved=true`）。
+- **角色鎖（硬性，v3.7.0）**：每個 `type:"character"` 卡必須有 `characterLock: { cn, en }` 與 `faceRef:"Cxx_FACE.PNG"`；`roleImage.promptCN` 必須包含 `characterLock.cn` 原文。`characterLock.cn`／`en` 各含至少 5 項（建議 8 項）臉部錨點：臉型／劉海髮型／眼眉／鼻／唇／膚色／妝容／年齡；cn 加「不換臉、不變臉」，en 加 `no face morph, no identity drift, no face swap, no mid-shot face change`。Z4-G10 缺任一即 FAIL。
 - 產品生成：以 `assets_src/PR01-product-ref.png`（從 T-001 產品圖複製）或使用者上傳產品圖作圖生圖輸入 → `promptPack.productSheet` → `refs/<refFile>`。
 - `promptPack` 每條包含：`label`／`mode`（`text_to_image` 或 `image_to_image`）／`aspect`（`roleImage` 為 `"9:16"`，其餘為 `"16:9"`）／`promptCN`（**末尾已併入「負面：」段**）／`language:"zh-CN"`／`negativeMerged:true`；圖生圖另需 `inputFile`／`outputFile`／`containsSubjectDescription:false`。**只保存 CN，不設 `promptEN`／`negativeEN`**。
 
@@ -110,6 +111,11 @@
       "name": "改編後角色名",
       "description": "改編後外觀；來自分鏡與已通過的替換方案",
       "anchors": ["錨點1", "錨點2", "錨點3"],
+      "characterLock": {
+        "cn": "臉型鵝蛋，空氣劉海長直黑髮，杏眼，鼻樑小巧，唇色淡粉，皮膚白皙，淡妝，二十多歲；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。",
+        "en": "oval face shape, airy bangs with long straight black hair, almond eyes, small nose, pale pink lips, fair skin, light makeup, in her twenties; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change."
+      },
+      "faceRef": "C01_FACE.PNG",
       "promptCN": "…\n負面：文字，水印，品牌標誌，塑料皮膚，過度磨皮，玻璃眼，數字人，遊戲 CG，五官漂移，肢體穿模，多餘手指，場景背景，家具，道具",
       "promptLanguage": "zh-CN",
       "negativeMerged": true,
@@ -144,7 +150,9 @@
 | `id` | 沿用 `Z-001` cast ID（`C01`／`SC01`／`P01`／`PR01`／`AN01`） |
 | `type` | `character`／`scene`／`prop`／`product`／`animal`／`voice`（角色人聲，見 2.6） |
 | `name`／`description`／`anchors` | 改編後的名稱、描述、錨點（角色 ≥3 條、未改動道具 ≥3 條） |
-| `promptCN` | 跟 **T-004 資產卡中文提示詞**相同寫法（電影級實拍、真實皮膚紋理、非 CG、無文字水印、16:9 構圖）；**負面提示詞已併入末尾「負面：」段**，不設 EN 或獨立負面欄位；角色取 `roleImage`、場景取 `sceneMainView`、產品取 `productSheet` 為主提示詞 |
+| `characterLock` | **角色卡必填**：`{ cn, en }` 固定臉部鎖（8 項臉部錨點＋不換臉／不變臉；EN `no face morph／no identity drift／no face swap／no mid-shot face change`）；全片同角色逐字沿用，不可每鏡改寫 |
+| `faceRef` | **角色卡必填**：`Cxx_FACE.PNG` 專用正面臉部錨定參考（位於 `Z-004/refs/`，長邊 ≥512px；由原參考圖／已批准角色圖裁切，不可 AI 重畫臉） |
+| `promptCN` | 跟 **T-004 資產卡中文提示詞**相同寫法（電影級實拍、真實皮膚紋理、非 CG、無文字水印、16:9 構圖）；**負面提示詞已併入末尾「負面：」段**，不設 EN 或獨立負面欄位；角色取 `roleImage`（內含 `characterLock.cn` 原文）、場景取 `sceneMainView`、產品取 `productSheet` 為主提示詞 |
 | `promptPack` | 五類完整中文提示詞容器（見 2.0.2）：角色 `roleImage`＋`roleSheet`；場景 `sceneMainView`；改動道具／寵物 `propOrPetSheet`；產品 `productSheet`；每條 `promptCN` 已包含「負面：」段 |
 | `originalRefs` | 指向 `Z-001/originalAssets/…`（拆解步驟已抽好的原片資產圖） |
 | `changed` | 相對原片是否需要改動（換人／換景／換產品／改動道具＝`true`） |
@@ -165,7 +173,7 @@
 
 1. **場景／改動道具自動生成**：提示詞完成後即用 **seedream 5.5** 按 `promptPack.sceneMainView`／`propOrPetSheet` 生成 16:9 圖，不用等任何 Gate。
 2. **產品分流（先查 T-001）**：T-001 分析報告已有產品資產圖 → 直接複製到 `Z-004/refs/<refFile>` 使用（`source:"analysis_product_asset"`／`user_supplied_final`），不得再生成；只有產品圖 → 用 seedream 5.5 按 `promptPack.productSheet` 圖生圖自動生成 16:9 產品設定圖；T-001 兩樣都無 → 先不要生成，先問用戶提供產品圖片或產品資產圖。
-3. **角色分流**：先查之前有沒有指定參考人像 → 有：用參考圖生成 `generation.baseFile`（9:16 全身），**生成後立即自動**以該圖圖生圖生成 `generation.finalFile`（T-004 16:9 四欄無頭模板，= `refs/<refFile>`）；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `baseFile`，生成後同樣立即自動生成 `roleSheet`。**角色形象圖與角色設定圖之間不要停等通過。**
+3. **角色分流**：先查之前有沒有指定參考人像 → 有：用參考圖生成 `generation.baseFile`（9:16 全身），**生成後立即自動**以該圖圖生圖生成 `generation.finalFile`（T-004 16:9 四欄無頭模板，= `refs/<refFile>`）；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `baseFile`，生成後同樣立即自動生成 `roleSheet`。**角色形象圖與角色設定圖之間不要停等通過。** 角色設定圖完成後，立即裁切 `refs/<id>_FACE.PNG`（正面臉部、只裁切不重畫、長邊 ≥512px）並回填 `faceRef`，用 `<RichMediaCard>` 發圖。
 4. **全部生成後發圖確認**：每張圖生成後立即發圖；全部資產圖生成後交用戶確認角色卡／整體資產卡；用戶明確通過後寫 `userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
 5. **整體通過**後寫 `"status": "approved"`、`"approvedAt": "…"`、`"note": "用戶於 … 通過角色卡及整體資產卡"`。
 6. 未有用戶通過，不得把 `characterApproved` 或 `status` 寫成 approved／true；`z-check-assets.mjs` Z4-G6／Z4-G7 會擋。
@@ -185,7 +193,7 @@ Z-004/
 ├── assets.md／assets.json／assets.html   ← 資產卡＋提示詞（人讀／機讀／HTML）
 ├── assets_src/                           ← 用戶上傳參考圖、第一步基礎角色圖、參考人聲（<id>-voice-ref.*）
 ├── audio/                                ← 角色人聲（voice）音頻（VO01_voice.wav…；refFile）
-└── refs/                                 ← 生成好的 16:9 資產圖（以資產 ID 命名：C01.PNG、C12.PNG、SC09.PNG、PR01.PNG…；Step 5 會複製去 Z-005/telaAssets/refs/）
+└── refs/                                 ← 生成好的 16:9 資產圖＋角色臉部錨定參考（以資產 ID 命名：C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…；Step 5 會複製去 Z-005/telaAssets/refs/）
 ```
 
 ### 2.6 角色人聲（Voice）資產（`type:"voice"`，v3.5.0）
