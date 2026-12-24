@@ -1,6 +1,6 @@
 ---
 name: R-remakeWorkflow
-version: 3.8.1
+version: 3.8.2
 description: Z 系列唯一技能（五步一體，已整合原 z0-remakeWorkflow／z2-videoTeardown／z3-swapPlan／z4-remakeProduction／z5-promptOptimize）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（Z-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，Z-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**Z-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 T 技能首輪一采之後，Z-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 T-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，Z-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，Z-005；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「Z 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
@@ -452,6 +452,7 @@ Z-005/
 - [ ] 每鏡 promptFile 六段式齊、只有 `[Shot 1]`、無時間碼
 - [ ] refs 每鏡 0–9（只列本鏡實際使用）、不得四圖池、不得列未使用圖名；`<Picture N>` 對得上；含路人鏡的 refs 不含主角圖，且逐個路人有獨立描述＋`Background extras lock`＋針對性負面詞；**路人主體鏡 refs=[]、prompt 無四圖池／C01／C12 字樣、專屬 negative 含 passersby cloned from C01 or C12 reference 等、T-007 shotQueue refs=[] chain=false**
 - [ ] 爆炸鏡五鎖齊（Speech→半拍→Blast 時序鎖、Total Erasure 消失鎖、Audible BOOM 音效鎖、Post-blast Continuity 延續鎖、Center-of-Body Origin 起爆中心鎖）＋專屬爆炸 negative（含 off-center／side-entry／frame-edge 禁項）；鏡長足夠容納完整台詞＋停頓＋起爆
+- [ ] **母版 A/V 時長同步硬閘**：`ffprobe` 核 master video/audio duration 差 ≤0.05s 且 audio=Σframes/24±0.08s；`concat -c copy` 曾逐鏡累加 AAC padding（本專案 23 鏡漂移 18.485s：影片 72.792s／音軌 91.277s）＝全片音畫錯位真因；差 >0.1s 禁止發用戶／approve／下一階段（已修 shotConcat 逐鏡 atrim/apad 重編碼）。
 - [ ] 所有台詞（含畫外音）：原音軌未被 atempo／剪接／移位重組（只可純疊加 BOOM）；有出鏡說話人需口型逐幀對位 ±0.08s；ASR 通過≠口型同步；若用 pause-hold／粉霧尾段補救必須有 `T-007/postfix/<code>_postfix.json` 記錄且台詞音軌 passthrough
 - [ ] `np.txt`＋`globalNegativePrompt` 非空（含換臉／變臉／五官漂移／face morph／identity drift／mid-shot face change）
 - [ ] **角色鎖（Z5-G14）**：每鏡含 `Cxx` 時 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 有角色鎖段且同一角色全片逐字一致、≥5 項臉部錨點＋不換臉／不變臉句、`detailed_description` 有固定角色臉身份句
