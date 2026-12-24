@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜逐鏡台詞表（給 T 技能首輪一采「台詞審閱版」用；零依賴）
 // 讀 <branch>/Z-003/script.json，逐鏡對上 Z-005/telaAssets/segments.json 的鏡號 code（A1、A2…），
-// 輸出可直接貼入對話的 Markdown 表：鏡頭 code（shotId）｜時間碼｜角色｜台詞（無台詞＝（無台詞））。
+// 輸出可直接貼入對話的簡表 Markdown：鏡號（A1、A2…）｜台詞（無台詞＝（無台詞））。
 //
 // 用法：
 //   node z-dialogue-list.mjs <branch 或 <branch>/Z-003>
@@ -29,7 +29,6 @@ function parseArgs(argv) {
   return out;
 }
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
-const fmtSec = (n) => `${Number(n).toFixed(2)}s`;
 
 function main() {
   const args = parseArgs(process.argv.slice(2));
@@ -63,25 +62,18 @@ function main() {
 
   const rows = shots.map((s) => {
     const code = codeByShot.get(s.id) || '';
-    const label = code ? `${code}（${s.id}）` : String(s.id || '?');
-    const speaker = [s.speaker, s.speakerName].filter(Boolean).join(' ').trim();
+    const label = code || String(s.id || '?');
     const dialogue = typeof s.dialogue === 'string' ? s.dialogue.trim() : '';
     return {
       label,
-      time: `${fmtSec(s.startSec)}–${fmtSec(s.endSec)}`,
-      speaker: speaker || '—',
       dialogue: dialogue || '（無台詞）',
-      hasDialogue: Boolean(dialogue),
     };
   });
 
-  const withD = rows.filter(r => r.hasDialogue).length;
   const lines = [];
-  lines.push('| 鏡頭 | 時間碼 | 角色 | 台詞 |');
-  lines.push('|---|---|---|---|');
-  for (const r of rows) lines.push(`| ${r.label} | ${r.time} | ${r.speaker} | ${r.dialogue.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')} |`);
-  lines.push('');
-  lines.push(`共 ${rows.length} 鏡（有台詞 ${withD}｜無台詞 ${rows.length - withD}）`);
+  lines.push('| 鏡號 | 台詞 |');
+  lines.push('|---|---|');
+  for (const r of rows) lines.push(`| ${r.label} | ${r.dialogue.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')} |`);
   const out = lines.join('\n') + '\n';
   process.stdout.write(out);
   if (args.out) {
