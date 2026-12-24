@@ -53,6 +53,8 @@ metadata:
 > **v3.5.0 新增（2026-12-24 用戶明確要求）**：① Z-004 資產新增 **角色人聲（Voice）音頻資產**（`type:"voice"`，綁定 `characterId`，一角色一條）；② 產品全程帶 **使用三態 `usagePhases`**（`beforeUse` 使用前／`inUse` 使用中／`afterUse` 使用後，源頭＝T-001 1b.2b，Z-002 寫入 → Z-004 產品卡照抄 → Z-005 按鏡階段寫鎖句）。詳見全局鐵律 16、17。
 >
 > **v3.6.0 改動（2026-12-24 用戶明確要求）**：**台詞審閱由 Z-003 移到 T 技能首輪一采之後**。Z-003 寫完 `script.*`＋`z-check-script.mjs` PASS 後**不再等用戶講「劇本通過」**，直接進 Z-004 → Z-005 → T 技能（`T-telaPipeline`）首輪一采；首輪一采**不做 T-008 審計**，整段一采完成即 `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4`，**立即把 MP4＋逐鏡台詞表（`z-dialogue-list.mjs`）發到對話**（移動端先 `FileBatchUpload` 取 URL 再 `<RichMediaCard>`）；用戶看片後回覆如何修改 → 改 `Z-003/script.*`、`Z-004/storyboard.*`、`Z-005/videoPrompts.json`＋`telaAssets/prompts/<code>.txt`／`h3Prompts.*` → 只重抽受影響鏡（`shotQueue --stage first --code X --force`）→ 重拼再發；用戶明確講「通過」後才寫 `script.approval.status="approved"`，然後回到 T 標準流程（T-008 逐鏡審計 → Gate 1 一采 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）。
+>
+> **v3.8.0 新增（2026-12-24 用戶明確要求，角色鎖硬門）**：**角色鎖（CHARACTER LOCK）是 Z-004／Z-005／T 技能的強制規則，男女主與所有 `Cxx` 角色一律適用，不是可選項**。① **Z-004**：每張 `type:"character"` 資產卡必須有 `characterLock: { cn, en }`（8 項臉部錨點：臉型／劉海髮型／眼眉／鼻／唇／膚色／妝容／年齡＋不換臉不變臉句）與 `faceRef:"Cxx_FACE.PNG"`；`promptPack.roleImage.promptCN` 必須包含 `characterLock.cn` 原文；角色形象圖／設定圖生成後，由正面臉部**裁切**（不可 AI 重畫臉）出 `refs/Cxx_FACE.PNG`（長邊 ≥512px、雙眼完整、無遮擋、中性表情）並用 `<RichMediaCard>` 發用戶；Z4-G10 硬門缺任一即 FAIL。② **Z-005**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG` 基準圖＋`Cxx_FACE.PNG` 專用臉部錨定參考；`videoPrompts.json` 的 `h3.cn` 與 `h3.en`、`telaAssets/prompts/<code>.txt` 必須有**同一角色全片逐字一致**的角色鎖段（`角色鎖（Cxx）：…`／`CHARACTER LOCK (Cxx): …`），`detailed_description` 有固定角色臉身份句，負面詞加入 `face morph／identity drift／face swap／mid-shot face change`；Z5-G14 硬門缺任一即 FAIL，T-007 生成前亦會拒生成。③ **T-008** 必須逐鏡對 `Cxx_FACE.PNG`＋同角色跨鏡並排比對臉，臉一變即 S1/S0 FAIL；詳見 T-004／T-005 角色鎖規格與 T-008 步驟 3.7。
 
 ---
 
@@ -319,7 +321,7 @@ Z-004/
 ├── assets.json／assets.md／assets.html               ← 資產卡＋提示詞（schema: z-remake-assets.v1）
 ├── assets_src/                                       ← 用戶上傳參考圖（userRef）或 AI 直接生成的基礎圖（baseFile）
 ├── audio/                                            ← 角色人聲（voice）音頻（VO01_voice.wav…；refFile）
-└── refs/                                             ← 生成好的 16:9 資產圖（檔名一律用資產 ID：C01.PNG、C12.PNG、SC09.PNG、PR01.PNG…；refFile；禁止 1.PNG／2.PNG 流水號）
+└── refs/                                             ← 生成好的 16:9 資產圖＋角色臉部錨定參考（檔名一律用資產 ID：C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…；refFile／faceRef；禁止 1.PNG／2.PNG 流水號）
 ```
 
 ### 執行流程
@@ -333,6 +335,7 @@ Z-004/
 3. **寫 `assets.json`／`assets.md`**（schema `z-remake-assets.v1`）：
    - **只寫 `Z-002/swapPlan.json` 的 `assetGenerationPolicy.generateOnly[]` 所列的重點資產**（主要角色／關鍵店員／核心場景／產品）；其餘路人、次要場景、普通道具**不放入 Z-004 `assets.json`、不生成圖**，只在 Z-002 `textOnlyAssets`／`textOnlyDressing` 及 Z-003 劇本／Z-004 分鏡用 detailedDescription＋≥3 錨點文字固定。
    - 每個核心資產：`id`／`type`／`name`／`description`／`anchors[]`／`promptCN`（已併入末尾「負面：」段）／`promptPack`／`originalRefs[]`（指向 `Z-001/originalAssets/…`）／`changed`／`needGenerate`／`status:"pending"`／`refFile:null`／`generation:null`。只交 CN，不保存 `promptEN`／`negativeEN`。
+   - **角色鎖（所有 `type:"character"` 必填，男女主最高優先，v3.8.0 硬門）**：角色卡必須有 `characterLock: { cn, en }`——cn／en 各列 8 項不可變臉部錨點（臉型臉廓、劉海／髮際線／髮長、眼型眼距眉形、鼻樑鼻頭、唇形唇色、膚色膚質、妝容、年齡感），cn 加「全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變」，en 加 `the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change`；`roleImage.promptCN` 必須包含 `characterLock.cn` 原文。角色卡必須有 `faceRef:"Cxx_FACE.PNG"`（例 `C01_FACE.PNG`、`C02_FACE.PNG`），由用戶參考圖或已生成定版角色形象圖／設定圖的正面臉部**裁切**（只裁切，不得 AI 重畫發明臉；長邊 ≥512px、雙眼完整、無遮擋、中性表情），存 `Z-004/refs/Cxx_FACE.PNG` 並用 `<RichMediaCard>` 發圖；`assets.md` 同步列角色鎖與臉部錨定參考。**沒有 `characterLock` 或 `Cxx_FACE.PNG` 不得進 Z-005／T-007。**
    - **`promptPack` 五類完整提示詞**：角色＝`roleImage`＋`roleSheet`；場景＝`sceneMainView`；改動道具或寵物＝`propOrPetSheet`；產品＝`productSheet`。每條需有 `label`／`mode`／`aspect`（`roleImage` 為 `"9:16"`，其餘為 `"16:9"`）／`promptCN`（**末尾已併入「負面：」段，不另設負面區塊**）；只交 CN，不設 `promptEN`／`negativeEN`；圖生圖還需 `inputFile`／`outputFile`／`containsSubjectDescription:false`。角色設定圖與產品設定圖**絕不可寫入任何角色／產品外觀描述**，只寫嚴格保持參考圖一致＋設定圖排版＋背景光線質感。
    - **提示詞按 T-004 資產卡規格**：電影級實拍、真實皮膚／材質紋理、錨點固定、非 CG、無文字水印、16:9 構圖（細節看 `references/assetCardSpec.md` §2 與 `references/promptSpec.md`）。
    - **道具**：只有 `changed:true`（改動／移動了）的才 `needGenerate:true`；未改動的 `needGenerate:false`、`status:"text-only"`，只寫 `detailedDescription`＋≥3 條 `anchors`；如道具只有產品本身，`assets.json` 只放產品卡，原片道具不入清單。
@@ -358,11 +361,12 @@ Z-004/
    - **之前有提供／指定參考人像** → 直接用 **seedream 5.5** 按 `promptPack.roleImage` 生成 **9:16 豎幅全身**角色形象圖 → `generation.baseFile`（`assets_src/<id>-role-image.png`），寫入 `generation.userRef`；**生成後立即自動以該角色形象圖作圖生圖輸入，按 `promptPack.roleSheet`（不含任何角色描述、T-004 16:9 四欄無頭模板）生成角色設定圖 → `generation.finalFile`（`refs/<refFile>`）；中間不要停等用戶通過。**
    - **之前沒有提供／指定參考人像** → **先不要生成角色形象圖**；在對話中問用戶提供角色參考人像。若用戶回覆「直接生成」，則不使用參考圖，按 `promptPack.roleImage` 用 **seedream 5.5** 文生圖直接生成 9:16 全身角色形象圖，生成後同樣立即自動生成 `roleSheet`（T-004 16:9 四欄無頭模板）。
    - 角色形象圖必須 **9:16 豎幅全身**（頭頂到鞋底完整入鏡）；角色設定圖必須 **16:9 T-004 四欄模板**（正面全身無頭、側面 90° 無頭、背面全身有頭、右上頭部正面、右下 45° 臉部特寫）。
-11. **發圖與確認**：每張圖生成後立即用 `<RichMediaCard>` 發圖；全部資產圖生成後交用戶確認角色卡／整體資產卡。
+   - **角色臉部錨定參考（v3.8.0 必做）**：角色設定圖生成後，由角色形象圖／設定圖的正面頭部（或用戶上傳原參考人像）**裁切**出 `refs/<id>_FACE.PNG`（只裁切，不可 AI 重畫；正面、雙眼完整、無遮擋、中性表情、長邊 ≥512px），立刻用 `<RichMediaCard>` 發圖，並在 `assets.json` 回填 `faceRef:"<id>_FACE.PNG"`；所有 `Cxx` 角色都必須有，男女主最高優先。
+11. **發圖與確認**：每張圖生成後立即用 `<RichMediaCard>` 發圖（含 `Cxx_FACE.PNG` 角色臉部錨定參考）；全部資產圖生成後交用戶確認角色卡／整體資產卡。
 12. **用戶明確通過**角色卡／整體資產卡後寫：`userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
 13. **更新 `assets.html`**（必做，含縮圖或「缺圖」標記＋提示詞）。
 14. **用戶整體通過**後寫：`userApproval.status="approved"`、`approvedAt`、`note`、`generateAssets:true`、`generateScope:[…]`。
-15. **質量門 ⛔**：`node …\scripts\z-check-assets.mjs <…>/Z-004` → PASS（Z4-G1…G9；含角色人聲綁定 Z4-G9）。
+15. **質量門 ⛔**：`node …\scripts\z-check-assets.mjs <…>/Z-004` → PASS（Z4-G1…G10；含角色人聲綁定 Z4-G9、角色鎖與 `Cxx_FACE.PNG` Z4-G10）。
 16. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-004 --message "Z-004 資產卡＋生成圖"`。
 
 #### D. 角色人聲（Voice）資產生成（Z-004）
@@ -389,6 +393,7 @@ Z-004/
 - [ ] 角色先查之前有沒有指定參考人像：有就直接生成 9:16 角色形象圖並立即自動生成 16:9 T-004 角色設定圖；沒有已先問用戶，若用戶說「直接生成」則不用參考圖直接生成
 - [ ] 角色設定圖已在角色形象圖生成後立即自動圖生圖生成，無中間 Gate
 - [ ] 角色／場景配色符合已通過版本方案（深色產品有淺色背景／服裝分離）；產品卡使用狀態符合真實拍攝
+- [ ] **角色鎖（Z4-G10）**：每張 `character` 卡有 `characterLock{cn,en}`（8 項臉部錨點＋不換臉句）、`roleImage.promptCN` 含 `characterLock.cn`、`faceRef:"Cxx_FACE.PNG"`；`refs/Cxx_FACE.PNG` 正面臉部裁切（非 AI 重畫、長邊 ≥512px）已生成並用 `<RichMediaCard>` 發用戶
 - [ ] 未改動道具只有 `detailedDescription`＋錨點（無生成圖）；改動道具已生成 16:9
 - [ ] 所有生成／更新後的圖片已直接在對話中以圖片卡（`<RichMediaCard>`）發給用戶，不是只給路徑、HTML 或下載連結
 - [ ] 全部資產圖生成後交用戶確認；用戶明確通過角色卡／整體資產卡後才進 Z-005
@@ -415,7 +420,7 @@ Z-005/
     ├── prompts/
     │   ├── A1.txt、A2.txt…B1.txt… ← 每鏡一條（只有 [Shot 1]、H3 六段式 EN）
     │   └── np.txt             ← 全局反向提示詞 EN
-    └── refs/                  ← 由 Z-004/refs 複製的全片素材池（C01.PNG、C12.PNG、SC09.PNG、PR01.PNG…，檔名沿用資產 ID）
+    └── refs/                  ← 由 Z-004/refs 複製的全片素材池（C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…，檔名沿用資產 ID）
 ```
 
 ### 執行流程（規格：`references/promptSpec.md`；維度：`references/optimizationDimensions.md`；模板：`references/remakeTemplate.md`、`references/optimizeTemplate.md`）
@@ -427,15 +432,16 @@ Z-005/
 2. **寫 `videoPrompts.json`（逐鏡）**：`shots[]` 每鏡：`code`／`shotId`／`content`／`dialogueFlow[]`／`seedance`（首行「時長：」）／`h3{cn,en}`（六段式：`subject_definitions:`／`summary:`／`retention_analysis:`／`detailed_description:`／`overall_soundscape:`／`non_diegetic_music:`）／`refs[]`。
 3. **寫 `telaAssets/prompts/<code>.txt`**：每鏡一條 H3 六段式 EN（只有 `[Shot 1]`、無時間碼）；`np.txt` 全局反向詞；把 `Z-004/refs` 複製到 `Z-005/telaAssets/refs/`。**`refs[]`、`pool[].file`、`telaAssets/refs/` 檔名必須沿用資產 ID（如 `C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`），不得改成 `1.PNG`、`2.PNG` 等流水號；`<Picture N>` 只代表該鏡 `refs[]` 中的第 N 個順序。**
    - **逐鏡 refs（禁止四圖池）**：每鏡只列本鏡實際使用的參考圖（0–9 張）；不得寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名；沒有用到任何資產的鏡（典型是路人／群眾／純文字場景鏡）`refs: []`、提示詞不提 `<Picture N>`。
+   - **角色鎖硬規則（v3.8.0，男女主與所有 `Cxx` 強制；T-005 同規格）**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（Z-004 臉部錨定參考），兩張排前段；`videoPrompts.json` 的 `h3.cn`／`h3.en` 與 `telaAssets/prompts/<code>.txt` 必須有角色鎖段——CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`；**同一角色全片所有鏡逐字一致**（不可每鏡改寫），`detailed_description` 要加固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）；`np.txt`／`globalNegativePrompt` 加入 `face morph, identity drift, face swap, mid-shot face change, facial feature pop, character change, hairstyle change, face suddenly changes, different face between shots`；`z-check-prompts.mjs` **Z5-G14** 硬門 PASS 才可進 T 技能，T-007 生成前亦會再檢，缺角色鎖或 `Cxx_FACE` 直接拒生成。
    - **路人／背景人物（硬規則）**：含路人、群眾、店員群、同伴的鏡頭，**T-007 必須逐鏡生成並只傳本鏡 refs**，不得把主角參考圖共用給路人鏡；每個路人要獨立列出年齡／臉型／髮型／身高體型／衣著顏色款式／配件／舉止，寫明 `ordinary anonymous unrelated faces`、`not resembling any referenced character`；`detailed_description` 加 `Background extras lock:`；負面詞加入 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01 or C12`、`crowd wearing white aprons copied from character sheets`、`duplicated faces` 等；禁止「queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體詞。
    - **路人主體鏡零污染（2026-12-24 二次退回後定）**：當整鏡主體就是路人（例如年輕情侶說「我今年才二十岁。」、路人排隊、路人特寫、路人爆炸延續鏡），`segments.json` 該鏡 `refs` 必須 `[]`、該鏡 prompt 必須寫 `Reference images supplied for this shot: none. Generate ... purely from the text descriptions ... do not import, copy or approximate any character face, character sheet, clothing, badge, charger or logo from any other shot.`，`<Subject N>` 逐人描述（不得只寫「一對情侶」）；該鏡**專屬** negative（`<code>_negative.txt`）必須列 `passersby cloned from C01 or C12 reference, background extras with lead actor faces, young couple faces copied from character sheets, duplicated faces, repeated identical faces, cloned people`；`segments[].refs` 及 prompt 內不得留 `Fixed four-image reference pool`／`<Picture`，也不得以肯定句引用 C01／C12 外貌（如需提及只能寫 `is NOT C01/C12 and never resembles` 否定句）；T-007 對應 `shotQueue.json` 該鏡 `refs=[]`、`chain=false`。
-   - **爆炸／粉霧吞沒鏡四鎖（2026-12-24 用戶退回後定，Z-005 必寫）**：① **時序鎖**：角色完整說完最後一字→嘴唇閉合→停半拍 0.15–0.25 秒靜默→爆炸才開始；粉霧／煙塵／金光不得早於台詞結束，BOOM 不得蓋台詞；② **消失鎖**：被炸角色 2–3 幀內被不透明濃粉霧完全吞沒，尾幀完全看不到臉／髮／衣／肩／手／腿／鞋／圍裙／胸背／頭形／剪影，不得只罩頭或只遮半邊；多角色四連爆逐個消失；③ **音效鎖**：`overall_soundscape` 必須在起爆格寫 `one loud punchy explosion BOOM with a deep low-end thump, sharp air blast transient and debris-burst whoosh at the exact burst onset, clearly audible`，不得寫弱悶響／無聲；④ **延續鎖**：下一鏡若同場景延續，第一幀即濃煙／粉霧填滿原地、被炸角色完全不在、同伴與道具延續，禁乾淨無煙首幀或角色重現。爆炸鏡專屬 negative 必須包含 `person still visible inside smoke, body remaining after explosion, face visible through powder, silhouette inside smoke, legs or shoes or apron still standing, character not erased, explosion while still speaking, powder before dialogue ends, weak muffled pop, no boom, silent explosion, clean smoke-free opening frame, hard jump cut`。
+   - **爆炸／粉霧吞沒鏡五鎖（2026-12-24 用戶退回後定，Z-005 必寫）**：① **時序鎖**：角色完整說完最後一字→嘴唇閉合→停半拍 0.15–0.25 秒靜默→爆炸才開始；粉霧／煙塵／金光不得早於台詞結束，BOOM 不得蓋台詞；② **消失鎖**：被炸角色 2–3 幀內被不透明濃粉霧完全吞沒，尾幀完全看不到臉／髮／衣／肩／手／腿／鞋／圍裙／胸背／頭形／剪影，不得只罩頭或只遮半邊；多角色四連爆逐個消失；③ **音效鎖**：`overall_soundscape` 必須在起爆格寫 `one loud punchy explosion BOOM with a deep low-end thump, sharp air blast transient and debris-burst whoosh at the exact burst onset, clearly audible`，不得寫弱悶響／無聲；④ **延續鎖**：下一鏡若同場景延續，第一幀即濃煙／粉霧填滿原地、被炸角色完全不在、同伴與道具延續，禁乾淨無煙首幀或角色重現；⑤ **起爆中心鎖（2026-12-24 用戶定）**：爆炸亮核必須從被炸角色**胸／軀幹正中央、身體軸線上**起爆，向四周對稱放射擴散，寫 `detonates at the EXACT CENTER of <Subject N>'s chest/torso on his body axis, expands symmetrically radially outward in all directions through his body`；嚴禁從畫面側邊、畫幅邊緣、桌邊、車側、角色背後單向、只有肩背起爆，prompt summary／detailed_description 不得殘留 `screen right`／`beside the table`／`beside the car`／`behind him`／`shoulders and back`。爆炸鏡專屬 negative 必須包含 `person still visible inside smoke, body remaining after explosion, face visible through powder, silhouette inside smoke, legs or shoes or apron still standing, character not erased, explosion while still speaking, powder before dialogue ends, off-center explosion, side-entry blast, powder entering from frame edge, blast detached from body center, side burst beside body, explosion originating behind the character only, weak muffled pop, no boom, silent explosion, clean smoke-free opening frame, hard jump cut`。
    - **鏡長容量**：爆炸鏡 frames 必須容納「完整台詞＋0.15–0.25 秒停頓＋起爆吞噬」；不足時先加長到最近 `17k+5` 並同步 Z-003 時間碼／Z-004 分鏡／segments／videoPrompts／shotQueue（並維持 A/B 平均分段，`z-check-prompts` PASS），不可硬塞。
    - **延續鏡錨點（2026-12-24 A10 教訓）**：爆炸後延續鏡（下一鏡同場景仍見濃煙）不可只靠 prompt 的 CONTINUITY LOCK 無錨 T2VA 生成——模型會重置成乾淨首幀並把已炸沒的人重新生成。必須把上一鏡尾幀（全屏濃煙）作 Ref2VA `--firstFrame`＋`--refs` 同一張錨點，prompt 標明 `<Picture 1>` 僅為 continuity smoke frame（無臉無人）、嚴禁把被炸者帶回；拍板驗收第一幀必須已是濃煙全屏、被炸者不在。
-   - **ASR 實測台詞時序（T-007/T-008 後期）**：爆炸鏡完成後用 faster_whisper 逐字時間戳量 `speech_end`，必須 `blast_sec ≥ speech_end + 0.04s`；TELA 常把長台詞讀到爆炸後（A2 3.32s vs 2.79s、A7 2.02s vs 1.33s），畫面尾幀已完全吞噬時可後期重建該鏡語音：切台詞、去長停頓、`atempo=1.18–1.40` 保持音高壓縮至 `blast_sec − 0.1s` 前講完，重轉錄驗證整句完整，並在 `blast_sec` 疊加合成 BOOM（低頻 sweep＋低通 noise＋crack，峰值 0.93，RMS 需高於台詞段）；若視覺／音軌本身不合格或爆炸遮住未講完的嘴，仍須重抽。
+   - **ASR 實測台詞時序＋口型同步（T-007/T-008 後期；2026-12-24 音畫錯位教訓）**：爆炸鏡完成後用 faster_whisper 逐字時間戳量 `speech_end`，必須 `blast_sec ≥ speech_end + 0.04s`；**ASR 通過不代表口型同步**。**嚴禁對有出鏡說話人的鏡頭做後期 `atempo`／剪接／平移／變速重組台詞音軌**（A2 以 atempo=1.22 壓縮並提前到 0.18s，導致嘴型與聲音完全對不上而被用戶退回）；時序不足時先改 prompt 加幀級 `TIMING LOCK`（台詞只佔 frames A–B、閉口停頓 frames B+1–C、C+1 才起爆）重抽，必要時加長 frames 並同步更新所有層與分段。只有純畫外音鏡（畫面無人開口）才可在重抽無效時有限度後期重整（自然語速、atempo ≤1.15、重轉錄驗證）。口型驗收：有出鏡說話人時逐幀比對嘴唇開合與語音包絡 ±0.08s；後期只可疊加合成 BOOM（低頻 sweep＋低通 noise＋crack，峰值 0.93，RMS 高於台詞段），不可改台詞音軌；改過台詞音軌即 FAIL 重抽。
 4. **8 維自檢／優化**（D1–D8：真人感／電影感／台詞（防重複、防漏字）／方言／對話／物理規則／產品一致與使用狀態／廣告法合規）：只改提示詞文字、不改結構；寫 `optimizationLog.json`／`optimizationLog.md`／`promptDiff.md`；重渲 `h3Prompts.md/html`。
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
-6. **質量門 ⛔**：`node …\scripts\z-check-prompts.mjs <…>/Z-005` → PASS（Z5-G1…G12）。
+6. **質量門 ⛔**：`node …\scripts\z-check-prompts.mjs <…>/Z-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
 7. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-005 --message "Z-005 提示詞＋telaAssets"`。
 8. **直接進入 T 技能（Z 首輪一采＝台詞審閱版，唔審計）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 T 技能**；不得分開叫用 `t7-tela-generate`／`t8-tela-audit`／`t9-tela-sound-cover`。
    - **首位入口（Z 系列專用）＝ T 技能 Step 1Z**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采後，**不做 T-008 審計**，直接 `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → `t0-sync` 同步 → **同一回覆**用 `<RichMediaCard>` 發 MP4（移動端先 `FileBatchUpload` 取 URL）＋ `node …\R-remakeWorkflow\scripts\z-dialogue-list.mjs "<branch>"` 產出的**逐鏡台詞表**（Markdown，貼在對話中），寫明「睇完片回覆點改（例如 A12 台詞改為……）；冇問題就回覆『通過』」。
@@ -445,8 +451,10 @@ Z-005/
 - [ ] `segments.json` shots 覆蓋 `Z-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
 - [ ] 每鏡 promptFile 六段式齊、只有 `[Shot 1]`、無時間碼
 - [ ] refs 每鏡 0–9（只列本鏡實際使用）、不得四圖池、不得列未使用圖名；`<Picture N>` 對得上；含路人鏡的 refs 不含主角圖，且逐個路人有獨立描述＋`Background extras lock`＋針對性負面詞；**路人主體鏡 refs=[]、prompt 無四圖池／C01／C12 字樣、專屬 negative 含 passersby cloned from C01 or C12 reference 等、T-007 shotQueue refs=[] chain=false**
-- [ ] 爆炸鏡四鎖齊（Speech→半拍→Blast 時序鎖、Total Erasure 消失鎖、Audible BOOM 音效鎖、Post-blast Continuity 延續鎖）＋專屬爆炸 negative；鏡長足夠容納完整台詞＋停頓＋起爆
-- [ ] `np.txt`＋`globalNegativePrompt` 非空
+- [ ] 爆炸鏡五鎖齊（Speech→半拍→Blast 時序鎖、Total Erasure 消失鎖、Audible BOOM 音效鎖、Post-blast Continuity 延續鎖、Center-of-Body Origin 起爆中心鎖）＋專屬爆炸 negative（含 off-center／side-entry／frame-edge 禁項）；鏡長足夠容納完整台詞＋停頓＋起爆
+- [ ] 有出鏡說話人的鏡：台詞原音軌未被 atempo／剪接／移位重組（只可疊加 BOOM）；口型逐幀對位 ±0.08s；ASR 通過≠口型同步
+- [ ] `np.txt`＋`globalNegativePrompt` 非空（含換臉／變臉／五官漂移／face morph／identity drift／mid-shot face change）
+- [ ] **角色鎖（Z5-G14）**：每鏡含 `Cxx` 時 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 有角色鎖段且同一角色全片逐字一致、≥5 項臉部錨點＋不換臉／不變臉句、`detailed_description` 有固定角色臉身份句
 - [ ] `z-check-prompts.mjs` PASS
 
 ---
