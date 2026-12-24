@@ -10,10 +10,10 @@ const NEXT = {
   'T-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
   'Z-001': 'Step 1 拆解＋原片資產提取：z-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → z-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
   'Z-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → z-check-swap.mjs → sync',
-  'Z-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ z-check-script.mjs → 交用戶修改並等「劇本通過」→ 寫 script.approval=approved → sync',
+  'Z-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ z-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
   'Z-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → z-check-storyboard＋z-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → z-check-assets → sync',
   'Z-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → z-check-prompts.mjs → sync',
-  'T-007': 't7-tela-generate：讀 Z-005/telaAssets 做分段 storyboard 生成（一采→用戶確認→二采→用戶確認→超分）',
+  'T-007': 'T-telaPipeline／t7-tela-generate：讀 Z-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
   'T-008': 't8-tela-audit：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
   'T-009': 't9-tela-sound-cover：BGM＋封面＋發布包',
   DONE: '全部完成：可交付 T-007/master_upscale.mp4、封面與 BGM 報告',
@@ -65,8 +65,10 @@ function stepStatus(videoDir, step, productDir) {
     const miss = need.filter(f => !existsSync(join(dir, f)));
     if (miss.length) return { state: 'partial', note: `缺 ${miss.join('、')}` };
     const sc = readJson(join(dir, 'script.json'));
-    if (sc?.approval?.status !== 'approved') return { state: 'partial', note: '劇本＋演出台詞已備；待用戶修改並明確講「劇本通過」' };
-    return { state: 'done', note: '劇本＋演出台詞已通過（script approval=approved）' };
+    // 台詞審閱已移至 T-007 一采之後：script 齊（pending 可）即當呢步完成，可進 Step 4
+    if (sc?.approval?.status === 'approved') return { state: 'done', note: '劇本＋演出台詞已通過（script approval=approved）' };
+    if (['pending', undefined].includes(sc?.approval?.status)) return { state: 'done', note: '劇本＋演出台詞已備（台詞審閱移至 T-007 一采後：一采完成不審計，發 MP4＋逐鏡台詞）' };
+    return { state: 'partial', note: `script.approval.status=${sc?.approval?.status} 無效（需 pending 或 approved）` };
   }
   if (step === 'Z-004') {
     const need = ['storyboard.json', 'storyboard.md', 'storyboard.html', 'assets.json', 'assets.md', 'assets.html'];

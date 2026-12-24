@@ -136,12 +136,12 @@ function main() {
   }
   chk('Z3S-G5', g5, `台詞只按已通過版本方案 dialogueMap（${g5notes.join('；') || 'ok'}）`);
 
-  // Z3S-G6 approval 狀態合法（pending 可；approved 需 approvedAt）
+  // Z3S-G6 approval 狀態合法（pending＝待「一采台詞審閱」可；approved 需 approvedAt）
   const ap = sc.approval || {};
   let g6 = true; const g6notes = [];
   if (!['pending', 'approved'].includes(ap.status)) { g6 = false; g6notes.push(`approval.status=${ap.status || '缺'}（需 pending 或 approved）`); }
   if (ap.status === 'approved' && !str(ap.approvedAt)) { g6 = false; g6notes.push('approved 但缺 approvedAt'); }
-  chk('Z3S-G6', g6, `劇本 Gate（status=${ap.status || '?'}；${g6notes.join('；') || (ap.status === 'approved' ? '已通過' : '待用戶修改／通過')}）`);
+  chk('Z3S-G6', g6, `劇本 Gate（status=${ap.status || '?'}；${g6notes.join('；') || (ap.status === 'approved' ? '已通過' : '待 T-007 一采後台詞審閱（影片＋逐鏡台詞）')}）`);
 
   for (const p of pass) console.log(`PASS  ${p}`);
   for (const f of fails) console.log(`FAIL  ${f}`);

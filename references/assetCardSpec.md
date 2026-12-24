@@ -8,14 +8,14 @@
 
 - `Z-003` **只出劇本**，不出分鏡、不出 `compositionLock`、不出資產提示詞。
 - 每鏡欄位：`id`／`startSec`／`endSec`／`scene`／`subject`／`action`／`performance`（必填演出指示：表情、語氣、停頓、手勢、走位、節奏）／`dialogue`／`speaker`／`speakerName`／`tone`／`onScreenText`。
-- 頂層有 `selectedBundle` 與 `selectedSummary`（取自 Z-002 該版 `oneLine` 總概括）；`approval.status` 必須經用戶明確講「劇本通過」才可寫 `approved`。
+- 頂層有 `selectedBundle` 與 `selectedSummary`（取自 Z-002 該版 `oneLine` 總概括）；**台詞審閱已移至 T 技能首輪一采之後（v3.6.0）**：Z-003 寫完時 `approval.status` 保持 `pending`（`pendingReason:"dialogue_review_after_first_pass"`），直接入 Z-004；用戶看一采台詞審閱版（MP4＋逐鏡台詞表）後明確講「通過」才可寫 `approved`。
 - `z-check-script.mjs` 驗證 Z-002 approved、鏡數／時間碼對帳、台詞對已通過 `dialogueMap.to`、每鏡有演出指示。
 
 ---
 
 ## 1. Step 4：分鏡 `storyboard.json` 的構圖鎖（compositionLock）
 
-> **先決條件**：`Z-003/script.json` 已 `approval.status="approved"`。分鏡**沿用原視頻**：鏡號、時間碼、鏡長、景別、運鏡、構圖全部鎖定；**只按用戶已通過的 Z-002 版本方案替換內容**（角色／場景／道具／產品／台詞／畫面文字）。
+> **先決條件**：`Z-003/script.json` 存在且 `z-check-script.mjs` PASS；`approval.status` 可為 `pending`（「待一采台詞審閱」；台詞審閱在 T 技能首輪一采之後）或 `approved`。分鏡**沿用原視頻**：鏡號、時間碼、鏡長、景別、運鏡、構圖全部鎖定；**只按用戶已通過的 Z-002 版本方案替換內容**（角色／場景／道具／產品／台詞／畫面文字）。
 
 `storyboard.json` schema：`z-remake-storyboard.v1`。
 
