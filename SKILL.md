@@ -555,3 +555,5 @@ Z-005/
 - [ ] Step 5 提示詞＋telaAssets 留在 Z 技能並 PASS
 - [ ] Step 5 已過 Fast Preflight（A–F＋十道硬門＋機械＋六雷區），`optimizationLog.json` 有 `preflight`／`complianceReview`，未 PASS 不入 T
 - [ ] 每步 `z-sync.mjs` commit＋push 成功
+
+> 【場景錨圖純空景鐵律（2026-12-26 用戶定）】施工圖、wide 主視角、每張反打錨圖一律純空景，畫面中不得出現任何人物（不畫主角、不畫站位人形、不畫前景肩背）；人物站位只用 Space Map 座標＋分鏡文字鎖定，不靠錨圖畫人。反打圖背景要對應被看者位置（例：女主站床頭櫃右側靠窗 → 越男主肩看女主的反打，背景大面積是窗）。帶人物的場景錨圖一律作廢、不得入 refs。
