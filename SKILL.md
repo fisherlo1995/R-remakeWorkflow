@@ -60,6 +60,8 @@ metadata:
 
 >
 > **v3.10.0 新增（2026-12-25 用戶明確要求）**：**扒劇引擎（short-drama-teardown V3.1）蒸餾入 Z-001**，新增 `references/shortDramaTeardown.md`。當原片無字幕／字幕殘缺／`rea-video` 的說話人或角色名錯亂，或用戶明講「扒劇／還原劇本／骨架分析」時，在 `rea-video` 後、寫 `teardown.json` 前跑扒劇補強通道：① 進場雙通道門禁（A 連結／B 裸片）先聲明；② 通道 B 三把鎖（全片同人歸併／台詞稱謂反向鎖唯一名／逐句時間碼中點 1:1 綁畫面嘴型）；③ 防漏字雙軌（≥3.5s 斷層查打鬥或漏句、ASR 碎句回聽合併）＋OS/VO 四維；④ 三段交付（逐字稿／還原劇本／骨架卡）；⑤ 修正後回填 `teardown.*`，唯一名寫入 `cast[]`；骨架卡存 `Z-001/teardownExtra/skeleton.md`。**唔改**原片鏡號／時間碼／鏡長，**唔改** existing Z2-G1…G7 門檻；`rea-video` 照跑，扒劇係補強唔係取代。
+>
+> **v3.11.0 新增（2026-12-26 用戶鐵律，G／R／T 全技能適用）**：**角色參考人像只可採「臉型＋五官」，其餘一律保留**。Z-004 有 `generation.userRef` 的角色，必須以原角色圖／原設定＋參考人像做雙層參考，**只改臉型與五官**；原有髮型、髮色、髮長、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留，不得因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定改某項）。`promptPack.roleImage.promptCN` 要寫明「只採參考圖臉型與五官；保留原髮型／服飾／鬚髮／疤痕等」＋負面列「短髮、無鬚、剃鬚、改髮型、改服飾」；`generation.referenceScope:"face_shape_and_features_only"`、`generation.editScope` 寫清只改臉型五官其餘保留；`characterLock` 保留原鬚髮、疤痕、髮型、年齡感等錨點。Z4-G11 機檢。
 
 ---
 
@@ -373,7 +375,7 @@ Z-004/
 
 #### C. 角色分流 → 生成角色形象圖後立即自動生成角色設定圖（無中間 Gate）
 10. **角色分流（先查之前有沒有提供／指定參考人像）**：
-   - **之前有提供／指定參考人像** → 直接用 **seedream 5.5** 按 `promptPack.roleImage` 生成 **9:16 豎幅全身**角色形象圖 → `generation.baseFile`（`assets_src/<id>-role-image.png`），寫入 `generation.userRef`；**生成後立即自動以該角色形象圖作圖生圖輸入，按 `promptPack.roleSheet`（不含任何角色描述、T-004 16:9 四欄無頭模板）生成角色設定圖 → `generation.finalFile`（`refs/<refFile>`）；中間不要停等用戶通過。**
+   - **之前有提供／指定參考人像** → **只採參考人像嘅臉型與五官**；以原角色圖／原設定＋參考人像做雙層參考，原有髮型、髮色、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留，只改臉型與五官；不得因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。用 **seedream 5.5** 按 `promptPack.roleImage` 生成 **9:16 豎幅全身**角色形象圖 → `generation.baseFile`（`assets_src/<id>-role-image.png`），寫入 `generation.userRef`、`generation.referenceScope:"face_shape_and_features_only"`、`generation.editScope`；**生成後立即自動以該角色形象圖作圖生圖輸入，按 `promptPack.roleSheet`（不含任何角色描述、T-004 16:9 四欄無頭模板）生成角色設定圖 → `generation.finalFile`（`refs/<refFile>`）；中間不要停等用戶通過。**
    - **之前沒有提供／指定參考人像** → **先不要生成角色形象圖**；在對話中問用戶提供角色參考人像。若用戶回覆「直接生成」，則不使用參考圖，按 `promptPack.roleImage` 用 **seedream 5.5** 文生圖直接生成 9:16 全身角色形象圖，生成後同樣立即自動生成 `roleSheet`（T-004 16:9 四欄無頭模板）。
    - 角色形象圖必須 **9:16 豎幅全身**（頭頂到鞋底完整入鏡）；角色設定圖必須 **16:9 T-004 四欄模板**（正面全身無頭、側面 90° 無頭、背面全身有頭、右上頭部正面、右下 45° 臉部特寫）。
    - **角色臉部錨定參考（v3.8.0 必做）**：角色設定圖生成後，由角色形象圖／設定圖的正面頭部（或用戶上傳原參考人像）**裁切**出 `refs/<id>_FACE.PNG`（只裁切，不可 AI 重畫；正面、雙眼完整、無遮擋、中性表情、長邊 ≥512px），立刻用 `<RichMediaCard>` 發圖，並在 `assets.json` 回填 `faceRef:"<id>_FACE.PNG"`；所有 `Cxx` 角色都必須有，男女主最高優先。
@@ -381,7 +383,7 @@ Z-004/
 12. **用戶明確通過**角色卡／整體資產卡後寫：`userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
 13. **更新 `assets.html`**（必做，含縮圖或「缺圖」標記＋提示詞）。
 14. **用戶整體通過**後寫：`userApproval.status="approved"`、`approvedAt`、`note`、`generateAssets:true`、`generateScope:[…]`。
-15. **質量門 ⛔**：`node …\scripts\z-check-assets.mjs <…>/Z-004` → PASS（Z4-G1…G10；含角色人聲綁定 Z4-G9、角色鎖與 `Cxx_FACE.PNG` Z4-G10）。
+15. **質量門 ⛔**：`node …\scripts\z-check-assets.mjs <…>/Z-004` → PASS（Z4-G1…G11；含角色人聲綁定 Z4-G9、角色鎖與 `Cxx_FACE.PNG` Z4-G10、角色參考人像只採臉型五官其餘保留 Z4-G11）。
 16. **sync**：`z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-004 --message "Z-004 資產卡＋生成圖"`。
 
 #### D. 角色人聲（Voice）資產生成（Z-004）
@@ -405,10 +407,11 @@ Z-004/
   - [ ] 產品有 `productSheet`（圖生圖、`containsSubjectDescription:false`、無任何產品描述）
 - [ ] 提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（只存 CN，負面詞已併入每條 prompt 末尾「負面：」）；**沒有在對話中主動發送提示詞**，只有生成失敗或報錯時才單獨發該失敗資產的提示詞；除非用戶有實質指令明確要求發提示詞
 - [ ] 場景／改動道具已用 seedream 5.5 按提示詞自動生成；產品先查 T-001：有產品資產圖就直接用、只有產品圖才自動生成、兩樣都無已先問用戶提供
-- [ ] 角色先查之前有沒有指定參考人像：有就直接生成 9:16 角色形象圖並立即自動生成 16:9 T-004 角色設定圖；沒有已先問用戶，若用戶說「直接生成」則不用參考圖直接生成
+- [ ] 角色先查之前有沒有指定參考人像：有就只採其臉型與五官（原髮型／服飾／鬚髮／疤痕等全部保留）生成 9:16 角色形象圖並立即自動生成 16:9 T-004 角色設定圖；沒有已先問用戶，若用戶說「直接生成」則不用參考圖直接生成
 - [ ] 角色設定圖已在角色形象圖生成後立即自動圖生圖生成，無中間 Gate
 - [ ] 角色／場景配色符合已通過版本方案（深色產品有淺色背景／服裝分離）；產品卡使用狀態符合真實拍攝
 - [ ] **角色鎖（Z4-G10）**：每張 `character` 卡有 `characterLock{cn,en}`（8 項臉部錨點＋不換臉句）、`roleImage.promptCN` 含 `characterLock.cn`、`faceRef:"Cxx_FACE.PNG"`；`refs/Cxx_FACE.PNG` 正面臉部裁切（非 AI 重畫、長邊 ≥512px）已生成並用 `<RichMediaCard>` 發用戶
+- [ ] **角色參考人像只採臉型五官（Z4-G11）**：有 `generation.userRef` 的角色已寫 `referenceScope:"face_shape_and_features_only"`＋`editScope`；`roleImage.promptCN` 明寫只採臉型五官、保留原髮型／服飾／鬚髮／疤痕等；原角色髮型、服飾、鬍鬚、疤痕、飾物冇被參考人像覆蓋
 - [ ] 未改動道具只有 `detailedDescription`＋錨點（無生成圖）；改動道具已生成 16:9
 - [ ] 所有生成／更新後的圖片已直接在對話中以圖片卡（`<RichMediaCard>`）發給用戶，不是只給路徑、HTML 或下載連結
 - [ ] 全部資產圖生成後交用戶確認；用戶明確通過角色卡／整體資產卡後才進 Z-005

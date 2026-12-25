@@ -348,6 +348,35 @@ function main() {
   }
   chk('Z4-G10', g10, `角色鎖（characterLock CN/EN 臉部錨點＋不換臉句）＋男女主專用臉部錨定參考 faceRef（Cxx_FACE.PNG；${promptsOnly ? '--prompts-only 略過檔案檢查' : '檔案存在且長邊≥512'}；${g10notes.join('；') || 'ok'}）`);
 
+  // Z4-G11 角色參考人像只採臉型與五官，其餘（髮型／服飾／鬚髮／疤痕等）一律保留（2026-12-26 用戶鐵律）
+  const g11notes = [];
+  let g11 = true;
+  for (const x of list.filter(y => y.type === 'character')) {
+    const gen = x.generation || {};
+    const per = a.referencePolicy?.perCharacter?.[x.id];
+    const hasRef = str(gen.userRef) || per === 'user_upload' || x.promptPack?.roleImage?.referencePolicy === 'user_upload';
+    if (!hasRef) continue;
+    const scope = String(gen.referenceScope || x.promptPack?.roleImage?.referenceScope || a.referencePolicy?.scope || '');
+    if (scope !== 'face_shape_and_features_only') {
+      g11 = false; g11notes.push(`${x.id} 缺 referenceScope:"face_shape_and_features_only"（角色參考人像只可採臉型與五官）`);
+    }
+    const rp = String(x.promptPack?.roleImage?.promptCN || x.promptCN || '');
+    if (!(/臉型/.test(rp) && /五官/.test(rp) && /只(?:採用|取|用|換|改)/.test(rp))) {
+      g11 = false; g11notes.push(`${x.id} roleImage 提示詞未寫明只採參考人像的臉型與五官`);
+    }
+    if (!(/保留/.test(rp) && /髮型/.test(rp) && /服飾|服裝/.test(rp))) {
+      g11 = false; g11notes.push(`${x.id} roleImage 提示詞未寫明保留原髮型／服飾／鬚髮／疤痕等`);
+    }
+    if (!promptsOnly) {
+      const es = String(gen.editScope || '');
+      if (!(/臉型/.test(es) && /五官/.test(es) && /保留/.test(es))) {
+        g11 = false; g11notes.push(`${x.id} generation.editScope 未寫清只改臉型五官、其餘原樣保留`);
+      }
+    }
+  }
+  if (g11notes.length === 0) g11notes.push('角色參考人像只採臉型與五官；原髮型／服飾／鬚髮／疤痕等一律保留');
+  chk('Z4-G11', g11, `角色參考人像只採臉型與五官，原髮型／服飾／鬚髮／疤痕等一律保留（${g11notes.join('；')}）`);
+
   for (const p of pass) console.log(`PASS  ${p}`);
   for (const f of fails) console.log(`FAIL  ${f}`);
   console.log(`\n結果：${fails.length ? `FAIL（${fails.length} 項）` : 'PASS'}`);

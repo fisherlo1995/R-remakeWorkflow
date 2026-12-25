@@ -87,14 +87,15 @@
 
 | # | promptPack key | 類型 | 生成方式 | 提示詞規則 |
 |---|---|---|---|---|
-| 1 | `roleImage` | 角色形象圖 | text_to_image | 完整角色外觀／服裝／表情／光線描述；輸出 9:16 豎幅全身基礎角色形象圖（頭頂到鞋底完整入鏡），供下一步圖生圖 |
+| 1 | `roleImage` | 角色形象圖 | text_to_image／有參考人像時 image_to_image（原角色圖＋參考人像雙層參考） | 完整角色外觀／服裝／表情／光線描述；輸出 9:16 豎幅全身基礎角色形象圖（頭頂到鞋底完整入鏡），供下一步圖生圖。**有參考人像時只可採其臉型與五官**，必須明寫「保留原髮型／服飾／鬚髮／疤痕等」；`referenceScope:"face_shape_and_features_only"` |
 | 2 | `roleSheet` | 角色設定圖 | **image_to_image** | **不得包含任何角色外貌／服裝／身份描述**；只寫嚴格以角色形象圖為唯一依據、保持一致、T-004 16:9 四欄模板（正面全身無頭／側面 90° 無頭／背面全身有頭／右上頭部正面／右下 45° 臉部特寫）、背景光線質感。必須 `containsSubjectDescription:false` |
 | 3 | `sceneMainView` | 場景主視角 | text_to_image | 完整場景描述、空間布局、配色、光線；16:9 空場景主視角。**若場景內包含產品（如展台上的充電器），必須用 PR01 單件產品參考圖做視覺參考局部生成，確保場景中的產品與 PR01 完全一致，不得只靠文字描述純文生圖。** |
 | 4 | `propOrPetSheet` | 道具或寵物設定圖 | **image_to_image** | 僅用於改動道具或寵物重點資產；**不重述參考圖主體描述**，只寫保持參考圖一致＋設定圖排版。未改動道具仍 text-only 不生成 |
 | 5 | `productSheet` | 產品設定圖 | **image_to_image** | **不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**；只寫嚴格以產品參考圖（T-001 產品圖或使用者圖）為唯一依據、保持一致、多視圖排版、背景光線質感。必須 `containsSubjectDescription:false` |
 
-- 角色生成順序：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ `assets_src/<id>-role-image.png` → **立即自動**以該圖圖生圖跑 `roleSheet`（T-004 16:9 四欄無頭模板）→ `refs/<refFile>`；沒有：先問用戶提供參考人像，若用戶說「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。**`roleSheet` 生成後，由正面頭部裁切 `refs/<id>_FACE.PNG`（只裁切、不可 AI 重畫；正面、雙眼完整、無遮擋、中性表情、長邊 ≥512px）並以 `<RichMediaCard>` 發用戶，回填 `faceRef`**。全部生成後交用戶確認（`characterApproved=true`）。
+- 角色生成順序：先查之前有沒有指定參考人像 → 有：**只採其臉型與五官**，以原角色圖／原設定＋參考人像做雙層參考，原髮型、服飾、鬚髮、疤痕、飾物、年齡感、姿態、背景全部保留；生成 `roleImage`（9:16 全身）→ `assets_src/<id>-role-image.png`（寫 `generation.userRef`、`referenceScope:"face_shape_and_features_only"`、`editScope`）→ **立即自動**以該圖圖生圖跑 `roleSheet`（T-004 16:9 四欄無頭模板）→ `refs/<refFile>`；沒有：先問用戶提供參考人像，若用戶說「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。**`roleSheet` 生成後，由正面頭部裁切 `refs/<id>_FACE.PNG`（只裁切、不可 AI 重畫；正面、雙眼完整、無遮擋、中性表情、長邊 ≥512px）並以 `<RichMediaCard>` 發用戶，回填 `faceRef`**。全部生成後交用戶確認（`characterApproved=true`）。
 - **角色鎖（硬性，v3.7.0）**：每個 `type:"character"` 卡必須有 `characterLock: { cn, en }` 與 `faceRef:"Cxx_FACE.PNG"`；`roleImage.promptCN` 必須包含 `characterLock.cn` 原文。`characterLock.cn`／`en` 各含至少 5 項（建議 8 項）臉部錨點：臉型／劉海髮型／眼眉／鼻／唇／膚色／妝容／年齡；cn 加「不換臉、不變臉」，en 加 `no face morph, no identity drift, no face swap, no mid-shot face change`。Z4-G10 缺任一即 FAIL。
+- **角色參考人像只採臉型五官、其餘保留（硬性，v3.11.0，Z4-G11）**：有 `generation.userRef`／`referencePolicy.perCharacter[id]:"user_upload"` 的角色，`generation.referenceScope`／`promptPack.roleImage.referenceScope` 或 `referencePolicy.scope` 必須係 `face_shape_and_features_only`；`roleImage.promptCN` 必須明寫「只採參考圖臉型與五官；保留原髮型／服飾／鬚髮／疤痕等」；`generation.editScope` 寫清只改臉型五官其餘原樣保留。**只採臉型同五官；原有髮型、髮色、髮長、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景全部保留**，不得因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。`characterLock` 要保留原鬚髮、疤痕、髮型、年齡感等錨點。
 - 產品生成：以 `assets_src/PR01-product-ref.png`（從 T-001 產品圖複製）或使用者上傳產品圖作圖生圖輸入 → `promptPack.productSheet` → `refs/<refFile>`。
 - `promptPack` 每條包含：`label`／`mode`（`text_to_image` 或 `image_to_image`）／`aspect`（`roleImage` 為 `"9:16"`，其餘為 `"16:9"`）／`promptCN`（**末尾已併入「負面：」段**）／`language:"zh-CN"`／`negativeMerged:true`；圖生圖另需 `inputFile`／`outputFile`／`containsSubjectDescription:false`。**只保存 CN，不設 `promptEN`／`negativeEN`**。
 
@@ -173,14 +174,14 @@
 
 1. **場景／改動道具自動生成**：提示詞完成後即用 **seedream 5.5** 按 `promptPack.sceneMainView`／`propOrPetSheet` 生成 16:9 圖，不用等任何 Gate。
 2. **產品分流（先查 T-001）**：T-001 分析報告已有產品資產圖 → 直接複製到 `Z-004/refs/<refFile>` 使用（`source:"analysis_product_asset"`／`user_supplied_final`），不得再生成；只有產品圖 → 用 seedream 5.5 按 `promptPack.productSheet` 圖生圖自動生成 16:9 產品設定圖；T-001 兩樣都無 → 先不要生成，先問用戶提供產品圖片或產品資產圖。
-3. **角色分流**：先查之前有沒有指定參考人像 → 有：用參考圖生成 `generation.baseFile`（9:16 全身），**生成後立即自動**以該圖圖生圖生成 `generation.finalFile`（T-004 16:9 四欄無頭模板，= `refs/<refFile>`）；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `baseFile`，生成後同樣立即自動生成 `roleSheet`。**角色形象圖與角色設定圖之間不要停等通過。** 角色設定圖完成後，立即裁切 `refs/<id>_FACE.PNG`（正面臉部、只裁切不重畫、長邊 ≥512px）並回填 `faceRef`，用 `<RichMediaCard>` 發圖。
+3. **角色分流**：先查之前有沒有指定參考人像 → 有：**只採其臉型與五官**，以原角色圖／原設定＋參考人像做雙層參考，原髮型、髮色、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留；生成 `generation.baseFile`（9:16 全身，寫 `userRef`、`referenceScope:"face_shape_and_features_only"`、`editScope`），**生成後立即自動**以該圖圖生圖生成 `generation.finalFile`（T-004 16:9 四欄無頭模板，= `refs/<refFile>`）；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `baseFile`，生成後同樣立即自動生成 `roleSheet`。**角色形象圖與角色設定圖之間不要停等通過。** 角色設定圖完成後，立即裁切 `refs/<id>_FACE.PNG`（正面臉部、只裁切不重畫、長邊 ≥512px）並回填 `faceRef`，用 `<RichMediaCard>` 發圖。禁止因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。
 4. **全部生成後發圖確認**：每張圖生成後立即發圖；全部資產圖生成後交用戶確認角色卡／整體資產卡；用戶明確通過後寫 `userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
 5. **整體通過**後寫 `"status": "approved"`、`"approvedAt": "…"`、`"note": "用戶於 … 通過角色卡及整體資產卡"`。
 6. 未有用戶通過，不得把 `characterApproved` 或 `status` 寫成 approved／true；`z-check-assets.mjs` Z4-G6／Z4-G7 會擋。
 
 ### 2.4 生成 lineage（`generation`）
 
-- 角色：`{ "userRef": "assets_src/c01-user-ref.png", "baseFile": "assets_src/C01-role-image.png", "finalFile": "refs/C01.PNG", "aspect": "16:9", "roleImageAspect": "9:16", "sheetMode": "image_to_image" }`
+- 角色（有參考人像時）：`{ "userRef": "assets_src/c01-user-ref.png", "referenceScope": "face_shape_and_features_only", "mode": "user_ref_face_features_only", "editScope": "只採用參考圖嘅臉型與五官；原髮型／服飾／鬚髮／疤痕等一律保留", "baseFile": "assets_src/C01-role-image.png", "finalFile": "refs/C01.PNG", "aspect": "16:9", "roleImageAspect": "9:16", "sheetMode": "image_to_image" }`
 - 場景：`{ "mode": "main_view_direct", "model": "seedream 5.5", "finalFile": "refs/SC01.PNG", "aspect": "16:9" }`
 - 改動道具／寵物：`{ "mode": "image_to_image", "inputFile": "assets_src/<id>-ref.png", "finalFile": "refs/P01.PNG", "aspect": "16:9" }`
 - 產品：分析報告有資產圖 → `{ "mode": "user_supplied_final", "inputFile": "assets_src/PR01-product-sheet.png", "finalFile": "refs/PR01.PNG", "aspect": "16:9" }`；只有產品圖 → `{ "mode": "image_to_image", "model": "seedream 5.5", "inputFile": "assets_src/PR01-product-ref.png", "finalFile": "refs/PR01.PNG", "aspect": "16:9" }`
