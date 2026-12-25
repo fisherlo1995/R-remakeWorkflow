@@ -2,16 +2,16 @@
 // R-remakeWorkflow：Projects 倉庫（fisherlo1995/projects）目錄建立與每步同步（零依賴，用系統 git）
 //
 // 用法：
-//   node z-sync.mjs ensure
-//   node z-sync.mjs pull            ← 每一步開始前必做：先拉取 GitHub 最新版
-//   node z-sync.mjs new-product --product <productSlug> [--noPush]
-//   node z-sync.mjs new-video   --product <productSlug> --video <videoSlug> [--noPush]
-//   node z-sync.mjs sync --path <productSlug | productSlug/videoSlug | productSlug/videoSlug/<步驟目錄>> [--message <msg>] [--noPush]
-//   node z-sync.mjs status
-//   node z-sync.mjs adopt           ← 把已存在但未係 git 倉庫的 Projects 目錄接上 fisherlo1995/projects（保留本機檔案）
-//   node z-sync.mjs remove --path <相對路徑> [--message <msg>]   ← 刪除並 commit＋push（維護用）
-//   node z-sync.mjs sync-skills --dir <目標目錄> [--repo <url>] [--branch main] [--lowercase] [--dirs-only] [--clean] [--prune-prefix z0-,z2-,z3-,z4-,z5-,z-]  ← 用 GitHub 最新版覆蓋本機 skills 目錄（維護用；預設保留目標目錄其他技能）
-//   node z-sync.mjs list-skills --dir <目標目錄>  ← 列出目錄內技能條目（維護用）
+//   node r-sync.mjs ensure
+//   node r-sync.mjs pull            ← 每一步開始前必做：先拉取 GitHub 最新版
+//   node r-sync.mjs new-product --product <productSlug> [--noPush]
+//   node r-sync.mjs new-video   --product <productSlug> --video <videoSlug> [--noPush]
+//   node r-sync.mjs sync --path <productSlug | productSlug/videoSlug | productSlug/videoSlug/<步驟目錄>> [--message <msg>] [--noPush]
+//   node r-sync.mjs status
+//   node r-sync.mjs adopt           ← 把已存在但未係 git 倉庫的 Projects 目錄接上 fisherlo1995/projects（保留本機檔案）
+//   node r-sync.mjs remove --path <相對路徑> [--message <msg>]   ← 刪除並 commit＋push（維護用）
+//   node r-sync.mjs sync-skills --dir <目標目錄> [--repo <url>] [--branch main] [--lowercase] [--dirs-only] [--clean] [--prune-prefix z0-,z2-,z3-,z4-,z5-,z-]  ← 用 GitHub 最新版覆蓋本機 skills 目錄（維護用；預設保留目標目錄其他技能）
+//   node r-sync.mjs list-skills --dir <目標目錄>  ← 列出目錄內技能條目（維護用）
 //
 // 共通選項：--root <Projects 倉庫根>
 // 環境變數：Z_PROJECTS_DIR（本機 Projects 倉庫路徑；預設 Windows E:\projects）
@@ -125,7 +125,7 @@ function resolveRoot(opts) {
       return explicit;
     }
     throw new Error(
-      `目錄存在但不是 git 倉庫：${explicit}。請先執行 \`z-sync.mjs adopt --root "${explicit}"\` 接上 ${REPO_URL}（保留本機檔案），` +
+      `目錄存在但不是 git 倉庫：${explicit}。請先執行 \`r-sync.mjs adopt --root "${explicit}"\` 接上 ${REPO_URL}（保留本機檔案），` +
       `或先 clone／清空該目錄後重試。`
     );
   }
@@ -147,7 +147,7 @@ function resolveRoot(opts) {
       return DEFAULT_DIR;
     }
     throw new Error(
-      `預設 Projects 目錄存在但不是 git 倉庫：${DEFAULT_DIR}。請先執行 \`z-sync.mjs adopt\` 接上 ${REPO_URL}（保留本機檔案），` +
+      `預設 Projects 目錄存在但不是 git 倉庫：${DEFAULT_DIR}。請先執行 \`r-sync.mjs adopt\` 接上 ${REPO_URL}（保留本機檔案），` +
       `或用 --root／Z_PROJECTS_DIR 指定。`
     );
   }
@@ -331,7 +331,7 @@ function doSync(root, relArg, message, { push = true, allowMissing = false } = {
   if (commit) out.commitUrl = `https://github.com/${REPO_SLUG}/commit/${commit}`;
   if (pushError) {
     out.error = `已 commit 但 push 失敗：${pushError}`;
-    out.hint = '請檢查 GitHub 認證／網路（git credential、gh auth login 或 SSH key），修好後重跑同一 z0-sync sync 命令即可。';
+    out.hint = '請檢查 GitHub 認證／網路（git credential、gh auth login 或 SSH key），修好後重跑同一 r0-sync sync 命令即可。';
   }
   return out;
 }
@@ -507,7 +507,7 @@ function cmdSyncBatches(opts) {
   const results = [];
   for (let i = 0; i < batches.length; i += 1) {
     const b = batches[i];
-    const pf = join(tmpdir(), `z0-batch-${process.pid}-${i}.txt`).split('\\').join('/');
+    const pf = join(tmpdir(), `r0-batch-${process.pid}-${i}.txt`).split('\\').join('/');
     writeFileSync(pf, b.files.map(x => x.rel).join('\n') + '\n', 'utf8');
     const add = git(root, ['--literal-pathspecs', 'add', '-A', `--pathspec-from-file=${pf}`], { allowFail: true });
     rmSync(pf, { force: true });
@@ -628,18 +628,18 @@ function main() {
   if (!cmd || cmd === 'help' || opts.help) {
     console.log(
       '用法：\n' +
-      '  node z-sync.mjs ensure\n' +
-      '  node z-sync.mjs pull            # 每步開始前先拉取 GitHub 最新版\n' +
-      '  node z-sync.mjs new-product --product <productSlug> [--noPush]\n' +
-      '  node z-sync.mjs new-video --product <productSlug> --video <videoSlug> [--noPush]\n' +
-      '  node z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x | <productSlug>/T-001> [--message <msg>] [--noPush]\n' +
-      '  node z-sync.mjs status\n' +
-      '  node z-sync.mjs adopt [--root <目錄>]   # 把已存在但未 git 化的 Projects 目錄接上 GitHub\n' +
-      '  node z-sync.mjs remove --path <相對路徑> [--message <msg>]   # 刪除並 commit＋push\n' +
-      '  node z-sync.mjs sync-skills --dir <目標目錄> [--repo <url>] [--branch main] [--lowercase] [--dirs-only] [--clean] [--prune-prefix z0-,z2-,z3-,z4-,z5-,z-]  # 用 GitHub 最新版同步 skills 目錄（預設保留其他技能）\n' +
-      '  node z-sync.mjs list-skills --dir <目標目錄>  # 列出 skills 目錄條目\n' +
-      '  node z-sync.mjs reset --to HEAD~1 --mode mixed --yes  # 維護用：重設 HEAD 指標（保留工作區檔案）\n' +
-      '  node z-sync.mjs sync-batches --path <相對路徑> [--max-mb 600] [--message <msg>]  # 維護用：大量檔案按大小分批 commit＋push\n' +
+      '  node r-sync.mjs ensure\n' +
+      '  node r-sync.mjs pull            # 每步開始前先拉取 GitHub 最新版\n' +
+      '  node r-sync.mjs new-product --product <productSlug> [--noPush]\n' +
+      '  node r-sync.mjs new-video --product <productSlug> --video <videoSlug> [--noPush]\n' +
+      '  node r-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x | <productSlug>/T-001> [--message <msg>] [--noPush]\n' +
+      '  node r-sync.mjs status\n' +
+      '  node r-sync.mjs adopt [--root <目錄>]   # 把已存在但未 git 化的 Projects 目錄接上 GitHub\n' +
+      '  node r-sync.mjs remove --path <相對路徑> [--message <msg>]   # 刪除並 commit＋push\n' +
+      '  node r-sync.mjs sync-skills --dir <目標目錄> [--repo <url>] [--branch main] [--lowercase] [--dirs-only] [--clean] [--prune-prefix z0-,z2-,z3-,z4-,z5-,z-]  # 用 GitHub 最新版同步 skills 目錄（預設保留其他技能）\n' +
+      '  node r-sync.mjs list-skills --dir <目標目錄>  # 列出 skills 目錄條目\n' +
+      '  node r-sync.mjs reset --to HEAD~1 --mode mixed --yes  # 維護用：重設 HEAD 指標（保留工作區檔案）\n' +
+      '  node r-sync.mjs sync-batches --path <相對路徑> [--max-mb 600] [--message <msg>]  # 維護用：大量檔案按大小分批 commit＋push\n' +
       '共通選項：--root <Projects 倉庫根>；環境變數：Z_PROJECTS_DIR。'
     );
     return;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 1 原片資產圖提取（零依賴）
-// 用法：node z-extract-assets.mjs <Z-001 目錄> [--per-asset 3]
+// 用法：node r-extract-assets.mjs <Z-001 目錄> [--per-asset 3]
 //
 // 做乜：讀 Z-001/teardown.json 的 cast[]（角色／場景／道具／產品／動物），
 // 逐個資產去 Z-001/rea/shots/ 複製代表鏡頭的靜帧圖 → Z-001/originalAssets/<ID>_<shotId>.jpg
@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const dirArg = args.find(a => !a.startsWith('--'));
-if (!dirArg) { console.error('用法：node z-extract-assets.mjs <Z-001 目錄> [--per-asset 3]'); process.exit(2); }
+if (!dirArg) { console.error('用法：node r-extract-assets.mjs <Z-001 目錄> [--per-asset 3]'); process.exit(2); }
 const dir = resolve(dirArg);
 const perIdx = args.indexOf('--per-asset');
 const perAsset = perIdx >= 0 ? Math.max(1, Number(args[perIdx + 1]) || 3) : 3;

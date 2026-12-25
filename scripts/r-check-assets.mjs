@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 4 資產卡質量門（零依賴）
-// 用法：node z-check-assets.mjs <productSlug>/<videoSlug>/Z-004 目錄>
+// 用法：node r-check-assets.mjs <productSlug>/<videoSlug>/Z-004 目錄>
 //
 // 檢查重點：
 //  - assets.json schema z-remake-assets.v1、aspect 16:9
@@ -57,7 +57,7 @@ function readDims(file) {
 function main() {
   const arg = process.argv[2];
   const promptsOnly = process.argv.includes('--prompts-only');
-  if (!arg) { console.error('用法：node z-check-assets.mjs <Z-004 目錄> [--prompts-only]'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-assets.mjs <Z-004 目錄> [--prompts-only]'); process.exit(2); }
   const dir = resolve(arg);
   const videoDir = dirname(dir);
   const fails = [], pass = [];

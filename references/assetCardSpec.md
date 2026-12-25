@@ -1,6 +1,6 @@
 # 構圖鎖（Step 4）與資產卡（Step 4）規格
 
-本文件是新 Z 技能 `R-remakeWorkflow` 專用規格，權威版本以本文件為準；`z-check-script.mjs`、`z-check-storyboard.mjs` 與 `z-check-assets.mjs` 會逐項檢查。
+本文件是新 R 技能 `R-remakeWorkflow` 專用規格，權威版本以本文件為準；`r-check-script.mjs`、`r-check-storyboard.mjs` 與 `r-check-assets.mjs` 會逐項檢查。
 
 ---
 
@@ -9,13 +9,13 @@
 - `Z-003` **只出劇本**，不出分鏡、不出 `compositionLock`、不出資產提示詞。
 - 每鏡欄位：`id`／`startSec`／`endSec`／`scene`／`subject`／`action`／`performance`（必填演出指示：表情、語氣、停頓、手勢、走位、節奏）／`dialogue`／`speaker`／`speakerName`／`tone`／`onScreenText`。
 - 頂層有 `selectedBundle` 與 `selectedSummary`（取自 Z-002 該版 `oneLine` 總概括）；**台詞審閱已移至 T 技能首輪一采之後（v3.6.0）**：Z-003 寫完時 `approval.status` 保持 `pending`（`pendingReason:"dialogue_review_after_first_pass"`），直接入 Z-004；用戶看一采台詞審閱版（MP4＋逐鏡台詞表）後明確講「通過」才可寫 `approved`。
-- `z-check-script.mjs` 驗證 Z-002 approved、鏡數／時間碼對帳、台詞對已通過 `dialogueMap.to`、每鏡有演出指示。
+- `r-check-script.mjs` 驗證 Z-002 approved、鏡數／時間碼對帳、台詞對已通過 `dialogueMap.to`、每鏡有演出指示。
 
 ---
 
 ## 1. Step 4：分鏡 `storyboard.json` 的構圖鎖（compositionLock）
 
-> **先決條件**：`Z-003/script.json` 存在且 `z-check-script.mjs` PASS；`approval.status` 可為 `pending`（「待一采台詞審閱」；台詞審閱在 T 技能首輪一采之後）或 `approved`。分鏡**沿用原視頻**：鏡號、時間碼、鏡長、景別、運鏡、構圖全部鎖定；**只按用戶已通過的 Z-002 版本方案替換內容**（角色／場景／道具／產品／台詞／畫面文字）。
+> **先決條件**：`Z-003/script.json` 存在且 `r-check-script.mjs` PASS；`approval.status` 可為 `pending`（「待一采台詞審閱」；台詞審閱在 T 技能首輪一采之後）或 `approved`。分鏡**沿用原視頻**：鏡號、時間碼、鏡長、景別、運鏡、構圖全部鎖定；**只按用戶已通過的 Z-002 版本方案替換內容**（角色／場景／道具／產品／台詞／畫面文字）。
 
 `storyboard.json` schema：`z-remake-storyboard.v1`。
 
@@ -52,7 +52,7 @@
 }
 ```
 
-硬性檢查（`z-check-storyboard.mjs`）：
+硬性檢查（`r-check-storyboard.mjs`）：
 - 每鏡必須有 `compositionLock` 且 `locked === true`；
 - `shotSize`、`camera`、`angle`、`subjectPosition`、`eyeline` 非空；
 - `layers` 為非空字串，或 `{foreground, midground, background}` 三項非空；
@@ -72,7 +72,7 @@
 - `Z-004/assets.json` 的 `assets[]` **只包含 `generateOnly[]` 所列的核心資產**（＋如適用的必要改動道具）。
 - 只出現一個鏡頭的路人、次要場景、原片自帶／不改動的普通道具與特效：**不放入 Z-004 assets.json、不生成圖**；只在 `Z-002/swapPlan.json` 的 `textOnlyAssets[]`／`textOnlyDressing[]` 及 `Z-003` 劇本／`Z-004` 分鏡 notes／後續提示詞中，以 `detailedDescription`＋≥3 個 `anchors` 文字固定。
 - 例外：若某路人／次要場景經用戶明確指定要生成，才加入 `generateOnly[]`；不可默認全生成。
-- `z-check-assets.mjs` 的 Z4-G8 會讀 `../Z-002/swapPlan.json` 的 `assetGenerationPolicy.generateOnly[]` 核對：`assets.json` 內需要生成的資產 ID 必須與之完全一致（不可多、不可少）。
+- `r-check-assets.mjs` 的 Z4-G8 會讀 `../Z-002/swapPlan.json` 的 `assetGenerationPolicy.generateOnly[]` 核對：`assets.json` 內需要生成的資產 ID 必須與之完全一致（不可多、不可少）。
 
 ### 2.0.1 配色與真實拍攝原則（硬性，2026-12-23 起）
 
@@ -168,7 +168,7 @@
 - **道具不需要多**：只有改動／移動了的道具才需要生成（`changed:true` → `needGenerate:true` → 生成 16:9 圖，`status:"ready"`＋`refFile`）。
 - **沒有改動的道具不需要生成**：`needGenerate:false`、`status:"text-only"`、提供 `detailedDescription`＋≥3 條 `anchors`；不得有 `generation.baseFile`／`finalFile`。
 - **如果全片道具只有產品本體**：`props[]` 只留產品一項；原片自帶的話筒／杯子／車輛／場景陳設／特效全部放 `textOnlyDressing[]` 作文字描述＋錨點，**不進入 Z-004 assets.json**（Z-004 只放產品卡）。
-- `z-check-assets.mjs` Z4-G5 會核對道具規則；Z4-G8 會核對生成範圍不超出 `assetGenerationPolicy.generateOnly[]`。
+- `r-check-assets.mjs` Z4-G5 會核對道具規則；Z4-G8 會核對生成範圍不超出 `assetGenerationPolicy.generateOnly[]`。
 
 ### 2.3 生成順序與用戶 Gate（硬性）
 
@@ -177,7 +177,7 @@
 3. **角色分流**：先查之前有沒有指定參考人像 → 有：**只採其臉型與五官**，以原角色圖／原設定＋參考人像做雙層參考，原髮型、髮色、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留；生成 `generation.baseFile`（9:16 全身，寫 `userRef`、`referenceScope:"face_shape_and_features_only"`、`editScope`），**生成後立即自動**以該圖圖生圖生成 `generation.finalFile`（T-004 16:9 四欄無頭模板，= `refs/<refFile>`）；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `baseFile`，生成後同樣立即自動生成 `roleSheet`。**角色形象圖與角色設定圖之間不要停等通過。** 角色設定圖完成後，立即裁切 `refs/<id>_FACE.PNG`（正面臉部、只裁切不重畫、長邊 ≥512px）並回填 `faceRef`，用 `<RichMediaCard>` 發圖。禁止因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。
 4. **全部生成後發圖確認**：每張圖生成後立即發圖；全部資產圖生成後交用戶確認角色卡／整體資產卡；用戶明確通過後寫 `userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
 5. **整體通過**後寫 `"status": "approved"`、`"approvedAt": "…"`、`"note": "用戶於 … 通過角色卡及整體資產卡"`。
-6. 未有用戶通過，不得把 `characterApproved` 或 `status` 寫成 approved／true；`z-check-assets.mjs` Z4-G6／Z4-G7 會擋。
+6. 未有用戶通過，不得把 `characterApproved` 或 `status` 寫成 approved／true；`r-check-assets.mjs` Z4-G6／Z4-G7 會擋。
 
 ### 2.4 生成 lineage（`generation`）
 
@@ -185,7 +185,7 @@
 - 場景：`{ "mode": "main_view_direct", "model": "seedream 5.5", "finalFile": "refs/SC01.PNG", "aspect": "16:9" }`
 - 改動道具／寵物：`{ "mode": "image_to_image", "inputFile": "assets_src/<id>-ref.png", "finalFile": "refs/P01.PNG", "aspect": "16:9" }`
 - 產品：分析報告有資產圖 → `{ "mode": "user_supplied_final", "inputFile": "assets_src/PR01-product-sheet.png", "finalFile": "refs/PR01.PNG", "aspect": "16:9" }`；只有產品圖 → `{ "mode": "image_to_image", "model": "seedream 5.5", "inputFile": "assets_src/PR01-product-ref.png", "finalFile": "refs/PR01.PNG", "aspect": "16:9" }`
-- 角色形象圖（`baseFile`）必須 **9:16 豎幅全身**，角色設定圖（`finalFile`）及場景／產品／道具圖必須 **16:9**（`z-check-assets.mjs` 會讀 PNG／JPEG 尺寸核對，容忍 2%）。
+- 角色形象圖（`baseFile`）必須 **9:16 豎幅全身**，角色設定圖（`finalFile`）及場景／產品／道具圖必須 **16:9**（`r-check-assets.mjs` 會讀 PNG／JPEG 尺寸核對，容忍 2%）。
 
 ### 2.5 檔案位置
 
@@ -221,6 +221,6 @@ Z-004/
 2. 有 → `audio_to_audio_plus`：`audio_reference_url_list:[該參考音頻]`，prompt 用 `@音频1` 引用該音色並照 `voicePromptCN`；`voiceSource:"user_upload"`、`generation.tool:"audio_to_audio_plus"`。
 3. 沒有 → **先問用戶上傳參考人聲**；用戶明確回覆「直接生成」才用 `text_to_audio_plus`（prompt＝`voicePromptCN`）；`voiceSource:"ai_direct_generate"`、`generation.tool:"text_to_audio_plus"`。用戶未回覆不得擅自生成。
 4. 音頻交付用 `present_files`（不是 `<RichMediaCard>`）。
-5. 質量門：`z-check-assets.mjs` G3／G6 的 voice 分支＋**Z4-G9**（`characterId` 存在、一對一、Z-003 有台詞 speaker 全有對應人聲卡）。
+5. 質量門：`r-check-assets.mjs` G3／G6 的 voice 分支＋**Z4-G9**（`characterId` 存在、一對一、Z-003 有台詞 speaker 全有對應人聲卡）。
 
-> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、Z 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；Z 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。
+> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、R 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；R 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。

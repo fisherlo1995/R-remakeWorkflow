@@ -1,7 +1,7 @@
-# Z 系列 Fast Preflight 生成前預檢＋六雷區合規審核（v3.9.0）
+# R 系列 Fast Preflight 生成前預檢＋六雷區合規審核（v3.9.0）
 
 > 蒸餾自 `参考SKILLS\4-提示词库\導演Seedance提示詞\knowledge\08_FAST_PREFLIGHT.md` 與 `参考SKILLS\1-剧本\taishang-laojun\skills\taishang-laojun\references\compliance-check.md`。
-> 同一套判據亦見 T 技能入口版 `..\T-telaPipeline\references\preflightAndCompliance.md`；R 的 Z-005 預檢與 T 的入口預檢**各自執行**：Z 技能是最後產出提示詞與 TELA assets 的地方，**進 T 技能前先在 Z-005 跑完本預檢**；T 技能在 T-007 前會再按實際 T-005／Z-005 提示詞與 TELA assets 跑一次入口預檢，兩邊都要 PASS／FIXED，唔互相取代；Z-002／Z-003／Z-004 只做對應部分的前置合規／預檢。
+> 同一套判據亦見 T 技能入口版 `..\T-telaPipeline\references\preflightAndCompliance.md`；R 的 Z-005 預檢與 T 的入口預檢**各自執行**：R 技能是最後產出提示詞與 TELA assets 的地方，**進 T 技能前先在 Z-005 跑完本預檢**；T 技能在 T-007 前會再按實際 T-005／Z-005 提示詞與 TELA assets 跑一次入口預檢，兩邊都要 PASS／FIXED，唔互相取代；Z-002／Z-003／Z-004 只做對應部分的前置合規／預檢。
 > 用法：**普通新稿只跑一次；`local` 只查受影響項＋包絡硬門；`micro` 同類小改只查受影響項。** 第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查或線性重掃 `08_MODEL_QC_REPAIR.md`（具體失敗類別才讀 T-008 `references/modelQcRepair.md`）。
 
 ## 0. 何時跑、寫到哪
@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | Z-002 替換方案 | 六雷區初篩（每版台詞／賣點／畫面文字選項）；不寫入新結構，只在 `swapPlan.md` 合規備註與 `risks[]` 標 | 有踩線即換寫法，不靠後期補救 |
 | Z-003 劇本 | 六雷區逐句查 `dialogue`／`onScreenText`／`performance` 文案；台詞逐字取自 `dialogueMap.to` | `script.json` 不新增必填欄，問題直接改正；有爭議記 `pending` |
-| Z-004 分鏡／資產卡 | 只查文字類合規（畫面文字、品牌 Logo、產品功效、不得照搬原片 Logo／字幕）；提示詞預檢以 `z-check-assets --prompts-only` 為機檢 | 六雷區命中直接改 `storyboard.*`／`assets.*` |
-| Z-005 提示詞＋TELA | **完整跑本文件**：A–F 白話預檢→十道硬門→機械驗證→六雷區；通過才 `z-check-prompts` PASS＋sync→入 T | 寫入 `optimizationLog.json` 的 `preflight` 與 `complianceReview`；在 `optimizationReport.html` 顯示 |
+| Z-004 分鏡／資產卡 | 只查文字類合規（畫面文字、品牌 Logo、產品功效、不得照搬原片 Logo／字幕）；提示詞預檢以 `r-check-assets --prompts-only` 為機檢 | 六雷區命中直接改 `storyboard.*`／`assets.*` |
+| Z-005 提示詞＋TELA | **完整跑本文件**：A–F 白話預檢→十道硬門→機械驗證→六雷區；通過才 `r-check-prompts` PASS＋sync→入 T | 寫入 `optimizationLog.json` 的 `preflight` 與 `complianceReview`；在 `optimizationReport.html` 顯示 |
 
 ## 1. A–F 白話預檢（對照 Z-003 劇本／Z-004 分鏡／Z-005 提示詞；不適用寫原因）
 
@@ -20,7 +20,7 @@
 - **C 人和物**：每個人、關鍵道具、場景都有參考圖或文字錨點；動作拿的東西有著落；匿名路人群像寫五官隨機／各不相同；人數小孩數寫死；場景圖朝向與使用它的鏡頭一致；參考圖符合 TELA 限制；每鏡 `refs[]` 只列本鏡實際使用（0–9 張），不四圖池、不列未用圖。
 - **D 動作**：動作寫成可拍過程，停只因被擋／被抓／落空；每人開始體態＝上一鏡結束體態，體態變化在鏡頭內完成；出鏡的人有反應表演；打鬥／特效有物理因果與接觸點；不把多步動作塞入短鏡。
 - **E 戲**：群演反應前有可見原因；台詞照最新 `script.json` 與已通過 `selectedBundle`；台詞不重複、不漏字、不改字；情緒／表演不靠抽象形容詞堆砌。
-- **F 技術**：`z-check-script`／`z-check-storyboard`／`z-check-assets`／`z-check-prompts` PASS；每鏡 `frames = 5 + 17k`、`<60 秒且切在分鏡邊界`；H3 六段式齊、每鏡只有 `[Shot 1]`、無時碼；`<d>[Mandarin]` 台詞中文原文成對；無字幕／水印／Logo／UI 衛生句在；負面詞不與正文打架。
+- **F 技術**：`r-check-script`／`r-check-storyboard`／`r-check-assets`／`r-check-prompts` PASS；每鏡 `frames = 5 + 17k`、`<60 秒且切在分鏡邊界`；H3 六段式齊、每鏡只有 `[Shot 1]`、無時碼；`<d>[Mandarin]` 台詞中文原文成對；無字幕／水印／Logo／UI 衛生句在；負面詞不與正文打架。
 
 ## 2. 卡門（任一 FAIL 不得入 T；按 Z 的 H3 逐鏡提示詞實際情況判 N/A）
 
@@ -71,7 +71,7 @@
 
 ## 3. 機械驗證入口（本機無腳本時如實記錄，不得聲稱腳本通過）
 
-- 專案必跑：`node …\scripts\z-check-script.mjs`、`z-check-storyboard.mjs`、`z-check-assets.mjs`（完成後全量，提示詞階段 `--prompts-only`）、`z-check-prompts.mjs`；全部 PASS 才算機械項 PASS。
+- 專案必跑：`node …\scripts\r-check-script.mjs`、`r-check-storyboard.mjs`、`r-check-assets.mjs`（完成後全量，提示詞階段 `--prompts-only`）、`r-check-prompts.mjs`；全部 PASS 才算機械項 PASS。
 - Seedance 2.5 段級稿（如有）：`python scripts/validate_prompt.py <提示詞.md> --version 2.5 --duration <n> --timeline timed|untimed --json`；交鋒稿 `validate_combat_prompt.py`；2.0 用 `--timeline untimed`。本機若無這些腳本，人工做同結構檢查並記「未提供腳本，人工檢查」，不得寫腳本 PASS。
 - 腳本只檢機械項；空間、因果、表演、對白可讀性、素材控制、載荷污染仍按本卡人工核對。
 
@@ -100,4 +100,4 @@
 - 第一次 PASS 即記錄並停止；若 FAIL → 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查；PASS 後不線性重掃 `08_MODEL_QC_REPAIR.md`，只在具體失敗類別或入口已觸發冷審時讀 T-008 `references/modelQcRepair.md`。
 - 延伸：專項風格（07）、名畫致敬（07A）、翻唱（02I）、工程工作流（02A）、素材能力降級（02G）只在入口已觸發時按原文件核對，不在本卡重複展開。
 
-> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、Z 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；Z 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。
+> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、R 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；R 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。

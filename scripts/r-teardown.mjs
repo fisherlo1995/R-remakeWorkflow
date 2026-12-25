@@ -375,10 +375,10 @@ switch (cmd) {
     console.log(`R-remakeWorkflow｜Step 1 拆解 工具
 
 用法：
-  node z-teardown.mjs resolve   "<抖音分享文本或鏈接>"
-  node z-teardown.mjs download  --url <url> --out <Z-001目錄> [--slug <videoSlug>]
-  node z-teardown.mjs decompose --video <mp4> --out <Z-001/rea目錄> [--vlm] [--lang zh]
-  node z-teardown.mjs check     <Z-001目錄>
+  node r-teardown.mjs resolve   "<抖音分享文本或鏈接>"
+  node r-teardown.mjs download  --url <url> --out <Z-001目錄> [--slug <videoSlug>]
+  node r-teardown.mjs decompose --video <mp4> --out <Z-001/rea目錄> [--vlm] [--lang zh]
+  node r-teardown.mjs check     <Z-001目錄>
 
 要點：來源視頻必須落到 <Z-001>/source/source.mp4（check 的 Z2-G6 會驗 ≥1KB）；
       decompose 會自動複製本地 --video 去 Z-001/source/source.mp4；

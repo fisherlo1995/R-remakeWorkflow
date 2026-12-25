@@ -1,4 +1,4 @@
-> ℹ️ 本檔沿用自舊 Z 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
 
 # Z-005 輸出模板
 
@@ -95,6 +95,6 @@
 ## 5. 複檢
 
 ```bash
-node R-remakeWorkflow/scripts/z-check-prompts.mjs <productSlug>/<videoSlug>/Z-005
-node R-remakeWorkflow/scripts/z-sync.mjs sync --path <productSlug>/<videoSlug>/Z-005 --message "Z-005 提示詞＋telaAssets"
+node R-remakeWorkflow/scripts/r-check-prompts.mjs <productSlug>/<videoSlug>/Z-005
+node R-remakeWorkflow/scripts/r-sync.mjs sync --path <productSlug>/<videoSlug>/Z-005 --message "Z-005 提示詞＋telaAssets"
 ```

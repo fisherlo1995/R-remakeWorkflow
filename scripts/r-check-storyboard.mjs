@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 4 分鏡（構圖鎖）質量門（零依賴）
-// 用法：node z-check-storyboard.mjs <productSlug>/<videoSlug>/Z-004 目錄>
+// 用法：node r-check-storyboard.mjs <productSlug>/<videoSlug>/Z-004 目錄>
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -21,7 +21,7 @@ function htmlOk(file) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node z-check-storyboard.mjs <Z-004 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-storyboard.mjs <Z-004 目錄>'); process.exit(2); }
   const dir = resolve(arg);
   const fails = [], pass = [];
   const chk = (id, cond, msg) => (cond ? pass : fails).push(`${id} ${msg}`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow Step 2 替換方案質量門（零依賴）
-// 用法：node z-check-swap.mjs <productSlug>/<videoSlug>/Z-002/swapPlan.json
+// 用法：node r-check-swap.mjs <productSlug>/<videoSlug>/Z-002/swapPlan.json
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,7 +11,7 @@ const arr = v => Array.isArray(v);
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node z-check-swap.mjs <swapPlan.json 或 Z-002 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-swap.mjs <swapPlan.json 或 Z-002 目錄>'); process.exit(2); }
   let file = arg;
   try { if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'swapPlan.json'); } catch { /* ignore */ }
   if (!existsSync(file)) { console.log(`FAIL: 找不到 ${file}`); process.exit(1); }

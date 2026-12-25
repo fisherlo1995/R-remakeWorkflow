@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow Step 5 提示詞與 TELA assets 質量門（零依賴）
-// 用法：node z-check-prompts.mjs <Z-005 目錄>
+// 用法：node r-check-prompts.mjs <Z-005 目錄>
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -400,7 +400,7 @@ function checkPerShot(dir, tela, seg, chk) {
   }
   chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
 
-  // Z5-G12 用戶確認 Gate（Step 4 資產卡通過）— 只做狀態核對；詳細 lineage 由 z-check-assets.mjs 負責
+  // Z5-G12 用戶確認 Gate（Step 4 資產卡通過）— 只做狀態核對；詳細 lineage 由 r-check-assets.mjs 負責
   let g12 = true; let g12notes = ['未見 assets.json（略過）'];
   if (existsSync(assetsFile)) {
     const a = readJson(assetsFile);
@@ -465,7 +465,7 @@ function readJson(file) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node z-check-prompts.mjs <Z-005 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-prompts.mjs <Z-005 目錄>'); process.exit(2); }
   const dir = resolve(arg);
   const tela = join(dir, 'telaAssets');
   const segFile = join(tela, 'segments.json');

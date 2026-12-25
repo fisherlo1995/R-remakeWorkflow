@@ -4,8 +4,8 @@
 // 輸出可直接貼入對話的簡表 Markdown：鏡號（A1、A2…）｜台詞（無台詞＝（無台詞））。
 //
 // 用法：
-//   node z-dialogue-list.mjs <branch 或 <branch>/Z-003>
-//   node z-dialogue-list.mjs <branch> --out "<file.md>"   # 同時寫檔
+//   node r-dialogue-list.mjs <branch 或 <branch>/Z-003>
+//   node r-dialogue-list.mjs <branch> --out "<file.md>"   # 同時寫檔
 //
 // 說明：台詞審閱已移至 T 技能首輪一采之後（R-remakeWorkflow v3.6.0）。本表在 master_first.mp4 發用戶時一併貼在對話。
 
@@ -33,14 +33,14 @@ const readJson = (file) => JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEF
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const arg = args._[0];
-  if (!arg) { console.error('用法：node z-dialogue-list.mjs <branch 或 <branch>/Z-003> [--out <file.md>]'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-dialogue-list.mjs <branch 或 <branch>/Z-003> [--out <file.md>]'); process.exit(2); }
   let branch = resolve(String(arg));
   if (basename(branch).toUpperCase() === 'Z-003') branch = dirname(branch);
   const scriptFile = join(branch, 'Z-003', 'script.json');
-  if (!existsSync(scriptFile)) { console.error(`[z-dialogue-list] ✗ 找不到 ${scriptFile}`); process.exit(1); }
+  if (!existsSync(scriptFile)) { console.error(`[r-dialogue-list] ✗ 找不到 ${scriptFile}`); process.exit(1); }
   const script = readJson(scriptFile);
   const shots = Array.isArray(script.shots) ? script.shots : [];
-  if (!shots.length) { console.error('[z-dialogue-list] ✗ script.json 沒有任何鏡'); process.exit(1); }
+  if (!shots.length) { console.error('[r-dialogue-list] ✗ script.json 沒有任何鏡'); process.exit(1); }
 
   // 鏡號 code（A1…）對照：優先 Z-005/telaAssets/segments.json，其次 T-007/shotQueue.json
   const codeByShot = new Map();
@@ -79,7 +79,7 @@ function main() {
   if (args.out) {
     const outFile = resolve(String(args.out));
     writeFileSync(outFile, out, 'utf8');
-    console.error(`[z-dialogue-list] 已寫入：${outFile}`);
+    console.error(`[r-dialogue-list] 已寫入：${outFile}`);
   }
 }
 

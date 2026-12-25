@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// R-remakeWorkflow：檢查 Z 系列五步流水線狀態並給出下一步建議（零依賴）
-// 用法：node z-status.mjs <Projects>/<productSlug>/<videoSlug>（或 <Projects>/<productSlug>）
+// R-remakeWorkflow：檢查 R 系列五步流水線狀態並給出下一步建議（零依賴）
+// 用法：node r-status.mjs <Projects>/<productSlug>/<videoSlug>（或 <Projects>/<productSlug>）
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
@@ -8,11 +8,11 @@ import { basename, join, resolve } from 'node:path';
 
 const NEXT = {
   'T-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
-  'Z-001': 'Step 1 拆解＋原片資產提取：z-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → z-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
-  'Z-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → z-check-swap.mjs → sync',
-  'Z-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ z-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
-  'Z-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → z-check-storyboard＋z-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → z-check-assets → sync',
-  'Z-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → z-check-prompts.mjs → sync',
+  'Z-001': 'Step 1 拆解＋原片資產提取：r-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → r-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
+  'Z-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → r-check-swap.mjs → sync',
+  'Z-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
+  'Z-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → r-check-storyboard＋r-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → r-check-assets → sync',
+  'Z-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → r-check-prompts.mjs → sync',
   'T-007': 'T-telaPipeline／t7-tela-generate：讀 Z-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
   'T-008': 't8-tela-audit：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
   'T-009': 't9-tela-sound-cover：BGM＋封面＋發布包',
@@ -105,7 +105,7 @@ function findRoot(dir) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node z-status.mjs <Projects>/<productSlug>/<videoSlug>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-status.mjs <Projects>/<productSlug>/<videoSlug>'); process.exit(2); }
   const target = resolve(arg);
   let productDir = target, videoDir = target;
   // 如果傳 product 目錄（有 T-001 但無 Z-001），找其下唯一的 videoSlug
@@ -131,7 +131,7 @@ function main() {
   if (root) {
     try {
       const dirty = execFileSync('git', ['-C', root, 'status', '--porcelain'], { encoding: 'utf8' }).trim();
-      if (dirty) console.log('\n⚠ GitHub 同步：有未 commit 變更 → 執行 node R-remakeWorkflow/scripts/z-sync.mjs sync --path <productSlug>/<videoSlug>/<步驟目錄>');
+      if (dirty) console.log('\n⚠ GitHub 同步：有未 commit 變更 → 執行 node R-remakeWorkflow/scripts/r-sync.mjs sync --path <productSlug>/<videoSlug>/<步驟目錄>');
     } catch { /* ignore */ }
   }
 }

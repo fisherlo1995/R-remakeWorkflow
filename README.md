@@ -2,7 +2,7 @@
 
 複製爆款帶貨視頻、拆解分析，再套用到自己產品與店舖的獨立技能（R 系列）。
 
-> **R 系列已整合為一個技能：`R-remakeWorkflow`**（五步一體）。原 `z0-remakeWorkflow`／`z2-videoTeardown`／`z3-swapPlan`／`z4-remakeProduction`／`z5-promptOptimize` 已合併並移除。
+> **R 系列已整合為一個技能：`R-remakeWorkflow`**（五步一體）。原 `r0-remakeWorkflow`／`r2-videoTeardown`／`r3-swapPlan`／`r4-remakeProduction`／`r5-promptOptimize` 已合併並移除。
 > 本倉庫獨立於 `fisherlo1995/videoSkills`（T 系列：`t0`～`t9`，從零原創）；生成、審計、後期用已合併 T-007／T-008／T-009 的 `T-telaPipeline`，產品分析用 `P-productAnalysis`。
 > 產物放另一個倉庫：**`fisherlo1995/projects`**（Windows 本機 `E:\projects`）。每步一個目錄：`Z-001`／`Z-002`／`Z-003`／`Z-004`／`Z-005`／`T-007`／`T-008`／`T-009`；**每完成一步就 commit＋push**。修改技能本體亦要 push。
 >
@@ -51,15 +51,15 @@ T-telaPipeline（讀 Z-005/telaAssets：T-007 生成 → T-008 審計 → T-009 
 
 | 腳本 | 用途 |
 | --- | --- |
-| `z-sync.mjs` | Projects pull／sync／new-product／new-video／sync-skills／list-skills |
-| `z-status.mjs` | 查五步狀態＋下一步建議 |
-| `z-teardown.mjs` | resolve／download／decompose／check（Step 1） |
-| `z-extract-assets.mjs` | 由 `rea/shots` 抽原片角色／場景／道具資產圖 → `originalAssets/` |
-| `z-check-swap.mjs` | Step 2 質量門（Z3-G1…G9） |
-| `z-check-script.mjs` | Step 3 質量門（Z-003 劇本檔齊全、台詞對帳） |
-| `z-check-storyboard.mjs` | Step 3 質量門（構圖鎖、保留鎖、台詞對帳） |
-| `z-check-assets.mjs` | Step 4 質量門（資產卡、16:9、道具規則、用戶 Gate） |
-| `z-check-prompts.mjs` | Step 5 質量門（逐鏡提示詞、telaAssets、refs、HTML） |
+| `r-sync.mjs` | Projects pull／sync／new-product／new-video／sync-skills／list-skills |
+| `r-status.mjs` | 查五步狀態＋下一步建議 |
+| `r-teardown.mjs` | resolve／download／decompose／check（Step 1） |
+| `r-extract-assets.mjs` | 由 `rea/shots` 抽原片角色／場景／道具資產圖 → `originalAssets/` |
+| `r-check-swap.mjs` | Step 2 質量門（Z3-G1…G9） |
+| `r-check-script.mjs` | Step 3 質量門（Z-003 劇本檔齊全、台詞對帳） |
+| `r-check-storyboard.mjs` | Step 3 質量門（構圖鎖、保留鎖、台詞對帳） |
+| `r-check-assets.mjs` | Step 4 質量門（資產卡、16:9、道具規則、用戶 Gate） |
+| `r-check-prompts.mjs` | Step 5 質量門（逐鏡提示詞、telaAssets、refs、HTML） |
 
 ## 參考（`R-remakeWorkflow/references/`）
 

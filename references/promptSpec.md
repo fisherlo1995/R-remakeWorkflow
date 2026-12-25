@@ -1,8 +1,8 @@
-> ℹ️ 本檔沿用自舊 Z 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
 
 # Z-004 提示詞規格（Step 5：H3 六段式 ＋ Seedance 八段式）
 
-> 蒸餾自 T-005 的 `h3SixSection.md`、`seedanceFormat.md`、`cinematicPromptRules.md` 與 34 輪審計回饋。Z 系列的提示詞按此規格寫；更深層的規則可直接查 T-005 的 references。
+> 蒸餾自 T-005 的 `h3SixSection.md`、`seedanceFormat.md`、`cinematicPromptRules.md` 與 34 輪審計回饋。R 系列的提示詞按此規格寫；更深層的規則可直接查 T-005 的 references。
 
 ## 一、逐鏡與參考圖（電影式逐鏡）
 
@@ -11,7 +11,7 @@
 - **分段（T-007 平均分段）**：最少段數；每段 Σframes `< 1440`（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
 - 每鏡 `refs` **0–9 張**（0 張＝純文字 T2VA，僅用於本鏡完全沒有任何已建資產的角色／場景／產品）；提示詞裡的 `<Picture N>` 是**該鏡局部編號**，依 `shots[].refs` 陣列順序（1 起算）。
 - **逐鏡 refs，禁止共用「四圖池」**：每鏡只列、只傳本鏡真正用到的參考圖；不得在提示詞寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名——TELA storyboard job 的 refs 是整段共用，這會令路人／背景人物套用主角臉。
-- **角色鎖（CHARACTER LOCK，硬規則，v3.7.0；男女主與所有 `Cxx` 強制）**：每個含 `Cxx` 角色的鏡，`refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（Z-004 專用正面臉部錨定參考），排前段；`h3.cn`、`h3.en`、`promptFile` 必須有角色鎖行且同一角色全片逐字一致（CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`）；`detailed_description` 必須有固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）。缺任一即 `z-check-prompts.mjs` Z5-G14 FAIL，T-007 生成前也會拒生成。詳見 T-005 角色鎖硬規則。
+- **角色鎖（CHARACTER LOCK，硬規則，v3.7.0；男女主與所有 `Cxx` 強制）**：每個含 `Cxx` 角色的鏡，`refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（Z-004 專用正面臉部錨定參考），排前段；`h3.cn`、`h3.en`、`promptFile` 必須有角色鎖行且同一角色全片逐字一致（CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`）；`detailed_description` 必須有固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）。缺任一即 `r-check-prompts.mjs` Z5-G14 FAIL，T-007 生成前也會拒生成。詳見 T-005 角色鎖硬規則。
 - **路人／背景人物規則（硬規則，2026-12-24 用戶定）**：含路人、群眾、店員群、同伴等背景人物的鏡頭，**一律逐鏡生成**，不得與主角鏡共用同一組 refs；不使用主角參考圖的路人鏡 `refs: []`（T2VA 純文字）；每個路人必須有**各自獨立的文字人物描述**（年齡、臉型、髮型、身高體型、衣著顏色款式、配件、舉止），明寫 `ordinary anonymous unrelated faces`、`not resembling any referenced character`，禁止「a queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體描述；負面詞必須針對性禁止 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01/C12`、`crowd wearing white aprons copied from character sheets` 等。
 - `<Subject N>` 在該鏡內固定不換號；同一張參考圖在同一鏡只掛一個編號。
 - 參考圖取捨優先：① 該鏡出場角色 ② 該鏡主要場景（主視角） ③ 產品 `PR01` ④ 關鍵道具 ⑤ 次要道具；沒有已建資產又純文字可生成的鏡頭可 0 張，但仍須寫完整文字錨點。
@@ -55,7 +55,7 @@ non_diegetic_music:
 1. 第一句風格句：媒介、機身、焦段、畫幅、色溫、質感、避免什麼。
 2. 逐鏡：
    - **本鏡只有 `[Shot 1]`，不帶時間碼**。
-   - **不得出現 `[Shot 2]` 或 `At 00:xx.xxx` 時間碼**（一鏡一條；`z-check-prompts.mjs` Z5-G4 會 FAIL）。
+   - **不得出現 `[Shot 2]` 或 `At 00:xx.xxx` 時間碼**（一鏡一條；`r-check-prompts.mjs` Z5-G4 會 FAIL）。
    - 順序：參考圖錨定 → 景別角度 → 運鏡 → 光線 → 動作／微表情／肢體 → 台詞 → 環境反應。
 3. 台詞格式：
    - CN：`<Subject N>（S1）說，<d>[Mandarin] 台詞原文</d>`
@@ -121,7 +121,7 @@ non_diegetic_music:
 
 `telaAssets/prompts/np.txt` 用 **EN** 版（逗號分隔）。
 
-## 五、自檢（`z-check-prompts.mjs` 覆蓋大部分）
+## 五、自檢（`r-check-prompts.mjs` 覆蓋大部分）
 
 - 逐鏡：`shots[]` 每鏡 17k+5、A1…／B1… 命名；平均分段每段 <60 秒、切點只在分鏡邊界、無 ≥5 秒下限。
 - 六段齊、順序對、段名前無散落文字；EN 以 `subject_definitions:` 開頭後 `Global language:`。
@@ -134,4 +134,4 @@ non_diegetic_music:
 - 每鏡 `refs` 0–9 張，`<Picture N>` 對得上；無 `<Picture N>` 的鏡 refs 必須為 0；不得出現「四圖參考池」或未使用圖名；同段各鏡 refs 可以不同（T-007 會自動逐鏡生成）。
 - **角色鎖（Z5-G14）**：含 `Cxx` 的鏡 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 角色鎖行逐字一致且≥5 項臉部錨點、不換臉／不變臉（EN 四個 no face morph／identity drift／face swap／mid-shot face change）；`detailed_description` 有固定角色臉身份句；`np.txt`／`globalNegativePrompt` 含相關負面詞。
 
-> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、Z 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；Z 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。
+> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、R 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；R 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。

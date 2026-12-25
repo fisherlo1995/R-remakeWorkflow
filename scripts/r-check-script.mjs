@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 3 劇本＋演出台詞質量門（零依賴）
-// 用法：node z-check-script.mjs <productSlug>/<videoSlug>/Z-003 目錄>
+// 用法：node r-check-script.mjs <productSlug>/<videoSlug>/Z-003 目錄>
 
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -25,7 +25,7 @@ function readJson(file) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node z-check-script.mjs <Z-003 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-script.mjs <Z-003 目錄>'); process.exit(2); }
   const dir = resolve(arg);
   const videoDir = dirname(dir);
   const fails = [], pass = [];
