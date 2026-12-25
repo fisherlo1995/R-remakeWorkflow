@@ -112,10 +112,10 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync -
 15. **Z-004 五類完整提示詞＋圖生圖規則（2026-12-24 用戶明確要求，v3.2.9 更新提示詞交付）**：Z-004 資產卡提示詞必須按資產類型分五類保存在 `assets.json` 的 `promptPack`（同步寫入 `assets.md`／`assets.html`；**只保存 CN，不列 EN**；按 T-004 規格把反向提示詞**併入每條提示詞末尾的「負面：」段**，不另設獨立負面區塊）。**提示詞不在對話中主動發送；只有某個資產生成失敗或報錯時，才在對話中單獨發送該失敗資產的完整中文提示詞（保留 Markdown code block 格式，只發 CN；不要連成功資產的提示詞一併發）；除非用戶明確有實質指令要求你發提示詞，否則不要主動貼出：**
    1. `roleImage` 角色形象圖：完整角色描述，文生圖／參考生成 **9:16 豎幅全身**基礎角色形象圖（頭頂到鞋底完整入鏡、不可半身）；
    2. `roleSheet` 角色設定圖：**圖生圖（image_to_image）**，以角色形象圖為唯一輸入；**提示詞不得包含任何角色外貌／服裝／身份描述**，只寫保持參考圖一致與 **T-004 16:9 四欄模板**：左一正面全身無頭／左二側面 90° 無頭／左三背面全身有頭／右欄上頭部正面放大、右欄下 45° 臉部特寫；
-   3. `sceneMainView` 場景主視角：完整場景描述，16:9 空場景主視角；
+   3. `sceneMainView` 場景主視角（wide）：完整場景描述，16:9 空場景 wide 主視角；**另必須先有施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖 `SCxx_PLAN`）同反打圖清單（`SCxx_OTS_A`／`SCxx_OTS_B`，由同一施工圖＋wide image-to-image 派生），見第 19 條**；
    4. `propOrPetSheet` 道具或寵物設定圖：只有改動道具或寵物重點資產才用；同為圖生圖，不重述參考圖主體描述；未改動道具仍只文字＋錨點、不生成；
    5. `productSheet` 產品設定圖：**圖生圖（image_to_image）**，以 T-001 產品圖或使用者產品參考圖為唯一輸入；**提示詞不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**，只寫保持一致、多視圖排版、背景與光線質感。
-   - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（T-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成；產品先查 T-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
+   - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（T-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成（**場景順序固定：施工圖 `SCxx_PLAN`（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_*` 由同一施工圖＋wide image-to-image 派生**，見第 19 條）；產品先查 T-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
    - **所有生成／更新後的圖片（角色形象圖、角色設定圖、場景主視角、道具／寵物設定圖、產品設定圖、使用者提供的資產圖）必須直接在對話中以 `<RichMediaCard>` 圖片形式發給用戶**（用戶使用移動端查看）；不可只提供本地路徑、HTML 檔案或下載連結冒充交付。每張圖生成後立即發圖；角色形象圖生成後立即自動生成角色設定圖（不需要中間 Gate）；全部生成後交用戶確認。
    - **只保存 CN**：`promptPack` 各條只設 `promptCN`（已包含末尾「負面：」段），**不保存 `promptEN`／`negativeEN`**，`.md／.html` 也只顯示中文提示詞，不列 EN 版本或獨立負面區塊。角色類 CN 負面至少包含：塑料皮膚、過度磨皮、玻璃眼、數字人、遊戲 CG、五官漂移、肢體穿模、多餘手指、場景背景、家具、道具。
 
@@ -137,8 +137,15 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\z-sync.mjs sync -
    - **Z-004**：分鏡畫面文字、品牌 Logo、功效字幕、對比圖先查六雷區；資產提示詞不得要求照搬原片 Logo／字幕；提示詞只存 CN 的規則不變。
    - **Z-005（必做，入 T 前）**：按 `references/preflightAndCompliance.md` 完整跑一次 **Fast Preflight**：A–F 白話預檢 → 十道硬門（包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生；逐鏡 H3 Ref2VA 不適用項寫 N/A＋原因）→ 機械驗證（`z-check-script`／`z-check-storyboard`／`z-check-assets`／`z-check-prompts` 全 PASS；外部 validate 腳本無則如實記）→ 六雷區合規覆核；把 `preflight`（a_f／hardGates／mechanical／result）與 `complianceReview`（sixAreas／hits／result）寫入 `Z-005/optimizationLog.json`，並在 `optimizationLog.md`、`optimizationReport.html` 顯示。第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；未 PASS 不得 sync、不得進 T。**Z 技能的預檢只寫在 Z 技能內；不要把「優化技能」目錄的任何技能併入 Z。**
 
----
+19. **場景施工圖 → wide 主視角 → 反打圖同源錨圖鏈（2026-12-26 用戶定，Z-004／Z-005 不可跳）**：需要場景鎖／站位鎖的實拍場景，場景資產必須按順序、由同一張施工圖逐級派生（禁止每個視角各自獨立生成、禁止由舊片抽格頂替）：
+    - **① 施工圖 `SCxx_PLAN`**：用 Z-004 場景卡 Space Map（世界座標）＋場景全貌描述生成——**室內場景＝微縮模型圖**（tilt-shift diorama／模型盒）；**戶外場景＝鳥瞰俯視圖**。只作布局母版（定家具數量、位置、門窗、燈位、站位），**不入 `refs/`、不單獨作場景錨定**；
+    - **② wide 主視角 `SCxx_BLOCKING`（`sceneMainView`）**：以施工圖（只取布局，提示詞明寫「只取布局、重繪為全尺寸實拍」）＋場景卡描述＋產品參考圖生成；材質、燈光、家具外觀以此張定版；
+    - **③ 反打圖 `SCxx_OTS_A`／`SCxx_OTS_B`…**：由**同一張**施工圖＋**同一張** wide 主視角 image-to-image 派生（不得獨立文生圖、不得由舊片抽格）；每張寫明機位（越誰肩、看誰、高度、焦段）＋180° 對應；
+    - **④ 場景提示詞必列反打圖**：`assets.json` 場景卡加 `scenePlanPrompt`（施工圖提示詞）＋`reverseAnglePrompts[]`（每張反打圖：角度 ID、越誰肩看誰、對應分鏡鏡號、180° 對應、由 plan＋wide 派生 lineage）；`promptPack.sceneMainView` 寫明係 wide 主視角，另加 `promptPack.sceneAngles[]`（反打角度清單）；
+    - **⑤ 180° 對應核對表**：施工圖／wide／每張反打圖並排逐項核對（窗左右對調、壁燈全程亮與位置對應、牆插在壁燈正下方、唯一床頭櫃貼床頭、桌面固定道具、門窗、人物站位朝向），全 PASS 才入 `refs/`，否則重畫；
+    - **⑥ Z-005／T-006 套用**：wide 鏡 refs 放 `SCxx_BLOCKING`；越 C02 肩看 C01 放 `SCxx_OTS_A`；越 C01 肩看 C02 放 `SCxx_OTS_B`；wide 不得入 OTS 鏡 refs，施工圖不入任何 refs；重投加 `--noChain --firstFrame <該角度錨圖>` 硬錨；T-008 審計用同一套四張圖做 180° 對應對照。
 
+---
 ## Step 1 — 拆解＋原片資產圖（`Z-001/`）
 
 ### 輸入
@@ -367,7 +374,7 @@ Z-004/
 7. **提示詞只存檔，不主動發給用戶（v3.2.9，2026-12-24 用戶明確要求）**：完整中文（CN）提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（反向提示詞已併入每條 prompt 末尾的「負面：」段，不另列獨立負面區塊，也不要列 EN 版本）。**進入 Step 4 時不要把提示詞貼在對話中；生成成功的資產不需要發提示詞。只有某個資產生成不了或發生錯誤時，才在對話中單獨發送該失敗資產的完整中文提示詞（Markdown code block，只發 CN，且只發失敗的那一項，不要連同其他成功資產的提示詞一併發）。除非用戶有實質指令明確要求你發提示詞，才可按其要求發。**
 
 #### B. 場景／道具／產品自動生成（seedream 5.5）
-8. **場景主視角與改動道具自動生成**：提示詞完成後，**直接用 seedream 5.5 按 `promptPack.sceneMainView`／`promptPack.propOrPetSheet` 生成** `refs/<refFile>`（16:9），**不用等角色 Gate、不用先問用戶**；改動道具依圖生圖用可用參考圖；未改動道具保持 `text-only`。**若場景主視角畫面內包含產品（例如櫃台上的充電器），必須用 PR01 產品資產圖裁切出的單件產品圖作視覺參考，以原場景圖＋產品參考圖局部重生成（或直接圖生圖），確保場景內的產品外觀、比例、插腳、雙黑材質與 PR01 一致；不得只靠文字描述用純文生圖，否則會生成不符的通用充電器。**生成後立即用 `<RichMediaCard>` 發圖，並目視核對場景內產品是否與 PR01 一致。
+8. **場景主視角與改動道具自動生成**：提示詞完成後，**直接用 seedream 5.5 按 `promptPack.sceneMainView`／`promptPack.propOrPetSheet` 生成** `refs/<refFile>`（16:9），**不用等角色 Gate、不用先問用戶**；改動道具依圖生圖用可用參考圖；未改動道具保持 `text-only`。**若場景主視角畫面內包含產品（例如櫃台上的充電器），必須用 PR01 產品資產圖裁切出的單件產品圖作視覺參考，以原場景圖＋產品參考圖局部重生成（或直接圖生圖），確保場景內的產品外觀、比例、插腳、雙黑材質與 PR01 一致；不得只靠文字描述用純文生圖，否則會生成不符的通用充電器。**生成後立即用 `<RichMediaCard>` 發圖，並目視核對場景內產品是否與 PR01 一致。**場景生成順序（2026-12-26 用戶定）**：① 施工圖 `SCxx_PLAN`（室內＝微縮模型圖／戶外＝鳥瞰俯視圖，只作布局母版，不入 `refs/`）→ ② wide 主視角 `SCxx_BLOCKING`（`promptPack.sceneMainView`；以施工圖只取布局＋場景卡＋PR01 參考生成）→ ③ 反打圖 `SCxx_OTS_A`／`SCxx_OTS_B`（由同一施工圖＋wide image-to-image 派生）→ ④ 180° 對應核對表（窗左右對調、壁燈全程亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具、人物站位）全 PASS 才入 `refs/`；wide 不得入 OTS 鏡 refs。
 9. **產品分流（先查 T-001）**：
    - **T-001 分析報告已有產品資產圖**（T-001 產品分析／使用者提供的商品資產圖，例如多角度＋尺寸規格圖）→ **直接拿來用**：複製到 `Z-004/refs/<refFile>`，`status:"ready"`、`source:"analysis_product_asset"` 或 `"user_provided"`、`generation.mode:"user_supplied_final"`；**不再生成、不改繪**。
    - **只有產品圖／產品照片、沒有資產圖** → 用 **seedream 5.5** 按 `promptPack.productSheet` 圖生圖**自動生成 16:9 產品設定圖**（提示詞不得含任何產品描述）；生成後立即發圖。
@@ -402,7 +409,7 @@ Z-004/
 - [ ] `assets.json` schema `z-remake-assets.v1`、`aspect:"16:9"`；只包含 `generateOnly[]` 的重點資產
 - [ ] 每張卡 promptCN（含末尾「負面：」段）／anchors／originalRefs 齊，不設 promptEN／negativeEN，且有 `promptPack`：
   - [ ] 角色有 `roleImage`（完整描述）＋`roleSheet`（圖生圖、`containsSubjectDescription:false`、無任何角色描述）
-  - [ ] 場景有 `sceneMainView`
+  - [ ] 場景有施工圖指示（室內＝微縮模型圖／戶外＝鳥瞰俯視圖 `SCxx_PLAN`）＋`sceneMainView`（wide 主視角）＋反打圖清單（`SCxx_OTS_*` 由同一施工圖＋wide 派生，180° 對應核對 PASS）
   - [ ] 改動道具／寵物（如有）有 `propOrPetSheet`（圖生圖、不含主體描述）；未改動道具不生成
   - [ ] 產品有 `productSheet`（圖生圖、`containsSubjectDescription:false`、無任何產品描述）
 - [ ] 提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（只存 CN，負面詞已併入每條 prompt 末尾「負面：」）；**沒有在對話中主動發送提示詞**，只有生成失敗或報錯時才單獨發該失敗資產的提示詞；除非用戶有實質指令明確要求發提示詞
