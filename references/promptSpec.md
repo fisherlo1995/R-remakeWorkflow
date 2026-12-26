@@ -8,10 +8,10 @@
 
 - **一鏡一條提示詞**：每個分鏡（`storyboard.shots[i]`）獨立一條 H3 提示詞，檔名 `prompts/<code>.txt`（`A1`＝第一段第一個分鏡、`A2`…；`B1`＝第二段第一個分鏡…）。
 - **逐鏡幀數**：該鏡時間跨度 `span` → `frames = 5 + 17 × round((span × 24 − 5) ÷ 17)`（17k+5，最短 5 幀）；`alignedSec = durationSec = frames ÷ 24`。
-- **分段（V-007 平均分段）**：最少段數；每段 Σframes `< 1440`（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
+- **分段（T-007 平均分段）**：最少段數；每段 Σframes `< 1440`（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
 - 每鏡 `refs` **0–9 張**（0 張＝純文字 T2VA，僅用於本鏡完全沒有任何已建資產的角色／場景／產品）；提示詞裡的 `<Picture N>` 是**該鏡局部編號**，依 `shots[].refs` 陣列順序（1 起算）。
 - **逐鏡 refs，禁止共用「四圖池」**：每鏡只列、只傳本鏡真正用到的參考圖；不得在提示詞寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名——TELA storyboard job 的 refs 是整段共用，這會令路人／背景人物套用主角臉。
-- **角色鎖（CHARACTER LOCK，硬規則，v3.7.0；男女主與所有 `Cxx` 強制）**：每個含 `Cxx` 角色的鏡，`refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（R-004 專用正面臉部錨定參考），排前段；`h3.cn`、`h3.en`、`promptFile` 必須有角色鎖行且同一角色全片逐字一致（CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`）；`detailed_description` 必須有固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）。缺任一即 `r-check-prompts.mjs` Z5-G14 FAIL，V-007 生成前也會拒生成。詳見 V-005 角色鎖硬規則。
+- **角色鎖（CHARACTER LOCK，硬規則，v3.7.0；男女主與所有 `Cxx` 強制）**：每個含 `Cxx` 角色的鏡，`refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（R-004 專用正面臉部錨定參考），排前段；`h3.cn`、`h3.en`、`promptFile` 必須有角色鎖行且同一角色全片逐字一致（CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`）；`detailed_description` 必須有固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）。缺任一即 `r-check-prompts.mjs` Z5-G14 FAIL，T-007 生成前也會拒生成。詳見 V-005 角色鎖硬規則。
 - **路人／背景人物規則（硬規則，2026-12-24 用戶定）**：含路人、群眾、店員群、同伴等背景人物的鏡頭，**一律逐鏡生成**，不得與主角鏡共用同一組 refs；不使用主角參考圖的路人鏡 `refs: []`（T2VA 純文字）；每個路人必須有**各自獨立的文字人物描述**（年齡、臉型、髮型、身高體型、衣著顏色款式、配件、舉止），明寫 `ordinary anonymous unrelated faces`、`not resembling any referenced character`，禁止「a queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體描述；負面詞必須針對性禁止 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01/C12`、`crowd wearing white aprons copied from character sheets` 等。
 - `<Subject N>` 在該鏡內固定不換號；同一張參考圖在同一鏡只掛一個編號。
 - 參考圖取捨優先：① 該鏡出場角色 ② 該鏡主要場景（主視角） ③ 產品 `PR01` ④ 關鍵道具 ⑤ 次要道具；沒有已建資產又純文字可生成的鏡頭可 0 張，但仍須寫完整文字錨點。
@@ -131,6 +131,6 @@ non_diegetic_music:
 - **背景人物鎖**：含路人／群眾的鏡在 `detailed_description` 加 `Background extras lock:`，逐一列明每個路人的獨立外貌、衣著與位置，並寫「與任何參考角色無關、不得套用主角臉／白圍裙／KUFEISHA 徽章」；同鏡不得重複同一張臉。
 - 一鏡一主體、越肩構圖、產品鎖句、鏡尾主動態。
 - EN 版無中文（除台詞與標籤）、無全角標點。
-- 每鏡 `refs` 0–9 張，`<Picture N>` 對得上；無 `<Picture N>` 的鏡 refs 必須為 0；不得出現「四圖參考池」或未使用圖名；同段各鏡 refs 可以不同（V-007 會自動逐鏡生成）。
+- 每鏡 `refs` 0–9 張，`<Picture N>` 對得上；無 `<Picture N>` 的鏡 refs 必須為 0；不得出現「四圖參考池」或未使用圖名；同段各鏡 refs 可以不同（T-007 會自動逐鏡生成）。
 - **角色鎖（Z5-G14）**：含 `Cxx` 的鏡 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 角色鎖行逐字一致且≥5 項臉部錨點、不換臉／不變臉（EN 四個 no face morph／identity drift／face swap／mid-shot face change）；`detailed_description` 有固定角色臉身份句；`np.txt`／`globalNegativePrompt` 含相關負面詞。
 

@@ -21,7 +21,7 @@
 6. **繁體中文、手機可讀**：`max-width: 1100px` 居中、字體 `system-ui`、表格外包 `overflow-x:auto`、卡片式區塊、可用 `<details>` 摺疊長文。
 7. 頁尾註明對應技能名（例「由 R-remakeWorkflow 產生」）與資料來源（上游檔案名）。
 8. 檔案大小 **≥ 2KB**（真報告，唔係空殼）；內文一定要有對應步驟嘅關鍵字（例 V-001 要有「產品分析」）。
-9. **位置與同步**：HTML 放在該步目錄（Projects 倉庫 `fisherlo1995/projects`：`<productSlug>/<videoSlug>/<步驟目錄>/`，R-001～R-005 用各自目錄；V-001 為 `<productSlug>/V-001/`，V-007～V-009 在 `<productSlug>/<videoSlug>/T-00x/`；本機預設 `E:\projects`）。HTML 出齊、質量門 PASS 之後，要用 `node R-remakeWorkflow/scripts/r-sync.mjs sync --path <該步目錄>` commit＋push；未同步唔算完成。HTML 內容唔可以出現本機絕對路徑。
+9. **位置與同步**：HTML 放在該步目錄（Projects 倉庫 `fisherlo1995/projects`：`<productSlug>/<videoSlug>/<步驟目錄>/`，R-001～R-005 用各自目錄；V-001 為 `<productSlug>/V-001/`，T-007～T-009 在 `<productSlug>/<videoSlug>/T-00x/`；本機預設 `E:\projects`）。HTML 出齊、質量門 PASS 之後，要用 `node R-remakeWorkflow/scripts/r-sync.mjs sync --path <該步目錄>` commit＋push；未同步唔算完成。HTML 內容唔可以出現本機絕對路徑。
 
 ## 2. 各步必需 HTML 檔名（放在該步目錄根）
 
@@ -32,9 +32,9 @@
 | R-003 | `swapPlan.html` | 保留鎖、角色／場景／道具／產品替換對照、動作適配、台詞對照、畫面文字、逐鏡改編卡、風險 |
 | R-004 | `script.html`、`storyboard.html`、`assets.html`、`h3Prompts.html`、`videoPrompts.html` | 見下方「R-004 五份 HTML」 |
 | R-005 | `optimizationReport.html`、`h3Prompts.html` | 8 維檢查結果、findings、changes 前後對照、diff、複檢、GitHub 交付；優化後 H3 全文 |
-| V-007 | `report.html`（最新一份，另存 `V-007-report-<jobId>.html`） | 分段 storyboard 三階段狀態表（段／鏡號 code A1…／frames／一采・二采・超分各自 state／jobId／sourceJobId／檔案）、整段母版與逐鏡 `<video controls>`、`skipped` 與失敗原因、Gate（`approvals.first`／`approvals.second`）狀態、拼接來源（0 幀重疊） |
-| V-008 | `auditReport.html` | 總覽表、逐鏡 `V-008/shots/<code>[_second|_upscale]/` verdict＋findings、證據幀縮圖（相對路徑）、問題鏡重抽紀錄（只重抽該鏡該階段）、Gate 狀態、`V-007/master_upscale.mp4` `<video controls>`、邊界圖 |
-| V-009 | `bgmCoverReport.html` | BGM 推薦卡（證據連結、heatVerified、授權提醒）、封面畫廊（`covers/...`）、封面文案、檢查表、交付清單 |
+| T-007 | `report.html`（最新一份，另存 `T-007-report-<jobId>.html`） | 分段 storyboard 三階段狀態表（段／鏡號 code A1…／frames／一采・二采・超分各自 state／jobId／sourceJobId／檔案）、整段母版與逐鏡 `<video controls>`、`skipped` 與失敗原因、Gate（`approvals.first`／`approvals.second`）狀態、拼接來源（0 幀重疊） |
+| T-008 | `auditReport.html` | 總覽表、逐鏡 `T-008/shots/<code>[_second|_upscale]/` verdict＋findings、證據幀縮圖（相對路徑）、問題鏡重抽紀錄（只重抽該鏡該階段）、Gate 狀態、`T-007/master_upscale.mp4` `<video controls>`、邊界圖 |
+| T-009 | `bgmCoverReport.html` | BGM 推薦卡（證據連結、heatVerified、授權提醒）、封面畫廊（`covers/...`）、封面文案、檢查表、交付清單 |
 
 ### R-004 五份 HTML
 

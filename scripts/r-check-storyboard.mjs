@@ -34,7 +34,7 @@ function main() {
     `R-004 分鏡檔案齊（缺：${[...missing, ...htmlMissing].join('、') || '無'}）`);
   if (missing.includes('storyboard.json')) { for (const p of pass) console.log(`PASS  ${p}`); for (const f of fails) console.log(`FAIL  ${f}`); console.log('\n結果：FAIL'); process.exit(1); }
 
-  // Z3-G0 先驗：R-003 劇本已備（台詞審閱移至 V-007 一采之後：R-003 可為 pending「待一采台詞審閱」，approved 亦可）
+  // Z3-G0 先驗：R-003 劇本已備（台詞審閱移至 T-007 一采之後：R-003 可為 pending「待一采台詞審閱」，approved 亦可）
   const scriptFile = join(dirname(dir), 'R-003', 'script.json');
   let sc = null;
   try { sc = existsSync(scriptFile) ? JSON.parse(readFileSync(scriptFile, 'utf8').replace(/^\uFEFF/, '')) : null; } catch {}
@@ -42,7 +42,7 @@ function main() {
   const g0Status = sc?.approval?.status || '';
   const g0Ok = !!sc && ['pending', 'approved'].includes(g0Status) && (g0Status !== 'approved' || str(sc.approval?.approvedAt));
   chk('Z3-G0', g0Ok,
-    `R-003 劇本已備（${sc ? `status=${g0Status || '?'}` : '未見 script.json'}；台詞審閱移至 V-007 一采之後，不在此等通過）`);
+    `R-003 劇本已備（${sc ? `status=${g0Status || '?'}` : '未見 script.json'}；台詞審閱移至 T-007 一采之後，不在此等通過）`);
 
   let sb;
   try { sb = JSON.parse(readFileSync(join(dir, 'storyboard.json'), 'utf8').replace(/^\uFEFF/, '')); }

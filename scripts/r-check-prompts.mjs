@@ -71,7 +71,7 @@ function checkPerShot(dir, tela, seg, chk) {
     && str(seg.aspect) && num(seg.totalDurationSec) && seg.totalDurationSec > 0 && shots.length >= 1,
     `segments.json schema／mode=perShot／aspect／totalDurationSec／shots（shots=${shots.length}）`);
 
-  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ V-007 平均分段 <60 秒（切點只在分鏡邊界）
+  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ T-007 平均分段 <60 秒（切點只在分鏡邊界）
   let g2 = shots.length >= 1;
   const g2notes = [];
   let prevEnd = 0;

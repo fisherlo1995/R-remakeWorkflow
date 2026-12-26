@@ -42,10 +42,10 @@ function main() {
   const shots = Array.isArray(script.shots) ? script.shots : [];
   if (!shots.length) { console.error('[r-dialogue-list] ✗ script.json 沒有任何鏡'); process.exit(1); }
 
-  // 鏡號 code（A1…）對照：優先 R-005/telaAssets/segments.json，其次 V-007/shotQueue.json
+  // 鏡號 code（A1…）對照：優先 R-005/telaAssets/segments.json，其次 T-007/shotQueue.json
   const codeByShot = new Map();
   const segFile = join(branch, 'R-005', 'telaAssets', 'segments.json');
-  const queueFile = join(branch, 'V-007', 'shotQueue.json');
+  const queueFile = join(branch, 'T-007', 'shotQueue.json');
   for (const f of [segFile, queueFile]) {
     if (codeByShot.size) break;
     if (!existsSync(f)) continue;
