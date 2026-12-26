@@ -18,7 +18,7 @@
 ### 五步流程
 
 ```text
-P-productAnalysis（P 技能）產品分析 → T-001/
+P-productAnalysis（P 技能）產品分析 → P-001/
   ↓
 Step 1  R-001/  拆解＋原片資產圖：抖音鏈接→source/source.mp4→rea-video→teardown → originalAssets/（角色／場景／道具）
   ↓
@@ -37,7 +37,7 @@ T-telaPipeline（讀 R-005/telaAssets：T-007 生成 → T-008 審計 → T-009 
 
 ```text
 <productSlug>/
-  T-001/                     ← 產品分析（P 技能）
+  P-001/                     ← 產品分析（P 技能）
   <videoSlug>/
     R-001/                   ← source/source.mp4｜rea/｜teardown.md/json/html｜originalAssets/＋originalAssets.json/.md
     R-002/                   ← swapPlan.md/json/html（含選項 options[]＋approval）｜shopProfile.md

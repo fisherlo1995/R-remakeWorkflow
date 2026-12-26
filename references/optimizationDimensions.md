@@ -1,4 +1,4 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 R-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 R-004 設定圖）；產品先查 P-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
 # R-005 提示詞優化維度（D1–D8）
 
@@ -140,14 +140,14 @@
 **檢查**
 
 - [ ] 每段 `subject_definitions` 有 `<Subject PR01>` 並連 `<Picture N>`
-- [ ] 每段 `retention_analysis` 有 `fully_preserved` 列 T-001 `immutable` 錨點
-- [ ] 每個含產品的鏡頭有「使用狀態鎖句」，且按本鏡階段只寫對應一態（`before_use` 單品未接線未插電／`in_use` 插腳沒入＋單線／`after_use` 受電端屏幕顯示充電中，對應 T-001 `usagePhases` 與 R-002 `product.usagePhases`）；三態不混
-- [ ] 每段 `np.txt` 已合併 T-001 全部 `aiRisks[].negativePrompt`
+- [ ] 每段 `retention_analysis` 有 `fully_preserved` 列 P-001 `immutable` 錨點
+- [ ] 每個含產品的鏡頭有「使用狀態鎖句」，且按本鏡階段只寫對應一態（`before_use` 單品未接線未插電／`in_use` 插腳沒入＋單線／`after_use` 受電端屏幕顯示充電中，對應 P-001 `usagePhases` 與 R-002 `product.usagePhases`）；三態不混
+- [ ] 每段 `np.txt` 已合併 P-001 全部 `aiRisks[].negativePrompt`
 - [ ] 有寫「單件」「只此一件」／`single unit only`
 - [ ] 沒有正面誘導詞（`prong on top`、`upside-down`、`extra cable`）
 - [ ] 產品的接口／按鈕／文字位置每鏡一致
 
-**修法**：把 T-001 錨點一字不差貼進 `fully_preserved` 與對應鏡頭；把 `aiRisks[].prevention` 的鎖句補進該鏡。
+**修法**：把 P-001 錨點一字不差貼進 `fully_preserved` 與對應鏡頭；把 `aiRisks[].prevention` 的鎖句補進該鏡。
 
 ---
 
@@ -155,7 +155,7 @@
 
 **檢查**
 
-- [ ] 台詞、畫面文字、提示詞中無 T-001 `bannedWords`（第一／唯一／最／頂級／100%／保證／永不／國家級…）
+- [ ] 台詞、畫面文字、提示詞中無 P-001 `bannedWords`（第一／唯一／最／頂級／100%／保證／永不／國家級…）
 - [ ] 無未確認的規格宣稱（瓦數、快充、認證、醫療功效）
 - [ ] 負向詞必有：`text, subtitle, watermark, logo, timestamp, arrows`（除 R-004 `textMap` 指定要的畫面文字外）
 - [ ] 無原視頻品牌／商標／角色名

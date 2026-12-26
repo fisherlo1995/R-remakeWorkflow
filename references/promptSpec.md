@@ -1,4 +1,4 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 R-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 R-004 設定圖）；產品先查 P-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
 # R-004 提示詞規格（Step 5：H3 六段式 ＋ Seedance 八段式）
 
@@ -65,9 +65,9 @@ non_diegetic_music:
 4. **一鏡一主體**：每鏡只寫一個主體（說話者或反應者）；不得出現另一角色 ID 或「兩人／並肩／雙人」；聽者反應另起一鏡。
 5. **越肩構圖**：對話鏡寫「越肩構圖，前景邊緣為虛化肩影，焦點落在主體面孔」／`over-the-shoulder framing with a blurred foreground shoulder, focus on the subject's face`。
 6. **電影感八要素**（每鏡至少意識到）：動機式運鏡、前景分層、動態交互光（光照到人身上）、人物微動作（先看再動、最後接觸）、動態焦點、動作中段切、空間軸線、聲音設計。
-7. **產品使用狀態鎖句（按使用三態分流）**：含產品／關鍵道具的鏡頭先判本鏡屬哪一態（`before_use`／`in_use`／`after_use`，對應 `R-002` `product.usagePhases` 與 T-001 1b.2b），只寫該態的結果導向鎖句並帶量化詞，**三態不得混**：
+7. **產品使用狀態鎖句（按使用三態分流）**：含產品／關鍵道具的鏡頭先判本鏡屬哪一態（`before_use`／`in_use`／`after_use`，對應 `R-002` `product.usagePhases` 與 P-001 1b.2b），只寫該態的結果導向鎖句並帶量化詞，**三態不得混**：
    - `before_use`（使用前）：「產品單獨、未接線、未插電」——單獨直立／平放、插腳可見、無線材、無插座、單件；負面加「線材、插座、插頭插入」；此鏡不得出現線材或牆插／排插。
-   - `in_use`（使用中）：插腳完全沒入牆插／排插、外露金屬 0、零縫隙、接口面朝外、唯一 Type-C 線插入接口、單件（T-001 `inUseDescriptionCN`／`EN`）。
+   - `in_use`（使用中）：插腳完全沒入牆插／排插、外露金屬 0、零縫隙、接口面朝外、唯一 Type-C 線插入接口、單件（P-001 `inUseDescriptionCN`／`EN`）。
    - `after_use`（使用後）：線另一端受電設備（手機）＋屏幕顯示充電中（閃電符號／百分比／「充電中」）＋屏幕朝上可見＋線走向；負面加「屏幕無充電顯示、無充電符號、電量下降」。
 8. **正面禁用誘導詞**：`prong on top`、`upside-down`、`matchstick`、`flame on a stick` 只寫進反向詞。
 9. **末鏡主動態結尾**：最後一鏡落在可見的持續狀態（呼吸、滑行、手停在半空…），不寫「靜止定格後黑屏」。
@@ -115,9 +115,9 @@ non_diegetic_music:
 
 - 畫面類：字幕、水印、logo、品牌字、畫面文字、時間碼、箭頭、數據卡、UI、全息面板、分鏡格線、透視變形、鏡像背面。
 - 人物類：換臉、變臉、五官漂移、臉部突變、角色造型漂移、同角色不同臉、髮型變化、`face morph`、`identity drift`、`face swap`、`mid-shot face change`、`facial feature pop`、`character change`、`face suddenly changes`、`different face between shots`、多餘人物、多餘手指、肢體穿模、手遮擋接口或印字、塑料皮膚、過度磨皮、數字人、遊戲 CG、插畫感、3D 渲染；**背景人物類（必加）**：`background extras cloned from reference faces`、`background people resembling C01 or C12`、`lead face duplicated on any extra`、`reference character face reused on passerby`、`crowd wearing white aprons copied from character sheets`、`uniformed crowd copied from character sheet`、`repeated identical faces`、`duplicated faces`、`cloned people`、`background extras wearing KUFEISHA badge`、`random white-apron staff`、`unknown recurring mascot`、`crowd faces copied from <Picture 1>`。
-- 產品類：第二件商品、改動產品包裝、新增產品文字、改動接口或配件（按 T-001 調整）。
-- 合規類：T-001 `bannedWords` 的英文對應（絕對化用語、未確認規格）。
-- T-001 `aiRisks[].negativePrompt` 全部合併進來。
+- 產品類：第二件商品、改動產品包裝、新增產品文字、改動接口或配件（按 P-001 調整）。
+- 合規類：P-001 `bannedWords` 的英文對應（絕對化用語、未確認規格）。
+- P-001 `aiRisks[].negativePrompt` 全部合併進來。
 
 `telaAssets/prompts/np.txt` 用 **EN** 版（逗號分隔）。
 

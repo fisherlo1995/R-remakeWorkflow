@@ -23,7 +23,7 @@
 //   - 新產品 → 在 Projects 根建立 <productSlug>/
 //   - 同一產品有新參考視頻（R-002）→ 在 <productSlug>/ 下建立 <videoSlug>/
 //   - 每完成一步（質量門 PASS + HTML 出齊）→ sync --path <productSlug>/<videoSlug>/<步驟目錄>
-//     （T-001 是產品級：sync --path <productSlug>/T-001）
+//     （P-001 是產品級：sync --path <productSlug>/P-001）
 
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -265,7 +265,7 @@ function tryPush(root, branch) {
 }
 
 function doSync(root, relArg, message, { push = true, allowMissing = false } = {}) {
-  if (!relArg) throw new Error('缺少 --path（例 --path <productSlug>/<videoSlug>/R-004，或 --path <productSlug>/T-001）');
+  if (!relArg) throw new Error('缺少 --path（例 --path <productSlug>/<videoSlug>/R-004，或 --path <productSlug>/P-001）');
   const abs = resolve(root, relArg);
   const rootAbs = resolve(root);
   const relCheck = relative(rootAbs, abs);
@@ -632,7 +632,7 @@ function main() {
       '  node r-sync.mjs pull            # 每步開始前先拉取 GitHub 最新版\n' +
       '  node r-sync.mjs new-product --product <productSlug> [--noPush]\n' +
       '  node r-sync.mjs new-video --product <productSlug> --video <videoSlug> [--noPush]\n' +
-      '  node r-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x | <productSlug>/T-001> [--message <msg>] [--noPush]\n' +
+      '  node r-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x | <productSlug>/P-001> [--message <msg>] [--noPush]\n' +
       '  node r-sync.mjs status\n' +
       '  node r-sync.mjs adopt [--root <目錄>]   # 把已存在但未 git 化的 Projects 目錄接上 GitHub\n' +
       '  node r-sync.mjs remove --path <相對路徑> [--message <msg>]   # 刪除並 commit＋push\n' +
