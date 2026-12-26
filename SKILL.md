@@ -513,6 +513,7 @@ R-005/
    - **機械驗證**：`r-check-script`／`r-check-storyboard`／`r-check-assets`／`r-check-prompts` 全 PASS；外部 validate 腳本本機沒有就如實寫「未提供腳本，人工檢查」，不得聲稱腳本 PASS；
    - **六雷區**合規審核（口播、字幕、畫面、資產卡文字、對外內容一起查）；
    - 寫入 `optimizationLog.json`：`preflight.a_f`、`preflight.hardGates`、`preflight.mechanical`、`preflight.result`（PASS／FIXED）與 `complianceReview.sixAreas`／`hits`／`result`；同步寫入 `optimizationLog.md`，並在 `optimizationReport.html` 新增「生成前預檢與六雷區」摘要；
+   - **r44 前置避坑逐鏡核（2026-12-27 用戶定，必做）**：按 `references/knownIssuesPrevention.md` §4.5 逐鏡核：所有含人類鏡真人感鎖齊（無人類鏡 N/A）｜爆炸／殘霧鏡積雲＋單色＋中心＋F<onset> 時序＋吞沒＋BOOM＋延續齊且正面無黑名單詞｜產品三態鎖、插腳全沒入、單件、展示座空（如適用）｜台詞易混字拼音＋speech window＋speaker／lipSync｜refs 含 Cxx 必齊 Cxx＋Cxx_FACE、路人鏡無主角 ref｜no-text／合規詞零命中；結果寫入 `optimizationLog.json` 的 `preflight.r44KnownIssues`（逐鏡 PASS/FAIL＋evidence）。
    - 第一次 PASS 即記錄並停止；FAIL → 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查；未 PASS 前不得 sync、不得入 T。
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\r-check-prompts.mjs <…>/R-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
@@ -525,7 +526,8 @@ R-005/
 - [ ] `segments.json` shots 覆蓋 `R-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
 - [ ] 每鏡 promptFile 六段式齊、只有 `[Shot 1]`、無時間碼
 - [ ] refs 每鏡 0–9（只列本鏡實際使用）、不得四圖池、不得列未使用圖名；`<Picture N>` 對得上；含路人鏡的 refs 不含主角圖，且逐個路人有獨立描述＋`Background extras lock`＋針對性負面詞；**路人主體鏡 refs=[]、prompt 無四圖池／C01／C12 字樣、專屬 negative 含 passersby cloned from C01 or C12 reference 等、T-007 shotQueue refs=[] chain=false**
-- [ ] 爆炸鏡五鎖齊（Speech→半拍→Blast 時序鎖、Total Erasure 消失鎖、Audible BOOM 音效鎖、Post-blast Continuity 延續鎖、Center-of-Body Origin 起爆中心鎖）＋專屬爆炸 negative（含 off-center／side-entry／frame-edge 禁項）；鏡長足夠容納完整台詞＋停頓＋起爆
+- [ ] 爆炸鏡五鎖齊（Speech→半拍→Blast 時序鎖、Total Erasure 消失鎖、Audible BOOM 音效鎖、Post-blast Continuity 延續鎖、Center-of-Body Origin＋積雲形狀＋每人單一純色鎖）＋專屬爆炸 negative（含 off-center／side-entry／frame-edge／starburst/radial/star/petals/bright core 禁項）；鏡長足夠容納完整台詞＋停頓＋起爆
+- [ ] **r44 前置避坑**：`storyboard.md` 已填 `## r44 前置避坑表`；所有含人類鏡有 `LIVE-ACTION REALISM LOCK`＋逐鏡 `REALISM`（T2VA 路人逐人具體描述）；正面提示詞零 `radial/radially/starburst/spiky/petals/pinwheel/bright core/seed core/fireball/freeze/frozen/exact synchrony`（只准 negative）；產品三態／插腳全沒入／單件／無手機／展示座空；易混台詞有拼音＋speech window；`preflight.r44KnownIssues` 逐鏡 PASS
 - [ ] **母版 A/V 時長同步硬閘**：`ffprobe` 核 master video/audio duration 差 ≤0.05s 且 audio=Σframes/24±0.08s；`concat -c copy` 曾逐鏡累加 AAC padding（本專案 23 鏡漂移 18.485s：影片 72.792s／音軌 91.277s）＝全片音畫錯位真因；差 >0.1s 禁止發用戶／approve／下一階段（已修 shotConcat 逐鏡 atrim/apad 重編碼）。
 - [ ] 所有台詞（含畫外音）：原音軌未被 atempo／剪接／移位重組（只可純疊加 BOOM）；有出鏡說話人需口型逐幀對位 ±0.08s；ASR 通過≠口型同步；若用 pause-hold／粉霧尾段補救必須有 `T-007/postfix/<code>_postfix.json` 記錄且台詞音軌 passthrough
 - [ ] `np.txt`＋`globalNegativePrompt` 非空（含換臉／變臉／五官漂移／face morph／identity drift／mid-shot face change）
