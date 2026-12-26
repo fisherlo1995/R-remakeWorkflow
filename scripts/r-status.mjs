@@ -13,9 +13,9 @@ const NEXT = {
   'R-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
   'R-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → r-check-storyboard＋r-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → r-check-assets → sync',
   'R-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → r-check-prompts.mjs → sync',
-  'T-007': 'T-telaPipeline／T-telaPipeline：讀 R-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
+  'T-007': 'T-telaPipeline：讀 R-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
   'T-008': 'T-telaPipeline：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
-  'T-009': 'T-telaPipeline：BGM＋封面＋發布包',
+  'T-009': 'T-telaPipeline：BGM＋混音＋封面＋發布文案（後期；發布用 S-socialPublish）',
   DONE: '全部完成：可交付 T-007/master_upscale.mp4、封面與 BGM 報告',
 };
 
