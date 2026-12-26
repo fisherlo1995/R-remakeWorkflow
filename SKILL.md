@@ -457,6 +457,7 @@ R-004/
 - [ ] 所有生成／更新後的圖片已直接在對話中以圖片卡（`<RichMediaCard>`）發給用戶，不是只給路徑、HTML 或下載連結
 - [ ] 全部資產圖生成後交用戶確認；用戶明確通過角色卡／整體資產卡後才進 R-005
 - [ ] `r-check-storyboard.mjs` PASS；`r-check-assets.mjs --prompts-only` PASS；生成完成後 `r-check-assets.mjs` PASS
+- [ ] **r44 前置避坑表**：`storyboard.md` 已有 `## r44 前置避坑表`（人物／爆炸目標＋單色＋onset 幀／產品三態位置／道具白名單禁物／台詞易混字拼音／場景錨 A/B＋畫幅／風險鎖），`storyboard.json` 有 `riskFlags[]`（可選欄位）
 - [ ] **分鏡白模影片（v3.12.0，Step 4 E）**：`R-004/whitebox/previz.json`、`clips/<code>.mp4`（逐鏡，code／frames＝之後 R-005 `segments.json` 逐字一致）、`whitebox_master.mp4`、`whitebox_manifest.json`（`allClipsPresent:true`、`failedCodes:[]`）、`whiteboxAudit.json`（`result:"PASS"|"FIXED"`）、`previz.md` 齊；白模 clip 冇入 `refs/`；審計 PASS 先进 R-005
 
 ---
