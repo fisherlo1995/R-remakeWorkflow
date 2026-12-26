@@ -89,7 +89,7 @@
 |---|---|---|---|---|
 | 1 | `roleImage` | 角色形象圖 | text_to_image／有參考人像時 image_to_image（原角色圖＋參考人像雙層參考） | 完整角色外觀／服裝／表情／光線描述；輸出 9:16 豎幅全身基礎角色形象圖（頭頂到鞋底完整入鏡），供下一步圖生圖。**有參考人像時只可採其臉型與五官**，必須明寫「保留原髮型／服飾／鬚髮／疤痕等」；`referenceScope:"face_shape_and_features_only"` |
 | 2 | `roleSheet` | 角色設定圖 | **image_to_image** | **不得包含任何角色外貌／服裝／身份描述**；只寫嚴格以角色形象圖為唯一依據、保持一致、T-004 16:9 四欄模板（正面全身無頭／側面 90° 無頭／背面全身有頭／右上頭部正面／右下 45° 臉部特寫）、背景光線質感。必須 `containsSubjectDescription:false` |
-| 3 | `sceneMainView` | 場景主視角 | text_to_image | 完整場景描述、空間布局、配色、光線；16:9 空場景主視角。**若場景內包含產品（如展台上的充電器），必須用 PR01 單件產品參考圖做視覺參考局部生成，確保場景中的產品與 PR01 完全一致，不得只靠文字描述純文生圖。** **2026-12-26 用戶定：場景必須先施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖 `SCxx_PLAN`，只作布局母版、不入 refs）→ `sceneMainView` wide 主視角 `SCxx_BLOCKING` → 反打圖 `SCxx_OTS_A`／`SCxx_OTS_B`（由同一施工圖＋wide image-to-image 派生）；場景卡提示詞必須列出所需反打圖（越誰肩、看誰、對應分鏡、180° 對應）。** |
+| 3 | `sceneMainView` | 場景主視角 | text_to_image | 完整場景描述、空間布局、配色、光線；16:9 空場景主視角。**若場景內包含產品（如展台上的充電器），必須用 PR01 單件產品參考圖做視覺參考局部生成，確保場景中的產品與 PR01 完全一致，不得只靠文字描述純文生圖。** **2026-12-26 用戶定：場景必須先施工圖（室內＝鳥瞰俯視圖／戶外＝微縮模型圖 `SCxx_PLAN`，只作布局母版、不入 refs）→ `sceneMainView` wide 主視角 `SCxx_BLOCKING` → 反打圖 `SCxx_OTS_A`／`SCxx_OTS_B`（由同一施工圖＋wide image-to-image 派生）；場景卡提示詞必須列出所需反打圖（越誰肩、看誰、對應分鏡、180° 對應）。** |
 | 4 | `propOrPetSheet` | 道具或寵物設定圖 | **image_to_image** | 僅用於改動道具或寵物重點資產；**不重述參考圖主體描述**，只寫保持參考圖一致＋設定圖排版。未改動道具仍 text-only 不生成 |
 | 5 | `productSheet` | 產品設定圖 | **image_to_image** | **不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**；只寫嚴格以產品參考圖（T-001 產品圖或使用者圖）為唯一依據、保持一致、多視圖排版、背景光線質感。必須 `containsSubjectDescription:false` |
 
@@ -172,7 +172,7 @@
 
 ### 2.3 生成順序與用戶 Gate（硬性）
 
-1. **場景／改動道具自動生成**：提示詞完成後即用 **seedream 5.5** 按 `promptPack.sceneMainView`／`propOrPetSheet` 生成 16:9 圖，不用等任何 Gate。**場景順序（2026-12-26 用戶定）**：先施工圖 `SCxx_PLAN`（室內＝微縮模型圖／戶外＝鳥瞰俯視圖；只作布局母版）→ wide 主視角 `SCxx_BLOCKING`（`sceneMainView`，以施工圖只取布局）→ 反打圖 `SCxx_OTS_*`（由同一施工圖＋wide image-to-image 派生）→ 180° 對應核對全 PASS 才入 `refs/`。
+1. **場景／改動道具自動生成**：提示詞完成後即用 **seedream 5.5** 按 `promptPack.sceneMainView`／`propOrPetSheet` 生成 16:9 圖，不用等任何 Gate。**場景順序（2026-12-26 r13 用戶定，五步）**：① 施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖；只作布局母版，不入 refs）→ ② 標注圖（A／B 機位＋人物站位：A＝俯視圖左上角面向右下角、B＝右下角面向左上角）→ ③ A／B 白模圖（3D 光線投射幾何真值）→ ④ 以白模圖渲染 `SCxx_CAM_A`／`SCxx_CAM_B` 寫實空景錨圖（16:9、純空景無人物）→ ⑤ 場景資產審計 PASS 才入 `refs/`；一鏡只用自己機位錨圖；wide→反打 OTS 派生鏈、360° 白模視頻已廢止。
 2. **產品分流（先查 T-001）**：T-001 分析報告已有產品資產圖 → 直接複製到 `Z-004/refs/<refFile>` 使用（`source:"analysis_product_asset"`／`user_supplied_final`），不得再生成；只有產品圖 → 用 seedream 5.5 按 `promptPack.productSheet` 圖生圖自動生成 16:9 產品設定圖；T-001 兩樣都無 → 先不要生成，先問用戶提供產品圖片或產品資產圖。
 3. **角色分流**：先查之前有沒有指定參考人像 → 有：**只採其臉型與五官**，以原角色圖／原設定＋參考人像做雙層參考，原髮型、髮色、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留；生成 `generation.baseFile`（9:16 全身，寫 `userRef`、`referenceScope:"face_shape_and_features_only"`、`editScope`），**生成後立即自動**以該圖圖生圖生成 `generation.finalFile`（T-004 16:9 四欄無頭模板，= `refs/<refFile>`）；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `baseFile`，生成後同樣立即自動生成 `roleSheet`。**角色形象圖與角色設定圖之間不要停等通過。** 角色設定圖完成後，立即裁切 `refs/<id>_FACE.PNG`（正面臉部、只裁切不重畫、長邊 ≥512px）並回填 `faceRef`，用 `<RichMediaCard>` 發圖。禁止因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。
 4. **全部生成後發圖確認**：每張圖生成後立即發圖；全部資產圖生成後交用戶確認角色卡／整體資產卡；用戶明確通過後寫 `userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
@@ -223,4 +223,3 @@ Z-004/
 4. 音頻交付用 `present_files`（不是 `<RichMediaCard>`）。
 5. 質量門：`r-check-assets.mjs` G3／G6 的 voice 分支＋**Z4-G9**（`characterId` 存在、一對一、Z-003 有台詞 speaker 全有對應人聲卡）。
 
-> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定；T 技能、R 技能、R 技能全部適用）】1) 所有場景圖（場景資產圖：施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景圖由管線自動生成：T-004／Z-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 場景圖生成後必須進行審計：逐張寫入 sceneAssetAudit.json（T 系列：<branch>/T-006/telaAssets/sceneAssetAudit.json；R 系列：<branch>/Z-004/sceneAssetAudit.json），逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005／T-007／Z-005；任何 FAIL → 自動重生該圖再審。4) 審計硬閘：node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder <branch>（exit 0 才可入 refs／進下一階段）。

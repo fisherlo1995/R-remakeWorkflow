@@ -112,10 +112,10 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
 15. **Z-004 五類完整提示詞＋圖生圖規則（2026-12-24 用戶明確要求，v3.2.9 更新提示詞交付）**：Z-004 資產卡提示詞必須按資產類型分五類保存在 `assets.json` 的 `promptPack`（同步寫入 `assets.md`／`assets.html`；**只保存 CN，不列 EN**；按 T-004 規格把反向提示詞**併入每條提示詞末尾的「負面：」段**，不另設獨立負面區塊）。**提示詞不在對話中主動發送；只有某個資產生成失敗或報錯時，才在對話中單獨發送該失敗資產的完整中文提示詞（保留 Markdown code block 格式，只發 CN；不要連成功資產的提示詞一併發）；除非用戶明確有實質指令要求你發提示詞，否則不要主動貼出：**
    1. `roleImage` 角色形象圖：完整角色描述，文生圖／參考生成 **9:16 豎幅全身**基礎角色形象圖（頭頂到鞋底完整入鏡、不可半身）；
    2. `roleSheet` 角色設定圖：**圖生圖（image_to_image）**，以角色形象圖為唯一輸入；**提示詞不得包含任何角色外貌／服裝／身份描述**，只寫保持參考圖一致與 **T-004 16:9 四欄模板**：左一正面全身無頭／左二側面 90° 無頭／左三背面全身有頭／右欄上頭部正面放大、右欄下 45° 臉部特寫；
-   3. `sceneMainView` 場景主視角（wide）：完整場景描述，16:9 空場景 wide 主視角；**另必須先有施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖 `SCxx_PLAN`）同反打圖清單（`SCxx_OTS_A`／`SCxx_OTS_B`，由同一施工圖＋wide image-to-image 派生），見第 19 條**；
+   3. `sceneMainView` 場景主視角（wide）：完整場景描述，16:9 空場景 wide 主視角；**另必須先有施工圖（室內＝鳥瞰俯視圖／戶外＝微縮模型圖 `SCxx_PLAN`）同反打圖清單（`SCxx_OTS_A`／`SCxx_OTS_B`，由同一施工圖＋wide image-to-image 派生），見第 19 條**；
    4. `propOrPetSheet` 道具或寵物設定圖：只有改動道具或寵物重點資產才用；同為圖生圖，不重述參考圖主體描述；未改動道具仍只文字＋錨點、不生成；
    5. `productSheet` 產品設定圖：**圖生圖（image_to_image）**，以 T-001 產品圖或使用者產品參考圖為唯一輸入；**提示詞不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**，只寫保持一致、多視圖排版、背景與光線質感。
-   - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（T-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成（**場景順序固定：施工圖 `SCxx_PLAN`（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_*` 由同一施工圖＋wide image-to-image 派生**，見第 19 條）；產品先查 T-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
+   - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（T-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成（**場景順序固定：施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖）→ wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_*` 由同一施工圖＋wide image-to-image 派生**，見第 19 條）；產品先查 T-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
    - **所有生成／更新後的圖片（角色形象圖、角色設定圖、場景主視角、道具／寵物設定圖、產品設定圖、使用者提供的資產圖）必須直接在對話中以 `<RichMediaCard>` 圖片形式發給用戶**（用戶使用移動端查看）；不可只提供本地路徑、HTML 檔案或下載連結冒充交付。每張圖生成後立即發圖；角色形象圖生成後立即自動生成角色設定圖（不需要中間 Gate）；全部生成後交用戶確認。
    - **只保存 CN**：`promptPack` 各條只設 `promptCN`（已包含末尾「負面：」段），**不保存 `promptEN`／`negativeEN`**，`.md／.html` 也只顯示中文提示詞，不列 EN 版本或獨立負面區塊。角色類 CN 負面至少包含：塑料皮膚、過度磨皮、玻璃眼、數字人、遊戲 CG、五官漂移、肢體穿模、多餘手指、場景背景、家具、道具。
 
@@ -137,13 +137,13 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
    - **Z-004**：分鏡畫面文字、品牌 Logo、功效字幕、對比圖先查六雷區；資產提示詞不得要求照搬原片 Logo／字幕；提示詞只存 CN 的規則不變。
    - **Z-005（必做，入 T 前）**：按 `references/preflightAndCompliance.md` 完整跑一次 **Fast Preflight**：A–F 白話預檢 → 十道硬門（包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生；逐鏡 H3 Ref2VA 不適用項寫 N/A＋原因）→ 機械驗證（`r-check-script`／`r-check-storyboard`／`r-check-assets`／`r-check-prompts` 全 PASS；外部 validate 腳本無則如實記）→ 六雷區合規覆核；把 `preflight`（a_f／hardGates／mechanical／result）與 `complianceReview`（sixAreas／hits／result）寫入 `Z-005/optimizationLog.json`，並在 `optimizationLog.md`、`optimizationReport.html` 顯示。第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；未 PASS 不得 sync、不得進 T。**R 技能的預檢只寫在 R 技能內；不要把「優化技能」目錄的任何技能併入 Z。**
 
-19. **場景施工圖 → wide 主視角 → 反打圖同源錨圖鏈（2026-12-26 用戶定，Z-004／Z-005 不可跳）**：需要場景鎖／站位鎖的實拍場景，場景資產必須按順序、由同一張施工圖逐級派生（禁止每個視角各自獨立生成、禁止由舊片抽格頂替）：
-    - **① 施工圖 `SCxx_PLAN`**：用 Z-004 場景卡 Space Map（世界座標）＋場景全貌描述生成——**室內場景＝微縮模型圖**（tilt-shift diorama／模型盒）；**戶外場景＝鳥瞰俯視圖**。只作布局母版（定家具數量、位置、門窗、燈位、站位），**不入 `refs/`、不單獨作場景錨定**；
-    - **② wide 主視角 `SCxx_BLOCKING`（`sceneMainView`）**：以施工圖（只取布局，提示詞明寫「只取布局、重繪為全尺寸實拍」）＋場景卡描述＋產品參考圖生成；材質、燈光、家具外觀以此張定版；
-    - **③ 反打圖 `SCxx_OTS_A`／`SCxx_OTS_B`…**：由**同一張**施工圖＋**同一張** wide 主視角 image-to-image 派生（不得獨立文生圖、不得由舊片抽格）；每張寫明機位（越誰肩、看誰、高度、焦段）＋180° 對應；
-    - **④ 場景提示詞必列反打圖**：`assets.json` 場景卡加 `scenePlanPrompt`（施工圖提示詞）＋`reverseAnglePrompts[]`（每張反打圖：角度 ID、越誰肩看誰、對應分鏡鏡號、180° 對應、由 plan＋wide 派生 lineage）；`promptPack.sceneMainView` 寫明係 wide 主視角，另加 `promptPack.sceneAngles[]`（反打角度清單）；
-    - **⑤ 180° 對應核對表**：施工圖／wide／每張反打圖並排逐項核對（窗左右對調、壁燈全程亮與位置對應、牆插在壁燈正下方、唯一床頭櫃貼床頭、桌面固定道具、門窗、人物站位朝向），全 PASS 才入 `refs/`，否則重畫；
-    - **⑥ Z-005／T-006 套用**：wide 鏡 refs 放 `SCxx_BLOCKING`；越 C02 肩看 C01 放 `SCxx_OTS_A`；越 C01 肩看 C02 放 `SCxx_OTS_B`；wide 不得入 OTS 鏡 refs，施工圖不入任何 refs；重投加 `--noChain --firstFrame <該角度錨圖>` 硬錨；T-008 審計用同一套四張圖做 180° 對應對照。
+19. **場景資產五步流程（2026-12-26 r13 用戶定，Z-004／Z-005 不可跳）**：需要場景鎖／站位鎖的實拍場景，場景資產必須按順序生成：
+    - **① 施工圖 `SCxx_PLAN`**：用 Z-004 場景卡 Space Map（世界座標）＋場景全貌描述生成——**室內場景＝鳥瞰俯視圖**（正上方 90° 垂直向下、剖切矮牆，16:9、2048×1152，`SCxx_PLAN_TOPDOWN.png`）；**戶外場景＝微縮模型圖**（tilt-shift diorama／模型盒，`SCxx_PLAN_MINIATURE.png`）。只作布局母版（定家具數量、位置、門窗、燈位、站位），**不入 `refs/`、不單獨作場景錨定**；
+    - **② 標注圖 `SCxx_PLAN_annot.png`**：在鳥瞰俯視圖（或微縮模型圖）上標注 **A／B 機位＋人物站位**——A 機位＝俯視圖左上角、面向右下角；B 機位＝俯視圖右下角、面向左上角；A／B 按人物站位命名（例：男主身後＝A、女外星人身後＝B）；同時標 C01／C02 站位點、面向箭頭、牆 A–D 標籤、視野楔線；只作核對母版，不入 refs；
+    - **③ A／B 白模圖 `SCxx_clay_CAM_A.png`／`SCxx_clay_CAM_B.png`**：按俯視圖尺寸搭 3D 盒模型，光線投射出 A、B 兩個對角角位的白模（clay）圖：人眼高度 1.5m、水平平視、水平視場約 84°、16:9；白模圖＝幾何真值，不入 refs；
+    - **④ 渲染 `SCxx_CAM_A.png`／`SCxx_CAM_B.png`**：以白模圖為第一參考圖餵 image_edit（俯視圖＋風格圖輔參），按場景提示詞渲染成寫實空景錨圖：16:9、2048×1152、純空景無人物（不畫主角、站位人形、前景肩背）；主牆與窗牆是相互垂直的兩面牆並須畫出清晰豎直牆角線，窗只嵌在轉角後側牆上帶強斜透視、不得與主牆共面；家具方位與俯視圖一致不鏡像；靠機位一側的床頭板／枕貼近前景角落；
+    - **⑤ 場景資產審計（入庫前必做）**：逐張寫入 `Z-004/sceneAssetAudit.json` ＋跑 `sceneAssetAuditCheck.mjs --folder <branch>` exit 0；逐項核 16:9、純空景、與俯視圖家具一致、A／B 兩圖互為 180° 對角（窗左右對調、壁燈全程亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具、人物站位朝向）、無鏡像；全 PASS 才入 `refs/`，否則自動重生再審；
+    - **⑥ Z-005／T-006 套用**：一鏡只用自己機位那張錨圖（A 機位鏡用 `SCxx_CAM_A`、B 機位鏡用 `SCxx_CAM_B`）；施工圖／標注圖／白模圖不入任何 refs；`assets.json` 場景卡加 `scenePlanPrompt`（施工圖提示詞）＋`annotPrompt`（A／B 機位＋人物站位標注）＋`clayPromptA/B`＋`sceneAngles[]`（每角度標明 CAM_A／CAM_B 與對應分鏡）；wide 主視角→反打 OTS 派生鏈、逐分鏡角度圖、360° 白模視頻一律已廢止。
 
 ---
 ## Step 1 — 拆解＋原片資產圖（`Z-001/`）
@@ -374,7 +374,7 @@ Z-004/
 7. **提示詞只存檔，不主動發給用戶（v3.2.9，2026-12-24 用戶明確要求）**：完整中文（CN）提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（反向提示詞已併入每條 prompt 末尾的「負面：」段，不另列獨立負面區塊，也不要列 EN 版本）。**進入 Step 4 時不要把提示詞貼在對話中；生成成功的資產不需要發提示詞。只有某個資產生成不了或發生錯誤時，才在對話中單獨發送該失敗資產的完整中文提示詞（Markdown code block，只發 CN，且只發失敗的那一項，不要連同其他成功資產的提示詞一併發）。除非用戶有實質指令明確要求你發提示詞，才可按其要求發。**
 
 #### B. 場景／道具／產品自動生成（seedream 5.5）
-8. **場景主視角與改動道具自動生成**：提示詞完成後，**直接用 seedream 5.5 按 `promptPack.sceneMainView`／`promptPack.propOrPetSheet` 生成** `refs/<refFile>`（16:9），**不用等角色 Gate、不用先問用戶**；改動道具依圖生圖用可用參考圖；未改動道具保持 `text-only`。**若場景主視角畫面內包含產品（例如櫃台上的充電器），必須用 PR01 產品資產圖裁切出的單件產品圖作視覺參考，以原場景圖＋產品參考圖局部重生成（或直接圖生圖），確保場景內的產品外觀、比例、插腳、雙黑材質與 PR01 一致；不得只靠文字描述用純文生圖，否則會生成不符的通用充電器。**生成後立即用 `<RichMediaCard>` 發圖，並目視核對場景內產品是否與 PR01 一致。**場景生成順序（2026-12-26 用戶定）**：① 施工圖 `SCxx_PLAN`（室內＝微縮模型圖／戶外＝鳥瞰俯視圖，只作布局母版，不入 `refs/`）→ ② wide 主視角 `SCxx_BLOCKING`（`promptPack.sceneMainView`；以施工圖只取布局＋場景卡＋PR01 參考生成）→ ③ 反打圖 `SCxx_OTS_A`／`SCxx_OTS_B`（由同一施工圖＋wide image-to-image 派生）→ ④ 180° 對應核對表（窗左右對調、壁燈全程亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具、人物站位）全 PASS 才入 `refs/`；wide 不得入 OTS 鏡 refs。
+8. **場景主視角與改動道具自動生成**：提示詞完成後，**直接用 seedream 5.5 按 `promptPack.sceneMainView`／`promptPack.propOrPetSheet` 生成** `refs/<refFile>`（16:9），**不用等角色 Gate、不用先問用戶**；改動道具依圖生圖用可用參考圖；未改動道具保持 `text-only`。**若場景主視角畫面內包含產品（例如櫃台上的充電器），必須用 PR01 產品資產圖裁切出的單件產品圖作視覺參考，以原場景圖＋產品參考圖局部重生成（或直接圖生圖），確保場景內的產品外觀、比例、插腳、雙黑材質與 PR01 一致；不得只靠文字描述用純文生圖，否則會生成不符的通用充電器。**生成後立即用 `<RichMediaCard>` 發圖，並目視核對場景內產品是否與 PR01 一致。**場景生成順序（2026-12-26 r13 用戶定，五步）**：① 施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖，只作布局母版，不入 `refs/`）→ ② 標注圖（A／B 機位＋人物站位）→ ③ A／B 白模圖（3D 光線投射幾何真值）→ ④ 以白模圖渲染 `SCxx_CAM_A`／`SCxx_CAM_B` 寫實空景錨圖（16:9、純空景無人物）→ ⑤ 場景資產審計 PASS 才入 `refs/`；一鏡只用自己機位錨圖，施工圖／標注圖／白模圖不入 refs。
 9. **產品分流（先查 T-001）**：
    - **T-001 分析報告已有產品資產圖**（T-001 產品分析／使用者提供的商品資產圖，例如多角度＋尺寸規格圖）→ **直接拿來用**：複製到 `Z-004/refs/<refFile>`，`status:"ready"`、`source:"analysis_product_asset"` 或 `"user_provided"`、`generation.mode:"user_supplied_final"`；**不再生成、不改繪**。
    - **只有產品圖／產品照片、沒有資產圖** → 用 **seedream 5.5** 按 `promptPack.productSheet` 圖生圖**自動生成 16:9 產品設定圖**（提示詞不得含任何產品描述）；生成後立即發圖。
@@ -409,7 +409,7 @@ Z-004/
 - [ ] `assets.json` schema `z-remake-assets.v1`、`aspect:"16:9"`；只包含 `generateOnly[]` 的重點資產
 - [ ] 每張卡 promptCN（含末尾「負面：」段）／anchors／originalRefs 齊，不設 promptEN／negativeEN，且有 `promptPack`：
   - [ ] 角色有 `roleImage`（完整描述）＋`roleSheet`（圖生圖、`containsSubjectDescription:false`、無任何角色描述）
-  - [ ] 場景有施工圖指示（室內＝微縮模型圖／戶外＝鳥瞰俯視圖 `SCxx_PLAN`）＋`sceneMainView`（wide 主視角）＋反打圖清單（`SCxx_OTS_*` 由同一施工圖＋wide 派生，180° 對應核對 PASS）
+  - [ ] 場景有五步指示：施工圖（室內＝鳥瞰俯視圖／戶外＝微縮模型圖 `SCxx_PLAN`）→ 標注 A／B 機位＋人物站位 → A／B 白模圖 → 渲染 `SCxx_CAM_A`／`SCxx_CAM_B` 寫實空景錨圖 → 場景資產審計 PASS（A／B 180° 對角核對 PASS）
   - [ ] 改動道具／寵物（如有）有 `propOrPetSheet`（圖生圖、不含主體描述）；未改動道具不生成
   - [ ] 產品有 `productSheet`（圖生圖、`containsSubjectDescription:false`、無任何產品描述）
 - [ ] 提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（只存 CN，負面詞已併入每條 prompt 末尾「負面：」）；**沒有在對話中主動發送提示詞**，只有生成失敗或報錯時才單獨發該失敗資產的提示詞；除非用戶有實質指令明確要求發提示詞
@@ -556,8 +556,12 @@ Z-005/
 - [ ] Step 5 已過 Fast Preflight（A–F＋十道硬門＋機械＋六雷區），`optimizationLog.json` 有 `preflight`／`complianceReview`，未 PASS 不入 T
 - [ ] 每步 `r-sync.mjs` commit＋push 成功
 
-> 【場景錨圖純空景鐵律（2026-12-26 用戶定）】施工圖、wide 主視角、每張反打錨圖一律純空景，畫面中不得出現任何人物（不畫主角、不畫站位人形、不畫前景肩背）；人物站位只用 Space Map 座標＋分鏡文字鎖定，不靠錨圖畫人。反打圖背景要對應被看者位置（例：女主站床頭櫃右側靠窗 → 越男主肩看女主的反打，背景大面積是窗）。帶人物的場景錨圖一律作廢、不得入 refs。
+> 【場景資產五步流程鐵律（2026-12-26 r13 用戶定；T／R／G／Z 全部技能適用）】場景資產一律按五步順序生成，不可跳步、不可調序：① 施工圖 `SCxx_PLAN`：**室內＝鳥瞰俯視圖**（正上方 90° 垂直向下、剖切矮牆、16:9、2048×1152、純空景無人，`SCxx_PLAN_TOPDOWN.png`）；**室外＝微縮模型圖**（tilt-shift diorama／模型盒，`SCxx_PLAN_MINIATURE.png`）。只作布局母版（定家具數量、位置、門窗、燈位、站位），**不入 `refs/`、不直接作錨圖**。
+> 【第二步｜標注圖】在鳥瞰俯視圖（或微縮模型圖）上標注 **A／B 機位＋人物站位**：**A 機位＝俯視圖左上角、面向右下角；B 機位＝俯視圖右下角、面向左上角**（俯視圖兩條對角線角位；A／B 按人物站位命名，例：男主身後＝A、女外星人身後＝B）；圖上同時標 C01／C02 站位點、面向箭頭、牆 A–D 標籤、視野楔線。存 `SCxx_PLAN_annot.png`，只作核對母版，不入 refs。
+> 【第三步｜A／B 白模圖（幾何真值）】按俯視圖尺寸（長×寬×高，例 3.2×3.0×2.7m）搭 3D 盒模型，光線投射出 A、B 兩個對角角位的白模（clay）圖：人眼高度 1.5m、水平平視、水平視場約 84°、16:9 → `SCxx_clay_CAM_A.png`／`SCxx_clay_CAM_B.png`；白模圖＝家具位置／牆角線／窗牆朝向／透視的幾何真值，不入 refs。
+> 【第四步｜渲染寫實空景錨圖】以白模圖為第一參考圖餵 image_edit（俯視圖＋風格圖輔參），按場景提示詞渲染成寫實空景：`SCxx_CAM_A.png`／`SCxx_CAM_B.png`——16:9、2048×1152、**純空景無人物**（不畫主角、不畫站位人形、不畫前景肩背）；主牆與窗牆是相互垂直的兩面牆並須畫出清晰豎直牆角線，窗只嵌在轉角後側牆上帶強斜透視、不得與主牆共面；家具方位與俯視圖一致不鏡像；靠機位一側的床頭板／枕貼近前景角落。
+> 【第五步｜審計（生成後必跑，PASS 才可入 refs）】逐張寫入 sceneAssetAudit.json（T：<branch>/T-006/telaAssets/sceneAssetAudit.json；R：<branch>/Z-004/sceneAssetAudit.json），逐項核：16:9、純空景無人物、與俯視圖家具數量／位置一致、A／B 兩張互為 180° 對角（窗左右對調、壁燈亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具對應、人物站位朝向）、無鏡像；再跑硬閘 `node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder "<branch>"` 要求 exit 0；任何 FAIL → 自動重生該圖再審。
+> 【分鏡套用】一鏡只用自己角度那張錨圖（A 機位鏡用 `SCxx_CAM_A`、B 機位鏡用 `SCxx_CAM_B`）；施工圖、標注圖、白模圖一律不入 refs；16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame），9:16 鏡頭不得用 9:16 裁切圖當錨圖；人物站位靠人物站位鎖＋Space Map 世界座標，場景靠場景鎖。
+> 【已廢止，不得再用】a) wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_A`／`SCxx_OTS_B` 的「同源錨圖鏈」派生寫法（不得由 wide 派生反打、不得獨立文生圖、不得由舊片抽格）；b) 逐分鏡角度逐張出圖；c) 斜視微縮模型當室內施工圖；d) 360° 白模環視視頻（固定中心機位原地旋轉）與 equirect 360° 全景圖——用戶 2026-12-26 實測判定無用，不再生成、不作參考視頻；場景錨圖回到 A／B 兩角位（白模圖→渲染錨圖）。
 
-> 【場景資產圖 16:9＋自動生成＋審計閘門鐵律（2026-12-26 用戶定）】1) 所有場景資產圖（施工圖、wide 主視角、每張反打圖）一律 16:9 橫式（2048×1152）生成，不得用 9:16 直式裁切圖當場景錨圖；9:16 影片鏡頭生成時，16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame）。2) 場景資產圖由管線自動生成：T-004 依「施工圖（室內＝微縮模型圖／戶外＝鳥瞰俯視圖）→ wide 主視角 → 反打圖」同源 image-to-image 自動產出，不必等用戶手動出圖。3) 生成後必過「場景資產審計」閘門：逐張寫入 <branch>/T-006/telaAssets/sceneAssetAudit.json，逐項核 16:9、純空景無人物、牆面幾何（反打圖必須畫出兩面牆的豎直牆角線；窗等側牆構件只嵌在所屬側牆上、斜向透視，絕不與床頭牆／主牆共面）、家具位置（床頭櫃貼床頭不漂到床尾）、壁燈亮、牆插空、道具齊、180° 對應；全部 PASS 才可寫入 refs 並進 T-005/T-007，任何 FAIL → 自動重生該圖再審。
 
-> 【場景圖審計硬閘．必跑】場景圖生成後、入 refs 或進 T-005／T-007／Z-005 之前，必須跑：`node skills/videoSkills/t4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder "<branch>"`，要求 exit 0（全部 sceneAssetAudit.json result=PASS、每張 verdict=PASS、實際 PNG 為 16:9、anchorSet 的 wide／反打錨圖全部有審計 PASS 記錄）；任何一項 FAIL → 該場景圖不准使用，先自動重生該圖、重寫 sceneAssetAudit.json，再跑本閘至 PASS。
