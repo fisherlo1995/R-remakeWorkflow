@@ -134,3 +134,13 @@ non_diegetic_music:
 - 每鏡 `refs` 0–9 張，`<Picture N>` 對得上；無 `<Picture N>` 的鏡 refs 必須為 0；不得出現「四圖參考池」或未使用圖名；同段各鏡 refs 可以不同（T-007 會自動逐鏡生成）。
 - **角色鎖（Z5-G14）**：含 `Cxx` 的鏡 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 角色鎖行逐字一致且≥5 項臉部錨點、不換臉／不變臉（EN 四個 no face morph／identity drift／face swap／mid-shot face change）；`detailed_description` 有固定角色臉身份句；`np.txt`／`globalNegativePrompt` 含相關負面詞。
 
+
+## 六、白模預演參考句（`<Video 1>`，2026-12-27 用戶定，v3.12.0 每鏡必寫）
+
+> 來源：`R-004/whitebox/clips/<code>.mp4`（R-004「E. 分鏡白模影片」）；T-007 一采時由 `shotPlanLib` 自動接入該鏡 refs＝TELA `<Video 1>`（影片獨立編號，不佔 9 張圖片名額；圖片仍 `<Picture 1..N>`）。白模 mp4 不寫入 `refs[]`、不進 `telaAssets/refs/`。規範：`D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`。
+
+- 每鏡 `h3.cn`／`h3.en`／`telaAssets/prompts/<code>.txt`／`videoPrompts.json` 必須含一行（同一句全片一致）：
+  - EN：`WHITEBOX PREVIZ REFERENCE: <Video 1> is a low-poly gray-box blocking previz for this shot only — follow its camera angle, lens/framing, subject blocking, screen direction and action timing; do NOT copy its clay colors, primitive shapes or lighting; final look comes from <Picture N> references and the description below.`
+  - CN：`白模預演參考：<Video 1> 僅為本鏡灰盒走位預演——鏡位、焦段構圖、主體走位、螢幕方向與動作時序一律跟 <Video 1>；不得照抄其白模顏色、幾何造型或燈光；最終質感以 <Picture N> 資產參考與以下描述為準。`
+- `telaAssets/prompts/np.txt`＋`globalNegativePrompt` 加：`copying whitebox previz clay colors, gray-box placeholder look, low-poly mannequin shapes, previz overlay text`。
+- 純文字路人鏡（`refs: []`）同樣有本鏡白模 clip（T 端自動接），白模句照寫；`<Picture N>` 仍只代表該鏡 `refs[]` 圖片順序。
