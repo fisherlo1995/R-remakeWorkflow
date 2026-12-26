@@ -476,7 +476,7 @@ R-005/
 6. **質量門 ⛔**：`node …\scripts\r-check-prompts.mjs <…>/R-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
 7. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-005 --message "R-005 提示詞＋telaAssets"`。
 8. **直接進入 V 技能（Z 首輪一采＝台詞審閱版，唔審計）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 V-007／V-008／V-009）開始生成，**不再詢問用戶是否進入 V 技能**；不得分開叫用 `v7-tela-generate`／`v8-tela-audit`／`v9-tela-sound-cover`。
-   - **首位入口（R 系列專用）＝ V 技能 Step 1Z**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采後，**不做 V-008 審計**，直接 `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → `t0-sync` 同步 → **同一回覆**用 `<RichMediaCard>` 發 MP4（移動端先 `FileBatchUpload` 取 URL）＋ `node …\R-remakeWorkflow\scripts\r-dialogue-list.mjs "<branch>"` 產出的**逐鏡台詞表**（Markdown，貼在對話中），寫明「睇完片回覆點改（例如 A12 台詞改為……）；冇問題就回覆『通過』」。
+   - **首位入口（R 系列專用）＝ V 技能 Step 1Z**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采後，**不做 V-008 審計**，直接 `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → `v0-sync` 同步 → **同一回覆**用 `<RichMediaCard>` 發 MP4（移動端先 `FileBatchUpload` 取 URL）＋ `node …\R-remakeWorkflow\scripts\r-dialogue-list.mjs "<branch>"` 產出的**逐鏡台詞表**（Markdown，貼在對話中），寫明「睇完片回覆點改（例如 A12 台詞改為……）；冇問題就回覆『通過』」。
    - **用戶回覆修改** → 按 Step 3 第 6 點改 R-003／R-004／R-005 → 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → `shotQueue.mjs --stage first --code <受影響鏡> --force`（單鏡 lineage，其他鏡保留）→ `shotConcat --stage first --segment all --skipAuditGate` → 再發最新 MP4＋逐鏡台詞表。循環到用戶明確回覆「通過」→ 寫 `script.approval.status="approved"`（重跑 `r-check-script`＋sync）→ **回 T 標準流程**：V-008 逐鏡逐幀審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → V-009。V 技能的三個人工 Gate 仍須當次將母版發用戶並等明確「通過」。
 
 ### 自檢
