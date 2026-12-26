@@ -1,7 +1,7 @@
 ---
 name: R-remakeWorkflow
 version: 3.11.0
-description: R 系列唯一技能（五步一體，已整合原 r0-remakeWorkflow／r2-videoTeardown／r3-swapPlan／r4-remakeProduction／r5-promptOptimize，並蒸餾 short-drama-teardown 扒劇引擎至 R-001 高精度拆解通道：雙通道門禁、人物同人歸併／稱謂鎖名／逐句嘴型綁定、OS-VO 四維、防漏字、三段式逐字稿／還原劇本／骨架卡）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（R-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，R-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**R-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 V 技能首輪一采之後，R-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 V-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 V-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，R-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，R-005；寫提示詞前後先過六雷區合規與 **Fast Preflight 生成前預檢**〔A–F＋十道硬門〕，結果寫入 `optimizationLog.json` 的 `preflight`／`complianceReview`；完成後直接進入已合併 T-007／T-008／T-009 的單一 V 技能 `T-telaPipeline`，不再詢問用戶是否進入 V 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「R 系列怎麼用／下一步／這一步做什麼」時也用此技能。
+description: R 系列唯一技能（五步一體，已整合原 r0-remakeWorkflow／r2-videoTeardown／r3-swapPlan／r4-remakeProduction／r5-promptOptimize，並蒸餾 short-drama-teardown 扒劇引擎至 R-001 高精度拆解通道：雙通道門禁、人物同人歸併／稱謂鎖名／逐句嘴型綁定、OS-VO 四維、防漏字、三段式逐字稿／還原劇本／骨架卡）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（R-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，R-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**R-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 T 技能首輪一采之後，R-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 R-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，R-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，R-005；寫提示詞前後先過六雷區合規與 **Fast Preflight 生成前預檢**〔A–F＋十道硬門〕，結果寫入 `optimizationLog.json` 的 `preflight`／`complianceReview`；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「R 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
   - Write
@@ -29,7 +29,7 @@ metadata:
 # R-remakeWorkflow — 爆款改編流水線（R 系列唯一技能）
 
 > 原 `r0-remakeWorkflow`／`r2-videoTeardown`／`r3-swapPlan`／`r4-remakeProduction`／`r5-promptOptimize` 已合併成本技能，舊 5 個 R 技能已移除。
-> 本技能包辦 Step 1～Step 5；Step 5 完成後**直接進入**已合併 T-007／T-008／T-009 的單一 V 技能：`T-telaPipeline`（無須再詢問用戶是否進入 V 技能）。
+> 本技能包辦 Step 1～Step 5；Step 5 完成後**直接進入**已合併 T-007／T-008／T-009 的單一 T 技能：`T-telaPipeline`（無須再詢問用戶是否進入 T 技能）。
 > 開工前先讀本文件；細節看 `references/`（`assetCardSpec.md`、`promptSpec.md`、`teardownGuide.md`、`swapGuide.md`、`optimizationDimensions.md`、`preflightAndCompliance.md`、`htmlReport.md`、各 `*Template.md`）。
 
 ---
@@ -38,25 +38,25 @@ metadata:
 
 | 步 | 目錄 | 名稱 | 做乜 | 人工 Gate |
 |---|---|---|---|---|
-| 前置 | `V-001/` | 產品分解 | 用 P 技能 `P-productAnalysis` 完成（本技能不重複做） | — |
+| 前置 | `T-001/` | 產品分解 | 用 P 技能 `P-productAnalysis` 完成（本技能不重複做） | — |
 | **1** | `R-001/` | 拆解＋原片資產圖 | 抖音鏈接→`source/source.mp4`→rea-video 拆解→`teardown`→抽原片角色／場景／道具資產圖 `originalAssets/` | — |
 | **2** | `R-002/` | 替換方案 | 列**完整版本方案＋每版總概括**（A／B／C／ABC…：一句講清用什麼取代原片什麼，再列改什麼）＋保留鎖；通過時寫 `selectedBundle`＋`approval.status="approved"` | ⛔ **必須交用戶選擇／說「通過」**，未 approved 不得去 Step 3 |
-| **3** | `R-003/` | 劇本＋演出台詞 | **只出劇本**：逐鏡沿用原視頻鏡號／時間碼／鏡長；每鏡台詞、speaker、語氣、表情、動作走位、畫面文字；**不出分鏡、不出 compositionLock、不出資產提示詞** | ▶ **不設 Gate**：`script.approval` 保持 `pending`，check PASS 即直接入 Step 4（台詞審閱移至 V 技能首輪一采後：影片＋逐鏡台詞一齊交用戶） |
-| **4** | `R-004/` | 分鏡＋資產卡（提示詞→生成） | 先寫 `storyboard.json`（逐鏡 `compositionLock`）＋`assets.json` 提示詞（只列重點資產；提示詞只存檔、不在對話中主動發送，生成失敗才單獨發失敗資產的提示詞）；進入 Step 4 後場景／改動道具／角色形象圖＋角色設定圖按提示詞自動用 **seedream 5.5** 生成（角色形象圖生成後立即自動圖生圖生成 V-004 設定圖）；產品先查 V-001：有產品資產圖直接用、只有產品圖才自動生成、都無先問用戶提供；角色之前無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成 | ⛔ **R-003 劇本齊（`r-check-script` PASS；pending 即可，唔等台詞通過）**；**角色參考／產品圖缺失時先問用戶，不要擅自生成**；全部生成後交用戶確認才進 R-005 |
-| **5** | `R-005/` | 提示詞＋TELA assets | H3 六段式／Seedance 提示詞＋`telaAssets/` 逐鏡素材包＋優化記錄（**留在 R 技能，不交給 V 技能**） | Step 5 PASS＋sync 後**直接進入 V 技能**（`T-telaPipeline`），不須再問用戶 |
-| 之後 | V 技能（`T-telaPipeline`） | V 技能（T-007→T-008→T-009 合併） | **直接使用合併的 V 技能**讀 `R-005/telaAssets/`：**Z 首輪一采（台詞審閱版，不做 T-008 審計）→ 合成 `master_first.mp4` → 立即發 MP4＋逐鏡台詞表到對話 → 用戶回覆修改 → 改 R-003／R-005 後只重抽受影響鏡 → 再發；用戶明確「通過」後寫 `script.approval=approved` → 回 T-008 逐鏡審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009 後期** | Z 首輪一采台詞審閱（當次發 MP4＋逐鏡台詞，等用戶回覆）；之後 V 技能三個人工 Gate 都要當次發母版並等用戶明確「通過」 |
+| **3** | `R-003/` | 劇本＋演出台詞 | **只出劇本**：逐鏡沿用原視頻鏡號／時間碼／鏡長；每鏡台詞、speaker、語氣、表情、動作走位、畫面文字；**不出分鏡、不出 compositionLock、不出資產提示詞** | ▶ **不設 Gate**：`script.approval` 保持 `pending`，check PASS 即直接入 Step 4（台詞審閱移至 T 技能首輪一采後：影片＋逐鏡台詞一齊交用戶） |
+| **4** | `R-004/` | 分鏡＋資產卡（提示詞→生成） | 先寫 `storyboard.json`（逐鏡 `compositionLock`）＋`assets.json` 提示詞（只列重點資產；提示詞只存檔、不在對話中主動發送，生成失敗才單獨發失敗資產的提示詞）；進入 Step 4 後場景／改動道具／角色形象圖＋角色設定圖按提示詞自動用 **seedream 5.5** 生成（角色形象圖生成後立即自動圖生圖生成 R-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才自動生成、都無先問用戶提供；角色之前無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成 | ⛔ **R-003 劇本齊（`r-check-script` PASS；pending 即可，唔等台詞通過）**；**角色參考／產品圖缺失時先問用戶，不要擅自生成**；全部生成後交用戶確認才進 R-005 |
+| **5** | `R-005/` | 提示詞＋TELA assets | H3 六段式／Seedance 提示詞＋`telaAssets/` 逐鏡素材包＋優化記錄（**留在 R 技能，不交給 T 技能**） | Step 5 PASS＋sync 後**直接進入 T 技能**（`T-telaPipeline`），不須再問用戶 |
+| 之後 | T 技能（`T-telaPipeline`） | T 技能（T-007→T-008→T-009 合併） | **直接使用合併的 T 技能**讀 `R-005/telaAssets/`：**Z 首輪一采（台詞審閱版，不做 T-008 審計）→ 合成 `master_first.mp4` → 立即發 MP4＋逐鏡台詞表到對話 → 用戶回覆修改 → 改 R-003／R-005 後只重抽受影響鏡 → 再發；用戶明確「通過」後寫 `script.approval=approved` → 回 T-008 逐鏡審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009 後期** | Z 首輪一采台詞審閱（當次發 MP4＋逐鏡台詞，等用戶回覆）；之後 T 技能三個人工 Gate 都要當次發母版並等用戶明確「通過」 |
 
 **每步輸出目錄分開，永不混放**：`R-001`、`R-002`、`R-003`、`R-004`、`R-005` 各自成一個文件夾；子目錄（`source/`、`rea/`、`originalAssets/`、`assets_src/`、`refs/`、`telaAssets/`）只放在所屬步驟目錄內。`R-003` 只有劇本檔（`script.json/md/html`）；分鏡 `storyboard.*` 與資產提示詞 `assets.*` 一律放 `R-004`，不可偷步寫進 `R-003`。
 
 ---
 
-> **v3.5.0 新增（2026-12-24 用戶明確要求）**：① R-004 資產新增 **角色人聲（Voice）音頻資產**（`type:"voice"`，綁定 `characterId`，一角色一條）；② 產品全程帶 **使用三態 `usagePhases`**（`beforeUse` 使用前／`inUse` 使用中／`afterUse` 使用後，源頭＝V-001 1b.2b，R-002 寫入 → R-004 產品卡照抄 → R-005 按鏡階段寫鎖句）。詳見全局鐵律 16、17。
+> **v3.5.0 新增（2026-12-24 用戶明確要求）**：① R-004 資產新增 **角色人聲（Voice）音頻資產**（`type:"voice"`，綁定 `characterId`，一角色一條）；② 產品全程帶 **使用三態 `usagePhases`**（`beforeUse` 使用前／`inUse` 使用中／`afterUse` 使用後，源頭＝T-001 1b.2b，R-002 寫入 → R-004 產品卡照抄 → R-005 按鏡階段寫鎖句）。詳見全局鐵律 16、17。
 >
-> **v3.6.0 改動（2026-12-24 用戶明確要求）**：**台詞審閱由 R-003 移到 V 技能首輪一采之後**。R-003 寫完 `script.*`＋`r-check-script.mjs` PASS 後**不再等用戶講「劇本通過」**，直接進 R-004 → R-005 → V 技能（`T-telaPipeline`）首輪一采；首輪一采**不做 T-008 審計**，整段一采完成即 `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4`，**立即把 MP4＋逐鏡台詞表（`r-dialogue-list.mjs`）發到對話**（移動端先 `FileBatchUpload` 取 URL 再 `<RichMediaCard>`）；用戶看片後回覆如何修改 → 改 `R-003/script.*`、`R-004/storyboard.*`、`R-005/videoPrompts.json`＋`telaAssets/prompts/<code>.txt`／`h3Prompts.*` → 只重抽受影響鏡（`shotQueue --stage first --code X --force`）→ 重拼再發；用戶明確講「通過」後才寫 `script.approval.status="approved"`，然後回到 T 標準流程（T-008 逐鏡審計 → Gate 1 一采 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）。
+> **v3.6.0 改動（2026-12-24 用戶明確要求）**：**台詞審閱由 R-003 移到 T 技能首輪一采之後**。R-003 寫完 `script.*`＋`r-check-script.mjs` PASS 後**不再等用戶講「劇本通過」**，直接進 R-004 → R-005 → T 技能（`T-telaPipeline`）首輪一采；首輪一采**不做 T-008 審計**，整段一采完成即 `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4`，**立即把 MP4＋逐鏡台詞表（`r-dialogue-list.mjs`）發到對話**（移動端先 `FileBatchUpload` 取 URL 再 `<RichMediaCard>`）；用戶看片後回覆如何修改 → 改 `R-003/script.*`、`R-004/storyboard.*`、`R-005/videoPrompts.json`＋`telaAssets/prompts/<code>.txt`／`h3Prompts.*` → 只重抽受影響鏡（`shotQueue --stage first --code X --force`）→ 重拼再發；用戶明確講「通過」後才寫 `script.approval.status="approved"`，然後回到 T 標準流程（T-008 逐鏡審計 → Gate 1 一采 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）。
 >
-> **v3.8.0 新增（2026-12-24 用戶明確要求，角色鎖硬門）**：**角色鎖（CHARACTER LOCK）是 R-004／R-005／V 技能的強制規則，男女主與所有 `Cxx` 角色一律適用，不是可選項**。① **R-004**：每張 `type:"character"` 資產卡必須有 `characterLock: { cn, en }`（8 項臉部錨點：臉型／劉海髮型／眼眉／鼻／唇／膚色／妝容／年齡＋不換臉不變臉句）與 `faceRef:"Cxx_FACE.PNG"`；`promptPack.roleImage.promptCN` 必須包含 `characterLock.cn` 原文；角色形象圖／設定圖生成後，由正面臉部**裁切**（不可 AI 重畫臉）出 `refs/Cxx_FACE.PNG`（長邊 ≥512px、雙眼完整、無遮擋、中性表情）並用 `<RichMediaCard>` 發用戶；Z4-G10 硬門缺任一即 FAIL。② **R-005**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG` 基準圖＋`Cxx_FACE.PNG` 專用臉部錨定參考；`videoPrompts.json` 的 `h3.cn` 與 `h3.en`、`telaAssets/prompts/<code>.txt` 必須有**同一角色全片逐字一致**的角色鎖段（`角色鎖（Cxx）：…`／`CHARACTER LOCK (Cxx): …`），`detailed_description` 有固定角色臉身份句，負面詞加入 `face morph／identity drift／face swap／mid-shot face change`；Z5-G14 硬門缺任一即 FAIL，T-007 生成前亦會拒生成。③ **T-008** 必須逐鏡對 `Cxx_FACE.PNG`＋同角色跨鏡並排比對臉，臉一變即 S1/S0 FAIL；詳見 V-004／V-005 角色鎖規格與 T-008 步驟 3.7。
+> **v3.8.0 新增（2026-12-24 用戶明確要求，角色鎖硬門）**：**角色鎖（CHARACTER LOCK）是 R-004／R-005／T 技能的強制規則，男女主與所有 `Cxx` 角色一律適用，不是可選項**。① **R-004**：每張 `type:"character"` 資產卡必須有 `characterLock: { cn, en }`（8 項臉部錨點：臉型／劉海髮型／眼眉／鼻／唇／膚色／妝容／年齡＋不換臉不變臉句）與 `faceRef:"Cxx_FACE.PNG"`；`promptPack.roleImage.promptCN` 必須包含 `characterLock.cn` 原文；角色形象圖／設定圖生成後，由正面臉部**裁切**（不可 AI 重畫臉）出 `refs/Cxx_FACE.PNG`（長邊 ≥512px、雙眼完整、無遮擋、中性表情）並用 `<RichMediaCard>` 發用戶；Z4-G10 硬門缺任一即 FAIL。② **R-005**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG` 基準圖＋`Cxx_FACE.PNG` 專用臉部錨定參考；`videoPrompts.json` 的 `h3.cn` 與 `h3.en`、`telaAssets/prompts/<code>.txt` 必須有**同一角色全片逐字一致**的角色鎖段（`角色鎖（Cxx）：…`／`CHARACTER LOCK (Cxx): …`），`detailed_description` 有固定角色臉身份句，負面詞加入 `face morph／identity drift／face swap／mid-shot face change`；Z5-G14 硬門缺任一即 FAIL，T-007 生成前亦會拒生成。③ **T-008** 必須逐鏡對 `Cxx_FACE.PNG`＋同角色跨鏡並排比對臉，臉一變即 S1/S0 FAIL；詳見 R-004／R-005 角色鎖規格與 T-008 步驟 3.7。
 >
-> **v3.9.0 新增（2026-12-25 用戶明確要求）**：**合規與預檢蒸餾入 R 技能**。`references/preflightAndCompliance.md` 收錄 **Fast Preflight**（A–F 白話預檢＋包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生十道硬門；逐鏡 H3 Ref2VA 不適用項寫 N/A＋原因）＋**六雷區合規審核**（極限詞／行業越界與超範圍功效／虛構人設與官媒背書／公域站外導流／畫面字幕隱私與 AI 標識／搬運未核實數據與爭議引戰）。R-002 做六雷區初篩、R-003 逐句查台詞與畫面文字、R-004 查分鏡文字與資產提示詞合規、**R-005 入 T 前完整跑一次並把 `preflight`／`complianceReview` 寫入 `optimizationLog.json` 與 `optimizationReport.html`**；第一次 PASS 即停，FAIL 集中修一次只復跑失敗項＋包絡硬門；`r-check-prompts.mjs` PASS＋sync 後才可入 T。**此為 R 技能自身的生成前預檢，不代表把任何「優化技能」併入 Z；亦唔取代 V 技能入口預檢（v1.10.0）：`T-telaPipeline` 在 T-007 前會按實際 V-005／R-005 提示詞與 TELA assets 再跑一次 T 入口版，R 與 T 兩邊都要 PASS／FIXED。**
+> **v3.9.0 新增（2026-12-25 用戶明確要求）**：**合規與預檢蒸餾入 R 技能**。`references/preflightAndCompliance.md` 收錄 **Fast Preflight**（A–F 白話預檢＋包絡／模型可見載荷／冷啟動／2.5 段級執行合同／導演化／拓撲與 CUT／CUT 本體／容量因果／表演反轉／聲音衛生十道硬門；逐鏡 H3 Ref2VA 不適用項寫 N/A＋原因）＋**六雷區合規審核**（極限詞／行業越界與超範圍功效／虛構人設與官媒背書／公域站外導流／畫面字幕隱私與 AI 標識／搬運未核實數據與爭議引戰）。R-002 做六雷區初篩、R-003 逐句查台詞與畫面文字、R-004 查分鏡文字與資產提示詞合規、**R-005 入 T 前完整跑一次並把 `preflight`／`complianceReview` 寫入 `optimizationLog.json` 與 `optimizationReport.html`**；第一次 PASS 即停，FAIL 集中修一次只復跑失敗項＋包絡硬門；`r-check-prompts.mjs` PASS＋sync 後才可入 T。**此為 R 技能自身的生成前預檢，不代表把任何「優化技能」併入 Z；亦唔取代 T 技能入口預檢（v1.10.0）：`T-telaPipeline` 在 T-007 前會按實際 R-005 提示詞與 TELA assets 再跑一次 T 入口版，R 與 T 兩邊都要 PASS／FIXED。**
 
 >
 > **v3.10.0 新增（2026-12-25 用戶明確要求）**：**扒劇引擎（short-drama-teardown V3.1）蒸餾入 R-001**，新增 `references/shortDramaTeardown.md`。當原片無字幕／字幕殘缺／`rea-video` 的說話人或角色名錯亂，或用戶明講「扒劇／還原劇本／骨架分析」時，在 `rea-video` 後、寫 `teardown.json` 前跑扒劇補強通道：① 進場雙通道門禁（A 連結／B 裸片）先聲明；② 通道 B 三把鎖（全片同人歸併／台詞稱謂反向鎖唯一名／逐句時間碼中點 1:1 綁畫面嘴型）；③ 防漏字雙軌（≥3.5s 斷層查打鬥或漏句、ASR 碎句回聽合併）＋OS/VO 四維；④ 三段交付（逐字稿／還原劇本／骨架卡）；⑤ 修正後回填 `teardown.*`，唯一名寫入 `cast[]`；骨架卡存 `R-001/teardownExtra/skeleton.md`。**唔改**原片鏡號／時間碼／鏡長，**唔改** existing Z2-G1…G7 門檻；`rea-video` 照跑，扒劇係補強唔係取代。
@@ -68,7 +68,7 @@ metadata:
 ## 專案根目錄與環境
 
 - **Projects 根**＝`fisherlo1995/projects` 倉庫；本機預設 `E:\projects`（`Z_PROJECTS_DIR`／`T_PROJECTS_DIR` 可覆蓋）。
-- 目錄：`<Projects>/<productSlug>/V-001/`（產品級）、`<Projects>/<productSlug>/<videoSlug>/R-001…R-005`（視頻級）。
+- 目錄：`<Projects>/<productSlug>/T-001/`（產品級）、`<Projects>/<productSlug>/<videoSlug>/R-001…R-005`（視頻級）。
 - 技能本體：`D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\`（repo：`fisherlo1995/R-remakeWorkflow`）。
 - 本機鏡像：`C:\Users\USER\.agents\skills\r-remakeworkflow\`、`C:\Users\USER\AppData\Local\Doubao\User Data\Profile 1\.doubao\agent_mode\workspace\.user_skills\r-remakeworkflow\`（細寫目錄名）。
 - 環境變數：`Z_PROJECTS_DIR`、`Z_PROJECTS_REPO`、`Z_PROJECTS_REMOTE`。
@@ -94,28 +94,28 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
 1. **結構鎖定鐵律**：鏡號、時間碼、鏡長一律照原視頻；景別、運鏡、**構圖**在 R-004 分鏡以 `keepLock`＋`compositionLock` 鎖定；只換內容（角色／場景／道具／產品／台詞／畫面文字）而且只換**用戶已通過版本方案（`selectedBundle`）**的內容。不改鏡數、不加鏡、不刪鏡。
 2. **Gate 鐵律**：
    - Step 2 替換方案必須用**完整版本方案（A／B／C／ABC…，每版先寫總概括講清用什麼取代原片什麼，再列明改什麼）＋明確推薦**交用戶挑／講「通過」；用户未明確講「通過」前 `approval.status` 不得寫 `approved`，不得入 Step 3。
-   - Step 3 只出劇本＋完整演出台詞；**不再於 R-003 等用戶講通過**——`r-check-script.mjs` PASS 後 `script.approval.status` 保持 `pending`，直接入 Step 4／Step 5 並由 V 技能跑首輪一采。**台詞審閱移到 V 技能首輪一采之後**：一采完成（不做 T-008 審計）→ 合成 `master_first.mp4` → 當次把 MP4＋逐鏡台詞表發用戶 → 用戶回覆修改就改 script／prompts 並只重抽受影響鏡 → 用戶明確回覆「通過」後才寫 `R-003/script.json.approval.status="approved"`（附 `approvedAt`），之後才回 T-008 審計 → Gate 1。未通過前不得寫 `approved`、不得 `--approve first`、不得進二采。
-   - Step 4 先寫分鏡＋資產卡提示詞；**進入 Step 4 後所有設定圖按提示詞用 seedream 5.5 自動生成**（場景、改動道具、角色形象圖＋角色設定圖）。產品先查 V-001：有產品資產圖直接使用；只有產品圖才自動生成產品設定圖；兩樣都無先問用戶提供。角色先查之前有沒有指定參考人像：有就用參考生成 9:16 角色形象圖，**生成後立即自動圖生圖生成 V-004 角色設定圖，中間不需要等通過**；沒有就問用戶提供參考人像，若用戶說「直接生成」則不使用參考圖直接文生圖生成，再同樣自動生成設定圖。全部生成後交用戶確認；用戶明確通過角色卡／整體資產卡後寫 `characterApproved=true` 才可進 R-005。
+   - Step 3 只出劇本＋完整演出台詞；**不再於 R-003 等用戶講通過**——`r-check-script.mjs` PASS 後 `script.approval.status` 保持 `pending`，直接入 Step 4／Step 5 並由 T 技能跑首輪一采。**台詞審閱移到 T 技能首輪一采之後**：一采完成（不做 T-008 審計）→ 合成 `master_first.mp4` → 當次把 MP4＋逐鏡台詞表發用戶 → 用戶回覆修改就改 script／prompts 並只重抽受影響鏡 → 用戶明確回覆「通過」後才寫 `R-003/script.json.approval.status="approved"`（附 `approvedAt`），之後才回 T-008 審計 → Gate 1。未通過前不得寫 `approved`、不得 `--approve first`、不得進二采。
+   - Step 4 先寫分鏡＋資產卡提示詞；**進入 Step 4 後所有設定圖按提示詞用 seedream 5.5 自動生成**（場景、改動道具、角色形象圖＋角色設定圖）。產品先查 T-001：有產品資產圖直接使用；只有產品圖才自動生成產品設定圖；兩樣都無先問用戶提供。角色先查之前有沒有指定參考人像：有就用參考生成 9:16 角色形象圖，**生成後立即自動圖生圖生成 R-004 角色設定圖，中間不需要等通過**；沒有就問用戶提供參考人像，若用戶說「直接生成」則不使用參考圖直接文生圖生成，再同樣自動生成設定圖。全部生成後交用戶確認；用戶明確通過角色卡／整體資產卡後寫 `characterApproved=true` 才可進 R-005。
    - 不得替用戶填「通過」；用戶講「通過／可以／ok 生成」才可寫入。
 3. **只有資產卡需要生成，而且只生成重點資產**：Step 1 只抽原片參考圖（不生成）；Step 4 才生成資產圖（角色形象圖 9:16 全身；角色設定圖／場景／產品 16:9）；Step 5 只寫提示詞與素材包（不生成）。**資產圖的目的＝固定角色、場景、產品的核心視覺**：R-002 必須寫 `assetGenerationPolicy.generateOnly[]`，只列主要角色／關鍵店員／核心場景／產品；只出現一個鏡頭的路人、次要場景、普通道具（以及原片自帶、不改動的陳設／特效）一律只在 `textOnlyAssets`／`textOnlyDressing` 用詳細文字＋≥3 錨點固定，不生成資產卡，亦不放入 R-004 `assets.json`。
 4. **道具規則**：道具不需要多，**只有改動／移動了的道具才生成**（`changed:true`→`needGenerate:true`）；其他道具只寫 `detailedDescription`＋≥3 錨點（`status:"text-only"`）；如道具只是產品本身（PR01），則 `props[]` 只留產品一項，其餘原片道具全部降級為場景陳設文字（`textOnlyDressing`）。
-5. **劇本→分鏡分段 Gate（v3.6.0：改為「先出片、後審台詞」）**：`R-003/script.*`（劇本＋演出台詞）與 `R-004/storyboard.*`（分鏡＋`compositionLock`）分開兩步、分開文件夾；兩者都以 `R-001/teardown.json` 與 `R-002/swapPlan.json`（已通過 `approval.status="approved"`＋`selectedBundle`）為唯一基準。**R-003 唔再卡 approved**：script 檔齊＋`r-check-script.mjs` PASS 就建立 R-004（`script.approval.status="pending"` 代表「待一采台詞審閱」）；台詞審閱移到 V 技能首輪一采之後（見 Step 5／交接）。
+5. **劇本→分鏡分段 Gate（v3.6.0：改為「先出片、後審台詞」）**：`R-003/script.*`（劇本＋演出台詞）與 `R-004/storyboard.*`（分鏡＋`compositionLock`）分開兩步、分開文件夾；兩者都以 `R-001/teardown.json` 與 `R-002/swapPlan.json`（已通過 `approval.status="approved"`＋`selectedBundle`）為唯一基準。**R-003 唔再卡 approved**：script 檔齊＋`r-check-script.mjs` PASS 就建立 R-004（`script.approval.status="pending"` 代表「待一采台詞審閱」）；台詞審閱移到 T 技能首輪一采之後（見 Step 5／交接）。
 6. **每步產物分開文件夾**：`R-001`…`R-005` 各自獨立；亦要文檔（`.md`／`.json`）＋**至少一份可離線打開的 HTML**（≥2KB、`<html>`…`</html>`，見 `references/htmlReport.md`）。
 7. **不編造**：原片有就有、冇就 `pending`／`risks`；合規（廣告法、不用絕對化詞、醫療功效不誇大、品牌 Logo 不照搬）；R-002～R-005 須過六雷區合規審核（詳見 `references/preflightAndCompliance.md`）。
 8. **每一鏡的提示詞唯一來源**：Step 5 的 `telaAssets/prompts/*.txt`＋`videoPrompts.json`；Step 5 留在 R 技能做，不推給 T-007／T-008。
 9. **每一步 PASS 才進下一步**：每個 check 腳本最後一行「結果：PASS」。
 10. **每一步開始 pull、完成 sync**（見上）。
-11. **賣點口語化（預設）**：除非用戶明確要求報具體參數，否則台詞／字幕／賣點**不要用最大功率、電壓、電流的明確數字**（如把產品叫「某瓦數充電器」）；改用通俗易懂的賣點切入，例如「滿功率實標」「不虛標」「說多少就標多少」「國標3C認證」「每一處用料都說真話」。具體電氣參數只留 V-001 內部存檔，不進影片文案。
+11. **賣點口語化（預設）**：除非用戶明確要求報具體參數，否則台詞／字幕／賣點**不要用最大功率、電壓、電流的明確數字**（如把產品叫「某瓦數充電器」）；改用通俗易懂的賣點切入，例如「滿功率實標」「不虛標」「說多少就標多少」「國標3C認證」「每一處用料都說真話」。具體電氣參數只留 T-001 內部存檔，不進影片文案。
 12. **真實拍攝與視覺分離（2026-12-23 起）**：所有產品動作必須符合物理與真實使用：牆插充電器要充電就必須把兩片插腳完全插入牆上插座或排插，之後才用 Type-C 線接手機；不得「用手拿著機身＋接線」就假裝充電，充電器拔下後才可做手持特寫。深色／黑色產品不可放在全黑人物＋全黑背景前：用白牆、白圍裙等大面積淺色底分離主體，產品雙黑 CMF 只局部用在門口門框、展示貨櫃櫃體、櫃台檯面／層板等點題位置，不全店全黑。
 13. **版本方案＋總概括鐵律（2026-12-24 修正）**：R-002 的 A／B／C／ABC，以及未來任何 A／B／C／D／ABC／ABCD 版本，每一版都必須有**總概括 `oneLine`**（直接講清楚「這個版本會用什麼內容取代原片的什麼」），再配合 `changes{}` 逐項列明改什麼、不改什麼、為什麼、適合誰；不是零散選項拼裝。**不需要 `masterVersion`／「總版本」欄位。** 用戶選定哪一版，後續 R-003／R-004／R-005 就只按該版（`selectedBundle`）已通過內容替換原片；修改時更新對應版本內容與 `.md／.html`，`approval.status` 重設 `pending`，等用戶明確通過後再繼續。
-14. **R-003 台詞審閱移至 V 技能首輪一采之後（2026-12-24 用戶明確要求，v3.6.0；取代舊「R-003 只交台詞清單等通過」規則）**：R-003 照樣只寫 `script.json／md／html`（不寫分鏡、不寫資產提示詞），但**唔再在 R-003 於對話中先發台詞清單等用戶通過**：`r-check-script.mjs` PASS 後直接入 Step 4 → Step 5 → V 技能首輪一采。V 技能首輪一采**不做 T-008 審計**：整段一采完成 → `shotConcat --stage first --segment all --skipAuditGate` → 合成 `master_first.mp4` → **立即把 MP4＋每一個鏡頭的台詞表（`r-dialogue-list.mjs <videoDir>`；精簡表只有兩欄：鏡號 code（A1、A2…）｜台詞，無台詞標「（無台詞）」）發到對話**（用戶用移動端 App 看：MP4 先 `FileBatchUpload` 取 URL 再 `<RichMediaCard>{"refs":["<URL>"]}</RichMediaCard>`，台詞表用 Markdown 表放在同一回覆）。用戶看片後回覆如何修改（例「A12 台詞改為……」「S05 換句」）：**必須三層全部改齊才可重新一采（唔可以只改劇本）**——只改受影響鏡的 `R-003/script.*`（`dialogue`／`speaker`／`onScreenText`，同步調整 `performance`／`tone`）＋ `R-004/storyboard.*` 對應 `dialogue`／`action` ＋ `R-005/videoPrompts.json`（`dialogueFlow`／`h3`）＋ `R-005/telaAssets/prompts/<code>.txt`（`summary`／`detailed_description` 的 `<d>…</d>` 台詞逐字）／`h3Prompts.*`（必要時 `optimizationLog`）→ 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → **只重抽受影響鏡** `shotQueue.mjs --folder "<branch>" --stage first --code <codes> --force`（單鏡 lineage，其他鏡保留）→ `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` → 再發最新 `master_first.mp4`＋更新後逐鏡台詞表。循環直到用戶明確回覆「通過／台詞通過」：先寫 `R-003/script.json.approval = { "status": "approved", "approvedAt": "<iso>", "note": "用戶看一采台詞審閱版後明確通過" }` 並重跑 `r-check-script.mjs` PASS＋sync，然後**回到 T 標準流程**：T-008 逐鏡逐幀審計（Step 2）→ 全 PASS → 重拼／確認 `master_first.mp4` → Gate 1（發 MP4＋Gate 報告，等用戶當次「通過」）→ 二采 → Gate 2 → 超分 → Gate 3 → T-009。**不得**因為用戶修改過台詞就少做 T-008 審計或跳過 Gate；**不得**未等用戶回覆修改就自行改台詞；**不得**在用戶未明確「通過」前寫 `approved` 或執行 `--approve first`。
-15. **R-004 五類完整提示詞＋圖生圖規則（2026-12-24 用戶明確要求，v3.2.9 更新提示詞交付）**：R-004 資產卡提示詞必須按資產類型分五類保存在 `assets.json` 的 `promptPack`（同步寫入 `assets.md`／`assets.html`；**只保存 CN，不列 EN**；按 V-004 規格把反向提示詞**併入每條提示詞末尾的「負面：」段**，不另設獨立負面區塊）。**提示詞不在對話中主動發送；只有某個資產生成失敗或報錯時，才在對話中單獨發送該失敗資產的完整中文提示詞（保留 Markdown code block 格式，只發 CN；不要連成功資產的提示詞一併發）；除非用戶明確有實質指令要求你發提示詞，否則不要主動貼出：**
+14. **R-003 台詞審閱移至 T 技能首輪一采之後（2026-12-24 用戶明確要求，v3.6.0；取代舊「R-003 只交台詞清單等通過」規則）**：R-003 照樣只寫 `script.json／md／html`（不寫分鏡、不寫資產提示詞），但**唔再在 R-003 於對話中先發台詞清單等用戶通過**：`r-check-script.mjs` PASS 後直接入 Step 4 → Step 5 → T 技能首輪一采。T 技能首輪一采**不做 T-008 審計**：整段一采完成 → `shotConcat --stage first --segment all --skipAuditGate` → 合成 `master_first.mp4` → **立即把 MP4＋每一個鏡頭的台詞表（`r-dialogue-list.mjs <videoDir>`；精簡表只有兩欄：鏡號 code（A1、A2…）｜台詞，無台詞標「（無台詞）」）發到對話**（用戶用移動端 App 看：MP4 先 `FileBatchUpload` 取 URL 再 `<RichMediaCard>{"refs":["<URL>"]}</RichMediaCard>`，台詞表用 Markdown 表放在同一回覆）。用戶看片後回覆如何修改（例「A12 台詞改為……」「S05 換句」）：**必須三層全部改齊才可重新一采（唔可以只改劇本）**——只改受影響鏡的 `R-003/script.*`（`dialogue`／`speaker`／`onScreenText`，同步調整 `performance`／`tone`）＋ `R-004/storyboard.*` 對應 `dialogue`／`action` ＋ `R-005/videoPrompts.json`（`dialogueFlow`／`h3`）＋ `R-005/telaAssets/prompts/<code>.txt`（`summary`／`detailed_description` 的 `<d>…</d>` 台詞逐字）／`h3Prompts.*`（必要時 `optimizationLog`）→ 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → **只重抽受影響鏡** `shotQueue.mjs --folder "<branch>" --stage first --code <codes> --force`（單鏡 lineage，其他鏡保留）→ `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` → 再發最新 `master_first.mp4`＋更新後逐鏡台詞表。循環直到用戶明確回覆「通過／台詞通過」：先寫 `R-003/script.json.approval = { "status": "approved", "approvedAt": "<iso>", "note": "用戶看一采台詞審閱版後明確通過" }` 並重跑 `r-check-script.mjs` PASS＋sync，然後**回到 T 標準流程**：T-008 逐鏡逐幀審計（Step 2）→ 全 PASS → 重拼／確認 `master_first.mp4` → Gate 1（發 MP4＋Gate 報告，等用戶當次「通過」）→ 二采 → Gate 2 → 超分 → Gate 3 → T-009。**不得**因為用戶修改過台詞就少做 T-008 審計或跳過 Gate；**不得**未等用戶回覆修改就自行改台詞；**不得**在用戶未明確「通過」前寫 `approved` 或執行 `--approve first`。
+15. **R-004 五類完整提示詞＋圖生圖規則（2026-12-24 用戶明確要求，v3.2.9 更新提示詞交付）**：R-004 資產卡提示詞必須按資產類型分五類保存在 `assets.json` 的 `promptPack`（同步寫入 `assets.md`／`assets.html`；**只保存 CN，不列 EN**；按 R-004 規格把反向提示詞**併入每條提示詞末尾的「負面：」段**，不另設獨立負面區塊）。**提示詞不在對話中主動發送；只有某個資產生成失敗或報錯時，才在對話中單獨發送該失敗資產的完整中文提示詞（保留 Markdown code block 格式，只發 CN；不要連成功資產的提示詞一併發）；除非用戶明確有實質指令要求你發提示詞，否則不要主動貼出：**
    1. `roleImage` 角色形象圖：完整角色描述，文生圖／參考生成 **9:16 豎幅全身**基礎角色形象圖（頭頂到鞋底完整入鏡、不可半身）；
-   2. `roleSheet` 角色設定圖：**圖生圖（image_to_image）**，以角色形象圖為唯一輸入；**提示詞不得包含任何角色外貌／服裝／身份描述**，只寫保持參考圖一致與 **V-004 16:9 四欄模板**：左一正面全身無頭／左二側面 90° 無頭／左三背面全身有頭／右欄上頭部正面放大、右欄下 45° 臉部特寫；
+   2. `roleSheet` 角色設定圖：**圖生圖（image_to_image）**，以角色形象圖為唯一輸入；**提示詞不得包含任何角色外貌／服裝／身份描述**，只寫保持參考圖一致與 **R-004 16:9 四欄模板**：左一正面全身無頭／左二側面 90° 無頭／左三背面全身有頭／右欄上頭部正面放大、右欄下 45° 臉部特寫；
    3. `sceneMainView` 場景主視角（wide）：完整場景描述，16:9 空場景 wide 主視角；**另必須先有施工圖（室內＝鳥瞰俯視圖／戶外＝微縮模型圖 `SCxx_PLAN`）同反打圖清單（`SCxx_OTS_A`／`SCxx_OTS_B`，由同一施工圖＋wide image-to-image 派生），見第 19 條**；
    4. `propOrPetSheet` 道具或寵物設定圖：只有改動道具或寵物重點資產才用；同為圖生圖，不重述參考圖主體描述；未改動道具仍只文字＋錨點、不生成；
-   5. `productSheet` 產品設定圖：**圖生圖（image_to_image）**，以 V-001 產品圖或使用者產品參考圖為唯一輸入；**提示詞不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**，只寫保持一致、多視圖排版、背景與光線質感。
-   - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（V-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成（**場景順序固定：施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖）→ wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_*` 由同一施工圖＋wide image-to-image 派生**，見第 19 條）；產品先查 V-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
+   5. `productSheet` 產品設定圖：**圖生圖（image_to_image）**，以 T-001 產品圖或使用者產品參考圖為唯一輸入；**提示詞不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**，只寫保持一致、多視圖排版、背景與光線質感。
+   - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（R-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成（**場景順序固定：施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖）→ wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_*` 由同一施工圖＋wide image-to-image 派生**，見第 19 條）；產品先查 T-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
    - **所有生成／更新後的圖片（角色形象圖、角色設定圖、場景主視角、道具／寵物設定圖、產品設定圖、使用者提供的資產圖）必須直接在對話中以 `<RichMediaCard>` 圖片形式發給用戶**（用戶使用移動端查看）；不可只提供本地路徑、HTML 檔案或下載連結冒充交付。每張圖生成後立即發圖；角色形象圖生成後立即自動生成角色設定圖（不需要中間 Gate）；全部生成後交用戶確認。
    - **只保存 CN**：`promptPack` 各條只設 `promptCN`（已包含末尾「負面：」段），**不保存 `promptEN`／`negativeEN`**，`.md／.html` 也只顯示中文提示詞，不列 EN 版本或獨立負面區塊。角色類 CN 負面至少包含：塑料皮膚、過度磨皮、玻璃眼、數字人、遊戲 CG、五官漂移、肢體穿模、多餘手指、場景背景、家具、道具。
 
@@ -125,7 +125,7 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
    - 檔案：參考人聲放 `assets_src/<id>-voice-ref.*`；生成音頻放 `audio/VO01_voice.wav`（`refFile`），`status:"ready"`；人聲卡不生成圖。
    - 人聲提示詞只存 CN（`voicePromptCN`＋`promptPack.voiceSample.promptCN`），不設 promptEN／negativeEN；`sampleLine`＝該角色在 R-003 的第一句台詞。
    - 音頻交付用 `present_files`（不是 `<RichMediaCard>`）。
-17. **產品使用三態（2026-12-24 用戶明確要求，v3.5.0）**：V-001 1b.2b `usagePhases`（`beforeUse` 使用前／`inUse` 使用中／`afterUse` 使用後）為產品物理狀態的單一真相來源，R 系列全程帶住、**三態不得混**：
+17. **產品使用三態（2026-12-24 用戶明確要求，v3.5.0）**：T-001 1b.2b `usagePhases`（`beforeUse` 使用前／`inUse` 使用中／`afterUse` 使用後）為產品物理狀態的單一真相來源，R 系列全程帶住、**三態不得混**：
    - **R-002**：`swapPlan.product.usagePhases{beforeUse, inUse, afterUse}` 每態 1 句階段鎖句＋負面詞；
    - **R-003**：每鏡標本鏡屬哪一態（`before_use`／`in_use`／`after_use`）；
    - **R-004**：產品卡抄齊 `usagePhases`，不另生成三態圖（四宮格只畫使用前外觀）；
@@ -143,13 +143,13 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
     - **③ A／B 白模圖 `SCxx_clay_CAM_A.png`／`SCxx_clay_CAM_B.png`**：按俯視圖尺寸搭 3D 盒模型，光線投射出 A、B 兩個對角角位的白模（clay）圖：人眼高度 1.5m、水平平視、水平視場約 84°、16:9；白模圖＝幾何真值，不入 refs；
     - **④ 渲染 `SCxx_CAM_A.png`／`SCxx_CAM_B.png`**：以白模圖為第一參考圖餵 image_edit（俯視圖＋風格圖輔參），按場景提示詞渲染成寫實空景錨圖：16:9、2048×1152、純空景無人物（不畫主角、站位人形、前景肩背）；主牆與窗牆是相互垂直的兩面牆並須畫出清晰豎直牆角線，窗只嵌在轉角後側牆上帶強斜透視、不得與主牆共面；家具方位與俯視圖一致不鏡像；靠機位一側的床頭板／枕貼近前景角落；
     - **⑤ 場景資產審計（入庫前必做）**：逐張寫入 `R-004/sceneAssetAudit.json` ＋跑 `sceneAssetAuditCheck.mjs --folder <branch>` exit 0；逐項核 16:9、純空景、與俯視圖家具一致、A／B 兩圖互為 180° 對角（窗左右對調、壁燈全程亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具、人物站位朝向）、無鏡像；全 PASS 才入 `refs/`，否則自動重生再審；
-    - **⑥ R-005／V-006 套用**：一鏡只用自己機位那張錨圖（A 機位鏡用 `SCxx_CAM_A`、B 機位鏡用 `SCxx_CAM_B`）；施工圖／標注圖／白模圖不入任何 refs；`assets.json` 場景卡加 `scenePlanPrompt`（施工圖提示詞）＋`annotPrompt`（A／B 機位＋人物站位標注）＋`clayPromptA/B`＋`sceneAngles[]`（每角度標明 CAM_A／CAM_B 與對應分鏡）；wide 主視角→反打 OTS 派生鏈、逐分鏡角度圖、360° 白模視頻一律已廢止。
+    - **⑥ R-005 套用**：一鏡只用自己機位那張錨圖（A 機位鏡用 `SCxx_CAM_A`、B 機位鏡用 `SCxx_CAM_B`）；施工圖／標注圖／白模圖不入任何 refs；`assets.json` 場景卡加 `scenePlanPrompt`（施工圖提示詞）＋`annotPrompt`（A／B 機位＋人物站位標注）＋`clayPromptA/B`＋`sceneAngles[]`（每角度標明 CAM_A／CAM_B 與對應分鏡）；wide 主視角→反打 OTS 派生鏈、逐分鏡角度圖、360° 白模視頻一律已廢止。
 
 ---
 ## Step 1 — 拆解＋原片資產圖（`R-001/`）
 
 ### 輸入
-- 用戶提供的抖音分享鏈接（或本機視頻檔）；產品 `V-001` 已存在（用 P 技能 `P-productAnalysis` 做）。
+- 用戶提供的抖音分享鏈接（或本機視頻檔）；產品 `T-001` 已存在（用 P 技能 `P-productAnalysis` 做）。
 - 如新視頻：`r-sync.mjs new-video --product <productSlug> --video <videoSlug>` 建目錄。
 
 ### 執行流程（工具：`scripts/r-teardown.mjs`、`scripts/r-extract-assets.mjs`）
@@ -195,7 +195,7 @@ R-001/
 ## Step 2 — 替換方案（`R-002/`）⛔ 用戶選擇 Gate
 
 ### 輸入
-- `R-001/teardown.json`（＋`originalAssets.json`）、`V-001/productDecomposition.*`、用戶的店舖資料（`shopProfile.md`，如無則問）。
+- `R-001/teardown.json`（＋`originalAssets.json`）、`T-001/productDecomposition.*`、用戶的店舖資料（`shopProfile.md`，如無則問）。
 
 ### 輸出（`R-002/`）
 ```
@@ -216,7 +216,7 @@ R-002/
    - `characters[]`（原→新、身份、外觀、服裝、語氣、理由；**每個角色至少 2 個可選項**，含「保留原角色」；並標 `needGenerate`／`assetCard`／`anchors[]`≥3）
    - `scenes[]`（原→新、地點、佈局、理由；≥2 選項；並標 `needGenerate`／`assetCard`／`anchors[]`≥3）
    - `props[]`（原→新／不變；理由；**列明哪些道具改動／移動了（`changed:true`）、哪些不變**；≥2 選項；非產品道具若不生成，移到 `textOnlyDressing`）
-   - `product`（`to` 目標產品；`actionAdaptations[]`：`shot`／`status: same|adapt|drop`／`now` 或 `source`；賣點口語化規則寫入 `sellingRule`；**`usagePhases{beforeUse, inUse, afterUse}` 使用三態**：照 V-001 1b.2b 每態 1 句階段鎖句＋負面詞，三態不得混）
+   - `product`（`to` 目標產品；`actionAdaptations[]`：`shot`／`status: same|adapt|drop`／`now` 或 `source`；賣點口語化規則寫入 `sellingRule`；**`usagePhases{beforeUse, inUse, afterUse}` 使用三態**：照 T-001 1b.2b 每態 1 句階段鎖句＋負面詞，三態不得混）
    - `dialogueMap[]`（`shot`／`from`／`to`；不想改就 `to` 沿用原句；每項至少 2 個寫法選項）
    - `textMap[]`（畫面文字／字幕／標題替換；給選項）
    - `shotCards[]`（逐鏡：`shot`／`startSec`／`endSec`／`subject`／`scene`／`action`／`dialogue`／`keep{shotSize,camera}`／`options[]`（可選替換方案）／`chosen`）
@@ -249,10 +249,10 @@ R-002/
 
 ## Step 3 — 劇本＋完整演出台詞（`R-003/`）▶ 不設 Gate（台詞審閱移到 T 一采後）
 
-> **這一步只出劇本，不出分鏡、不出 `compositionLock`、不出資產提示詞。** **v3.6.0：R-003 唔再等台詞通過**——寫完 `script.*`＋`r-check-script.mjs` PASS 就直接入 Step 4 → Step 5 → V 技能首輪一采；**台詞審閱（MP4＋逐鏡台詞表）移到 V 技能一采完成之後**（見下面第 6 點與「交接」）。`script.approval.status` 在 R-003 保持 `pending`（＝待一采台詞審閱）。
+> **這一步只出劇本，不出分鏡、不出 `compositionLock`、不出資產提示詞。** **v3.6.0：R-003 唔再等台詞通過**——寫完 `script.*`＋`r-check-script.mjs` PASS 就直接入 Step 4 → Step 5 → T 技能首輪一采；**台詞審閱（MP4＋逐鏡台詞表）移到 T 技能一采完成之後**（見下面第 6 點與「交接」）。`script.approval.status` 在 R-003 保持 `pending`（＝待一采台詞審閱）。
 
 ### 輸入
-- `R-001/teardown.json`、`R-002/swapPlan.json`（必須 `approval.status="approved"`，且有 `selectedBundle` 及該版 `oneLine` 總概括）、`V-001`。
+- `R-001/teardown.json`、`R-002/swapPlan.json`（必須 `approval.status="approved"`，且有 `selectedBundle` 及該版 `oneLine` 總概括）、`T-001`。
 
 ### 輸出（`R-003/`）
 ```
@@ -299,14 +299,14 @@ R-003/
 4. **質量門 ⛔**：`node …\scripts\r-check-script.mjs <…>/R-003` → PASS（Z3S-G1…G6）。
 5. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-003 --message "R-003 劇本＋演出台詞（台詞審閱移至 T 一采後）"`。
 6. **▶ 直接進 Step 4（唔在此等用戶通過）**：
-   - `r-check-script.mjs` PASS＋sync 後，**立即繼續 Step 4 → Step 5 → V 技能首輪一采**，不用先發台詞清單、不用等「劇本通過」。`script.json.approval` 保持：
+   - `r-check-script.mjs` PASS＋sync 後，**立即繼續 Step 4 → Step 5 → T 技能首輪一采**，不用先發台詞清單、不用等「劇本通過」。`script.json.approval` 保持：
      ```json
-     "approval": { "status": "pending", "approvedAt": null, "pendingReason": "dialogue_review_after_first_pass", "note": "台詞審閱移至 V 技能首輪一采之後（影片＋逐鏡台詞）" }
+     "approval": { "status": "pending", "approvedAt": null, "pendingReason": "dialogue_review_after_first_pass", "note": "台詞審閱移至 T 技能首輪一采之後（影片＋逐鏡台詞）" }
      ```
-   - **台詞審閱（在一采之後，不在此）**：V 技能首輪一采完成（**不做 T-008 審計**）→ `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → 當次把 **MP4＋逐鏡台詞表**（`node …\scripts\r-dialogue-list.mjs <videoDir>` 輸出）發到對話。用戶回覆要改哪句（例「S05 改為：……」或「A12 台詞換成……」）時：
+   - **台詞審閱（在一采之後，不在此）**：T 技能首輪一采完成（**不做 T-008 審計**）→ `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → 當次把 **MP4＋逐鏡台詞表**（`node …\scripts\r-dialogue-list.mjs <videoDir>` 輸出）發到對話。用戶回覆要改哪句（例「S05 改為：……」或「A12 台詞換成……」）時：
      - 改 `R-003/script.json` 對應鏡 `dialogue`（同步 `script.md／html`），再按新台詞調整 `performance`／`tone`／`onScreenText` 節奏與字數，**鎖定原鏡號、時間碼、鏡長與分鏡結構不變**；若新台詞明顯超出該鏡時長，先壓縮表演／字幕節奏並向用戶標明超時風險，不可擅自改鏡數、鏡長或分鏡。
      - 同步改 `R-004/storyboard.*`（同鏡 `dialogue`／`action`）、`R-005/videoPrompts.json`（同鏡 `dialogueFlow`／`h3`）、`R-005/telaAssets/prompts/<code>.txt`（`summary`／`detailed_description` 的 `<d>…</d>` 台詞逐字；無台詞鏡刪掉對白句）與 `h3Prompts.md／html`；重跑 `r-check-script.mjs`、`r-check-storyboard.mjs`、`r-check-prompts.mjs` PASS → sync。
-     - 回 V 技能**只重抽受影響鏡**：`shotQueue.mjs --folder "<branch>" --stage first --code <codes> --force`（單鏡 lineage）→ `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` → 再發最新 `master_first.mp4`＋更新後逐鏡台詞表。
+     - 回 T 技能**只重抽受影響鏡**：`shotQueue.mjs --folder "<branch>" --stage first --code <codes> --force`（單鏡 lineage）→ `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` → 再發最新 `master_first.mp4`＋更新後逐鏡台詞表。
    - **用戶明確回覆「通過／台詞通過」後**，才寫：
      ```json
      "approval": { "status": "approved", "approvedAt": "2026-…", "note": "用戶看一采台詞審閱版（MP4＋逐鏡台詞）後明確表示通過" }
@@ -319,7 +319,7 @@ R-003/
 - [ ] `R-003` 只有 `script.json/md/html`（無 storyboard／assets）
 - [ ] 鏡數／時間碼 = `swapPlan.shotCards`
 - [ ] 每鏡有 `performance` 演出指示；台詞只按已通過 `dialogueMap.to`
-- [ ] **冇在 R-003 等台詞通過**：`script.approval.status="pending"`（附 `pendingReason:"dialogue_review_after_first_pass"`）即直接進 Step 4；台詞審閱由 V 技能首輪一采後（MP4＋逐鏡台詞表）接手
+- [ ] **冇在 R-003 等台詞通過**：`script.approval.status="pending"`（附 `pendingReason:"dialogue_review_after_first_pass"`）即直接進 Step 4；台詞審閱由 T 技能首輪一采後（MP4＋逐鏡台詞表）接手
 - [ ] 用戶看一采台詞審閱版後明確講「通過」才有 `script.approval.status="approved"`（在此之前保持 pending）
 - [ ] `r-check-script.mjs` PASS
 
@@ -327,15 +327,15 @@ R-003/
 
 ## Step 4 — 分鏡＋資產卡（`R-004/`）⛔ 角色卡／整體資產確認 Gate
 
-> **R-003 劇本齊（`r-check-script.mjs` PASS，`approval.status` 可為 `pending`＝待一采台詞審閱）後即可啟動。** v3.6.0：唔再等 R-003 台詞通過（台詞審閱移到 V 技能首輪一采後，見 Step 3 第 6 點／交接）。先交「分鏡表＋資產卡提示詞」；進入 Step 4 後所有設定圖按提示詞自動用 **seedream 5.5** 生成：場景／改動道具自動生成；產品先查 V-001（有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供）；角色先查之前有沒有指定參考人像（有就生成 9:16 全身角色形象圖後**立即自動**生成 16:9 V-004 角色設定圖；沒有先問用戶，若說「直接生成」則不用參考圖直接生成，再自動生成設定圖）。生成圖 **16:9**（角色形象圖 9:16）；提示詞跟 **V-004 資產卡提示詞規格**；道具只生成改動／移動了的。
+> **R-003 劇本齊（`r-check-script.mjs` PASS，`approval.status` 可為 `pending`＝待一采台詞審閱）後即可啟動。** v3.6.0：唔再等 R-003 台詞通過（台詞審閱移到 T 技能首輪一采後，見 Step 3 第 6 點／交接）。先交「分鏡表＋資產卡提示詞」；進入 Step 4 後所有設定圖按提示詞自動用 **seedream 5.5** 生成：場景／改動道具自動生成；產品先查 T-001（有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供）；角色先查之前有沒有指定參考人像（有就生成 9:16 全身角色形象圖後**立即自動**生成 16:9 R-004 角色設定圖；沒有先問用戶，若說「直接生成」則不用參考圖直接生成，再自動生成設定圖）。生成圖 **16:9**（角色形象圖 9:16）；提示詞跟 **R-004 資產卡提示詞規格**；道具只生成改動／移動了的。
 
 ### 輸入
 - `R-003/script.json`（`r-check-script.mjs` PASS 即可；`approval.status` 可為 `pending`「待一采台詞審閱」或 `approved`）
 - `R-001/originalAssets/`＋`originalAssets.json`（原片資產圖）
 - `R-002/swapPlan.json`（approved＋`selectedBundle`：改動後的角色／場景／道具／產品）
-- `V-001/productDecomposition.*`（產品錨點）
+- `T-001/productDecomposition.*`（產品錨點）
 - 用戶上傳的參考人像（放 `R-004/assets_src/`；如有）／`referencePolicy`（`user_upload` 或經用戶明確授權的 `ai_direct_generate`）
-- `V-001` 產品分析報告（先查有沒有現成產品資產圖；有就直接用，只有產品圖才生成）
+- `T-001` 產品分析報告（先查有沒有現成產品資產圖；有就直接用，只有產品圖才生成）
 
 ### 輸出（`R-004/`）
 ```
@@ -360,9 +360,9 @@ R-004/
    - 每個核心資產：`id`／`type`／`name`／`description`／`anchors[]`／`promptCN`（已併入末尾「負面：」段）／`promptPack`／`originalRefs[]`（指向 `R-001/originalAssets/…`）／`changed`／`needGenerate`／`status:"pending"`／`refFile:null`／`generation:null`。只交 CN，不保存 `promptEN`／`negativeEN`。
    - **角色鎖（所有 `type:"character"` 必填，男女主最高優先，v3.8.0 硬門）**：角色卡必須有 `characterLock: { cn, en }`——cn／en 各列 8 項不可變臉部錨點（臉型臉廓、劉海／髮際線／髮長、眼型眼距眉形、鼻樑鼻頭、唇形唇色、膚色膚質、妝容、年齡感），cn 加「全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變」，en 加 `the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change`；`roleImage.promptCN` 必須包含 `characterLock.cn` 原文。角色卡必須有 `faceRef:"Cxx_FACE.PNG"`（例 `C01_FACE.PNG`、`C02_FACE.PNG`），由用戶參考圖或已生成定版角色形象圖／設定圖的正面臉部**裁切**（只裁切，不得 AI 重畫發明臉；長邊 ≥512px、雙眼完整、無遮擋、中性表情），存 `R-004/refs/Cxx_FACE.PNG` 並用 `<RichMediaCard>` 發圖；`assets.md` 同步列角色鎖與臉部錨定參考。**沒有 `characterLock` 或 `Cxx_FACE.PNG` 不得進 R-005／T-007。**
    - **`promptPack` 五類完整提示詞**：角色＝`roleImage`＋`roleSheet`；場景＝`sceneMainView`；改動道具或寵物＝`propOrPetSheet`；產品＝`productSheet`。每條需有 `label`／`mode`／`aspect`（`roleImage` 為 `"9:16"`，其餘為 `"16:9"`）／`promptCN`（**末尾已併入「負面：」段，不另設負面區塊**）；只交 CN，不設 `promptEN`／`negativeEN`；圖生圖還需 `inputFile`／`outputFile`／`containsSubjectDescription:false`。角色設定圖與產品設定圖**絕不可寫入任何角色／產品外觀描述**，只寫嚴格保持參考圖一致＋設定圖排版＋背景光線質感。
-   - **提示詞按 V-004 資產卡規格**：電影級實拍、真實皮膚／材質紋理、錨點固定、非 CG、無文字水印、16:9 構圖（細節看 `references/assetCardSpec.md` §2 與 `references/promptSpec.md`）。
+   - **提示詞按 R-004 資產卡規格**：電影級實拍、真實皮膚／材質紋理、錨點固定、非 CG、無文字水印、16:9 構圖（細節看 `references/assetCardSpec.md` §2 與 `references/promptSpec.md`）。
    - **道具**：只有 `changed:true`（改動／移動了）的才 `needGenerate:true`；未改動的 `needGenerate:false`、`status:"text-only"`，只寫 `detailedDescription`＋≥3 條 `anchors`；如道具只有產品本身，`assets.json` 只放產品卡，原片道具不入清單。
-   - **產品使用三態**：產品卡抄齊 V-001 `usagePhases`（`beforeUse`／`inUse`／`afterUse` 各 1 句階段鎖句＋負面詞）；`productSheet` 四宮格只畫使用前（`beforeUse`）外觀，三態以文字鎖句供 R-005 按鏡引用。
+   - **產品使用三態**：產品卡抄齊 T-001 `usagePhases`（`beforeUse`／`inUse`／`afterUse` 各 1 句階段鎖句＋負面詞）；`productSheet` 四宮格只畫使用前（`beforeUse`）外觀，三態以文字鎖句供 R-005 按鏡引用。
    - **角色人聲（Voice）卡**：`type:"voice"`，`characterId` 綁定角色、一對一、只收有台詞角色（見 D）。
    - 資產卡尚未生成時：`referencePolicy:{mode:"pending"}`, `userApproval:{status:"pending",characterApproved:false}`；角色／場景／產品 `needGenerate:true`。
 4. **寫 `storyboard.html`／`assets.html`**（必做，≥2KB；storyboard.html 顯示構圖鎖欄位）。
@@ -375,16 +375,16 @@ R-004/
 
 #### B. 場景／道具／產品自動生成（seedream 5.5）
 8. **場景主視角與改動道具自動生成**：提示詞完成後，**直接用 seedream 5.5 按 `promptPack.sceneMainView`／`promptPack.propOrPetSheet` 生成** `refs/<refFile>`（16:9），**不用等角色 Gate、不用先問用戶**；改動道具依圖生圖用可用參考圖；未改動道具保持 `text-only`。**若場景主視角畫面內包含產品（例如櫃台上的充電器），必須用 PR01 產品資產圖裁切出的單件產品圖作視覺參考，以原場景圖＋產品參考圖局部重生成（或直接圖生圖），確保場景內的產品外觀、比例、插腳、雙黑材質與 PR01 一致；不得只靠文字描述用純文生圖，否則會生成不符的通用充電器。**生成後立即用 `<RichMediaCard>` 發圖，並目視核對場景內產品是否與 PR01 一致。**場景生成順序（2026-12-26 r13 用戶定，五步）**：① 施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖，只作布局母版，不入 `refs/`）→ ② 標注圖（A／B 機位＋人物站位）→ ③ A／B 白模圖（3D 光線投射幾何真值）→ ④ 以白模圖渲染 `SCxx_CAM_A`／`SCxx_CAM_B` 寫實空景錨圖（16:9、純空景無人物）→ ⑤ 場景資產審計 PASS 才入 `refs/`；一鏡只用自己機位錨圖，施工圖／標注圖／白模圖不入 refs。
-9. **產品分流（先查 V-001）**：
-   - **V-001 分析報告已有產品資產圖**（V-001 產品分析／使用者提供的商品資產圖，例如多角度＋尺寸規格圖）→ **直接拿來用**：複製到 `R-004/refs/<refFile>`，`status:"ready"`、`source:"analysis_product_asset"` 或 `"user_provided"`、`generation.mode:"user_supplied_final"`；**不再生成、不改繪**。
+9. **產品分流（先查 T-001）**：
+   - **T-001 分析報告已有產品資產圖**（T-001 產品分析／使用者提供的商品資產圖，例如多角度＋尺寸規格圖）→ **直接拿來用**：複製到 `R-004/refs/<refFile>`，`status:"ready"`、`source:"analysis_product_asset"` 或 `"user_provided"`、`generation.mode:"user_supplied_final"`；**不再生成、不改繪**。
    - **只有產品圖／產品照片、沒有資產圖** → 用 **seedream 5.5** 按 `promptPack.productSheet` 圖生圖**自動生成 16:9 產品設定圖**（提示詞不得含任何產品描述）；生成後立即發圖。
-   - **V-001 兩樣都沒有** → **先不要生成產品圖**；在對話中明確問用戶提供產品圖片或產品資產圖，等用戶提供後再按上面規則直接使用或生成。
+   - **T-001 兩樣都沒有** → **先不要生成產品圖**；在對話中明確問用戶提供產品圖片或產品資產圖，等用戶提供後再按上面規則直接使用或生成。
 
 #### C. 角色分流 → 生成角色形象圖後立即自動生成角色設定圖（無中間 Gate）
 10. **角色分流（先查之前有沒有提供／指定參考人像）**：
-   - **之前有提供／指定參考人像** → **只採參考人像嘅臉型與五官**；以原角色圖／原設定＋參考人像做雙層參考，原有髮型、髮色、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留，只改臉型與五官；不得因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。用 **seedream 5.5** 按 `promptPack.roleImage` 生成 **9:16 豎幅全身**角色形象圖 → `generation.baseFile`（`assets_src/<id>-role-image.png`），寫入 `generation.userRef`、`generation.referenceScope:"face_shape_and_features_only"`、`generation.editScope`；**生成後立即自動以該角色形象圖作圖生圖輸入，按 `promptPack.roleSheet`（不含任何角色描述、V-004 16:9 四欄無頭模板）生成角色設定圖 → `generation.finalFile`（`refs/<refFile>`）；中間不要停等用戶通過。**
-   - **之前沒有提供／指定參考人像** → **先不要生成角色形象圖**；在對話中問用戶提供角色參考人像。若用戶回覆「直接生成」，則不使用參考圖，按 `promptPack.roleImage` 用 **seedream 5.5** 文生圖直接生成 9:16 全身角色形象圖，生成後同樣立即自動生成 `roleSheet`（V-004 16:9 四欄無頭模板）。
-   - 角色形象圖必須 **9:16 豎幅全身**（頭頂到鞋底完整入鏡）；角色設定圖必須 **16:9 V-004 四欄模板**（正面全身無頭、側面 90° 無頭、背面全身有頭、右上頭部正面、右下 45° 臉部特寫）。
+   - **之前有提供／指定參考人像** → **只採參考人像嘅臉型與五官**；以原角色圖／原設定＋參考人像做雙層參考，原有髮型、髮色、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留，只改臉型與五官；不得因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定）。用 **seedream 5.5** 按 `promptPack.roleImage` 生成 **9:16 豎幅全身**角色形象圖 → `generation.baseFile`（`assets_src/<id>-role-image.png`），寫入 `generation.userRef`、`generation.referenceScope:"face_shape_and_features_only"`、`generation.editScope`；**生成後立即自動以該角色形象圖作圖生圖輸入，按 `promptPack.roleSheet`（不含任何角色描述、R-004 16:9 四欄無頭模板）生成角色設定圖 → `generation.finalFile`（`refs/<refFile>`）；中間不要停等用戶通過。**
+   - **之前沒有提供／指定參考人像** → **先不要生成角色形象圖**；在對話中問用戶提供角色參考人像。若用戶回覆「直接生成」，則不使用參考圖，按 `promptPack.roleImage` 用 **seedream 5.5** 文生圖直接生成 9:16 全身角色形象圖，生成後同樣立即自動生成 `roleSheet`（R-004 16:9 四欄無頭模板）。
+   - 角色形象圖必須 **9:16 豎幅全身**（頭頂到鞋底完整入鏡）；角色設定圖必須 **16:9 R-004 四欄模板**（正面全身無頭、側面 90° 無頭、背面全身有頭、右上頭部正面、右下 45° 臉部特寫）。
    - **角色臉部錨定參考（v3.8.0 必做）**：角色設定圖生成後，由角色形象圖／設定圖的正面頭部（或用戶上傳原參考人像）**裁切**出 `refs/<id>_FACE.PNG`（只裁切，不可 AI 重畫；正面、雙眼完整、無遮擋、中性表情、長邊 ≥512px），立刻用 `<RichMediaCard>` 發圖，並在 `assets.json` 回填 `faceRef:"<id>_FACE.PNG"`；所有 `Cxx` 角色都必須有，男女主最高優先。
 11. **發圖與確認**：每張圖生成後立即用 `<RichMediaCard>` 發圖（含 `Cxx_FACE.PNG` 角色臉部錨定參考）；全部資產圖生成後交用戶確認角色卡／整體資產卡。
 12. **用戶明確通過**角色卡／整體資產卡後寫：`userApproval.characterApproved=true`、`characterApprovedAt`、`status="character_approved"`。
@@ -395,7 +395,7 @@ R-004/
 
 #### D. 角色人聲（Voice）資產生成（R-004）
 17. **列出有台詞的角色**：讀 `R-003/script.json` 的 `shots[].speaker`（該鏡有 `dialogue`），每個 speaker 一條 `VO01`… 人聲卡；無台詞角色不建卡。
-18. **查有沒有參考人聲**：在用戶附件、`R-004/assets_src/`、`V-004/audio/` 找該角色（`characterId`）的音頻（`<id>-voice-ref.*`，wav／mp3）。
+18. **查有沒有參考人聲**：在用戶附件、`R-004/assets_src/`、`R-004/audio/` 找該角色（`characterId`）的音頻（`<id>-voice-ref.*`，wav／mp3）。
 19. **有參考人聲**：把音頻放 `assets_src/<id>-voice-ref.*`；`voiceSource:"user_upload"`；用 `audio_to_audio_plus`（`audio_reference_url_list` 只放該 1 條參考音頻，prompt 用 `@音频1` 引用該音色並照 `voicePromptCN`）生成 → `audio/<VOxx>_voice.wav`。
 20. **沒有參考人聲（與角色形象圖同理）**：**先問用戶上傳該角色參考人聲**；用戶回覆「直接生成」才用 `text_to_audio_plus`（prompt＝`voicePromptCN`）生成，`voiceSource:"ai_direct_generate"`；用戶未回覆不得擅自生成。
 21. **回填**：`status:"ready"`、`refFile:"audio/<VOxx>_voice.wav"`、`finalFile` 同 `refFile`、`generation:{tool, promptRef:"voicePromptCN", voiceSource}`；音頻交付用 `present_files` 發用戶。
@@ -404,7 +404,7 @@ R-004/
 ### 自檢
 - [ ] `R-003/script.json` 已齊（`r-check-script.mjs` PASS；`pending`＝待一采台詞審閱亦可，`approved` 亦可）
 - [ ] 角色人聲（voice）卡：每個有台詞角色一條 `VOxx`、`characterId` 綁定、一對一；有參考人聲用 `audio_to_audio_plus`、無則先問用戶（「直接生成」才 `text_to_audio_plus`）；音頻在 `audio/VOxx_voice.wav`
-- [ ] 產品卡帶 V-001 使用三態 `usagePhases`（使用前／使用中／使用後）
+- [ ] 產品卡帶 T-001 使用三態 `usagePhases`（使用前／使用中／使用後）
 - [ ] `storyboard.json` 每鏡 `compositionLock.locked===true` 且欄位齊，且與 `swapPlan.shotCards` 對帳
 - [ ] `assets.json` schema `z-remake-assets.v1`、`aspect:"16:9"`；只包含 `generateOnly[]` 的重點資產
 - [ ] 每張卡 promptCN（含末尾「負面：」段）／anchors／originalRefs 齊，不設 promptEN／negativeEN，且有 `promptPack`：
@@ -413,8 +413,8 @@ R-004/
   - [ ] 改動道具／寵物（如有）有 `propOrPetSheet`（圖生圖、不含主體描述）；未改動道具不生成
   - [ ] 產品有 `productSheet`（圖生圖、`containsSubjectDescription:false`、無任何產品描述）
 - [ ] 提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（只存 CN，負面詞已併入每條 prompt 末尾「負面：」）；**沒有在對話中主動發送提示詞**，只有生成失敗或報錯時才單獨發該失敗資產的提示詞；除非用戶有實質指令明確要求發提示詞
-- [ ] 場景／改動道具已用 seedream 5.5 按提示詞自動生成；產品先查 V-001：有產品資產圖就直接用、只有產品圖才自動生成、兩樣都無已先問用戶提供
-- [ ] 角色先查之前有沒有指定參考人像：有就只採其臉型與五官（原髮型／服飾／鬚髮／疤痕等全部保留）生成 9:16 角色形象圖並立即自動生成 16:9 V-004 角色設定圖；沒有已先問用戶，若用戶說「直接生成」則不用參考圖直接生成
+- [ ] 場景／改動道具已用 seedream 5.5 按提示詞自動生成；產品先查 T-001：有產品資產圖就直接用、只有產品圖才自動生成、兩樣都無已先問用戶提供
+- [ ] 角色先查之前有沒有指定參考人像：有就只採其臉型與五官（原髮型／服飾／鬚髮／疤痕等全部保留）生成 9:16 角色形象圖並立即自動生成 16:9 R-004 角色設定圖；沒有已先問用戶，若用戶說「直接生成」則不用參考圖直接生成
 - [ ] 角色設定圖已在角色形象圖生成後立即自動圖生圖生成，無中間 Gate
 - [ ] 角色／場景配色符合已通過版本方案（深色產品有淺色背景／服裝分離）；產品卡使用狀態符合真實拍攝
 - [ ] **角色鎖（Z4-G10）**：每張 `character` 卡有 `characterLock{cn,en}`（8 項臉部錨點＋不換臉句）、`roleImage.promptCN` 含 `characterLock.cn`、`faceRef:"Cxx_FACE.PNG"`；`refs/Cxx_FACE.PNG` 正面臉部裁切（非 AI 重畫、長邊 ≥512px）已生成並用 `<RichMediaCard>` 發用戶
@@ -428,7 +428,7 @@ R-004/
 
 ## Step 5 — 提示詞＋TELA assets（`R-005/`）
 
-> **提示詞與 TELA assets 留在 R 技能內完成**（不推給 V 技能）。合併後的 V 技能 `T-telaPipeline` 只負責讀 `R-005/telaAssets/` 執行生成、審計與後期。
+> **提示詞與 TELA assets 留在 R 技能內完成**（不推給 T 技能）。合併後的 T 技能 `T-telaPipeline` 只負責讀 `R-005/telaAssets/` 執行生成、審計與後期。
 
 ### 輸入
 - `R-004/storyboard.json`、`R-004/assets.json`＋`refs/`、`R-002/swapPlan.json`（`selectedBundle`）。
@@ -457,7 +457,7 @@ R-005/
 2. **寫 `videoPrompts.json`（逐鏡）**：`shots[]` 每鏡：`code`／`shotId`／`content`／`dialogueFlow[]`／`seedance`（首行「時長：」）／`h3{cn,en}`（六段式：`subject_definitions:`／`summary:`／`retention_analysis:`／`detailed_description:`／`overall_soundscape:`／`non_diegetic_music:`）／`refs[]`。
 3. **寫 `telaAssets/prompts/<code>.txt`**：每鏡一條 H3 六段式 EN（只有 `[Shot 1]`、無時間碼）；`np.txt` 全局反向詞；把 `R-004/refs` 複製到 `R-005/telaAssets/refs/`。**`refs[]`、`pool[].file`、`telaAssets/refs/` 檔名必須沿用資產 ID（如 `C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`），不得改成 `1.PNG`、`2.PNG` 等流水號；`<Picture N>` 只代表該鏡 `refs[]` 中的第 N 個順序。**
    - **逐鏡 refs（禁止四圖池）**：每鏡只列本鏡實際使用的參考圖（0–9 張）；不得寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名；沒有用到任何資產的鏡（典型是路人／群眾／純文字場景鏡）`refs: []`、提示詞不提 `<Picture N>`。
-   - **角色鎖硬規則（v3.8.0，男女主與所有 `Cxx` 強制；V-005 同規格）**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（R-004 臉部錨定參考），兩張排前段；`videoPrompts.json` 的 `h3.cn`／`h3.en` 與 `telaAssets/prompts/<code>.txt` 必須有角色鎖段——CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`；**同一角色全片所有鏡逐字一致**（不可每鏡改寫），`detailed_description` 要加固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）；`np.txt`／`globalNegativePrompt` 加入 `face morph, identity drift, face swap, mid-shot face change, facial feature pop, character change, hairstyle change, face suddenly changes, different face between shots`；`r-check-prompts.mjs` **Z5-G14** 硬門 PASS 才可進 V 技能，T-007 生成前亦會再檢，缺角色鎖或 `Cxx_FACE` 直接拒生成。
+   - **角色鎖硬規則（v3.8.0，男女主與所有 `Cxx` 強制；R-005 同規格）**：每個含 `Cxx` 的鏡頭 `refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（R-004 臉部錨定參考），兩張排前段；`videoPrompts.json` 的 `h3.cn`／`h3.en` 與 `telaAssets/prompts/<code>.txt` 必須有角色鎖段——CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`；**同一角色全片所有鏡逐字一致**（不可每鏡改寫），`detailed_description` 要加固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）；`np.txt`／`globalNegativePrompt` 加入 `face morph, identity drift, face swap, mid-shot face change, facial feature pop, character change, hairstyle change, face suddenly changes, different face between shots`；`r-check-prompts.mjs` **Z5-G14** 硬門 PASS 才可進 T 技能，T-007 生成前亦會再檢，缺角色鎖或 `Cxx_FACE` 直接拒生成。
    - **路人／背景人物（硬規則）**：含路人、群眾、店員群、同伴的鏡頭，**T-007 必須逐鏡生成並只傳本鏡 refs**，不得把主角參考圖共用給路人鏡；每個路人要獨立列出年齡／臉型／髮型／身高體型／衣著顏色款式／配件／舉止，寫明 `ordinary anonymous unrelated faces`、`not resembling any referenced character`；`detailed_description` 加 `Background extras lock:`；負面詞加入 `background extras cloned from reference faces`、`lead face duplicated on any extra`、`background people resembling C01 or C12`、`crowd wearing white aprons copied from character sheets`、`duplicated faces` 等；禁止「queue of plain-clothed people」「staff queue」「crowd」「bystanders」等含糊群體詞。
    - **路人主體鏡零污染（2026-12-24 二次退回後定）**：當整鏡主體就是路人（例如年輕情侶說「我今年才二十岁。」、路人排隊、路人特寫、路人爆炸延續鏡），`segments.json` 該鏡 `refs` 必須 `[]`、該鏡 prompt 必須寫 `Reference images supplied for this shot: none. Generate ... purely from the text descriptions ... do not import, copy or approximate any character face, character sheet, clothing, badge, charger or logo from any other shot.`，`<Subject N>` 逐人描述（不得只寫「一對情侶」）；該鏡**專屬** negative（`<code>_negative.txt`）必須列 `passersby cloned from C01 or C12 reference, background extras with lead actor faces, young couple faces copied from character sheets, duplicated faces, repeated identical faces, cloned people`；`segments[].refs` 及 prompt 內不得留 `Fixed four-image reference pool`／`<Picture`，也不得以肯定句引用 C01／C12 外貌（如需提及只能寫 `is NOT C01/C12 and never resembles` 否定句）；T-007 對應 `shotQueue.json` 該鏡 `refs=[]`、`chain=false`。
    - **爆炸／粉霧吞沒鏡五鎖（2026-12-24 用戶退回後定，R-005 必寫）**：① **時序鎖**：角色完整說完最後一字→嘴唇閉合→停半拍 0.15–0.25 秒靜默→爆炸才開始；粉霧／煙塵／金光不得早於台詞結束，BOOM 不得蓋台詞；② **消失鎖**：被炸角色 2–3 幀內被不透明濃粉霧完全吞沒，尾幀完全看不到臉／髮／衣／肩／手／腿／鞋／圍裙／胸背／頭形／剪影，不得只罩頭或只遮半邊；多角色四連爆逐個消失；③ **音效鎖**：`overall_soundscape` 必須在起爆格寫 `one loud punchy explosion BOOM with a deep low-end thump, sharp air blast transient and debris-burst whoosh at the exact burst onset, clearly audible`，不得寫弱悶響／無聲；④ **延續鎖**：下一鏡若同場景延續，第一幀即濃煙／粉霧填滿原地、被炸角色完全不在、同伴與道具延續，禁乾淨無煙首幀或角色重現；⑤ **起爆中心鎖（2026-12-24 用戶定）**：爆炸亮核必須從被炸角色**胸／軀幹正中央、身體軸線上**起爆，向四周對稱放射擴散，寫 `detonates at the EXACT CENTER of <Subject N>'s chest/torso on his body axis, expands symmetrically radially outward in all directions through his body`；嚴禁從畫面側邊、畫幅邊緣、桌邊、車側、角色背後單向、只有肩背起爆，prompt summary／detailed_description 不得殘留 `screen right`／`beside the table`／`beside the car`／`behind him`／`shoulders and back`。爆炸鏡專屬 negative 必須包含 `person still visible inside smoke, body remaining after explosion, face visible through powder, silhouette inside smoke, legs or shoes or apron still standing, character not erased, explosion while still speaking, powder before dialogue ends, off-center explosion, side-entry blast, powder entering from frame edge, blast detached from body center, side burst beside body, explosion originating behind the character only, weak muffled pop, no boom, silent explosion, clean smoke-free opening frame, hard jump cut, semi-transparent ghost face lingering inside powder, human arm or sleeve visible beside explosion cloud, body silhouette remaining after explosion, explosion starting after the first clause only`。
@@ -475,9 +475,9 @@ R-005/
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\r-check-prompts.mjs <…>/R-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
 7. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-005 --message "R-005 提示詞＋telaAssets"`。
-8. **直接進入 V 技能（Z 首輪一采＝台詞審閱版，唔審計）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 V 技能**；不得分開叫用 `v7-tela-generate`／`v8-tela-audit`／`v9-tela-sound-cover`。
-   - **首位入口（R 系列專用）＝ V 技能 Step 1Z**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采後，**不做 T-008 審計**，直接 `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → `v0-sync` 同步 → **同一回覆**用 `<RichMediaCard>` 發 MP4（移動端先 `FileBatchUpload` 取 URL）＋ `node …\R-remakeWorkflow\scripts\r-dialogue-list.mjs "<branch>"` 產出的**逐鏡台詞表**（Markdown，貼在對話中），寫明「睇完片回覆點改（例如 A12 台詞改為……）；冇問題就回覆『通過』」。
-   - **用戶回覆修改** → 按 Step 3 第 6 點改 R-003／R-004／R-005 → 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → `shotQueue.mjs --stage first --code <受影響鏡> --force`（單鏡 lineage，其他鏡保留）→ `shotConcat --stage first --segment all --skipAuditGate` → 再發最新 MP4＋逐鏡台詞表。循環到用戶明確回覆「通過」→ 寫 `script.approval.status="approved"`（重跑 `r-check-script`＋sync）→ **回 T 標準流程**：T-008 逐鏡逐幀審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009。V 技能的三個人工 Gate 仍須當次將母版發用戶並等明確「通過」。
+8. **直接進入 T 技能（Z 首輪一采＝台詞審閱版，唔審計）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 T 技能**；不得分開叫用 `T-telaPipeline`／`T-telaPipeline`／`T-telaPipeline`。
+   - **首位入口（R 系列專用）＝ T 技能 Step 1Z**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采後，**不做 T-008 審計**，直接 `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → `v0-sync` 同步 → **同一回覆**用 `<RichMediaCard>` 發 MP4（移動端先 `FileBatchUpload` 取 URL）＋ `node …\R-remakeWorkflow\scripts\r-dialogue-list.mjs "<branch>"` 產出的**逐鏡台詞表**（Markdown，貼在對話中），寫明「睇完片回覆點改（例如 A12 台詞改為……）；冇問題就回覆『通過』」。
+   - **用戶回覆修改** → 按 Step 3 第 6 點改 R-003／R-004／R-005 → 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → `shotQueue.mjs --stage first --code <受影響鏡> --force`（單鏡 lineage，其他鏡保留）→ `shotConcat --stage first --segment all --skipAuditGate` → 再發最新 MP4＋逐鏡台詞表。循環到用戶明確回覆「通過」→ 寫 `script.approval.status="approved"`（重跑 `r-check-script`＋sync）→ **回 T 標準流程**：T-008 逐鏡逐幀審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009。T 技能的三個人工 Gate 仍須當次將母版發用戶並等明確「通過」。
 
 ### 自檢
 - [ ] `segments.json` shots 覆蓋 `R-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
@@ -495,8 +495,8 @@ R-005/
 
 ## 交接（Step 5 之後）
 
-- **直接進入（硬性）**：Step 5 PASS＋sync 後，直接進入 V 技能開始生成，不再詢問「是否進入 V 技能？」。
-- **V 技能（`T-telaPipeline`，T-007＋T-008＋T-009 已合併）**：**直接使用本合併技能**，讀 `<Projects>/<productSlug>/<videoSlug>/R-005/telaAssets/`，由同一入口依序完成：
+- **直接進入（硬性）**：Step 5 PASS＋sync 後，直接進入 T 技能開始生成，不再詢問「是否進入 T 技能？」。
+- **T 技能（`T-telaPipeline`，T-007＋T-008＋T-009 已合併）**：**直接使用本合併技能**，讀 `<Projects>/<productSlug>/<videoSlug>/R-005/telaAssets/`，由同一入口依序完成：
   1. **Z 首輪一采（台詞審閱版，不做 T-008 審計）**：`shotQueue --stage first --auto` → `shotConcat --stage first --segment all --skipAuditGate` → 同一回覆發 `master_first.mp4`（`RichMediaCard`；移動端先 `FileBatchUpload`）＋逐鏡台詞表（`r-dialogue-list.mjs`）。
   2. 用戶回覆修改 → 改 R-003／R-004／R-005 對應內容 → check PASS → sync → `shotQueue --stage first --code <鏡> --force` → `shotConcat --stage first --segment all --skipAuditGate` → 再發 MP4＋台詞表。
   3. 用戶明確「通過」→ 寫 `R-003/script.json.approval.status="approved"` → `r-check-script` PASS → sync → 回 T 標準流程：T-008 逐鏡逐幀審計 → Gate 1 `master_first.mp4` 發用戶確認 → 二采 → 審計 → Gate 2 → 超分 → 審計 → Gate 3 → 自動接續 T-009 後期。
@@ -509,7 +509,7 @@ R-005/
 | Step 2 | Step 3 | `R-002/swapPlan.json`（`approval.status="approved"`＋`selectedBundle`＋總概括） |
 | Step 3 | Step 4 | `R-003/script.json`（`r-check-script` PASS；`approval.status` 可為 `pending`＝待一采台詞審閱）＋`script.md/html` |
 | Step 4 | Step 5 | `R-004/storyboard.json`＋`R-004/assets.json`＋`refs/` |
-| Step 5 | V 技能 | `R-005/telaAssets/`（用 `T-telaPipeline`：先 Step 1Z 台詞審閱版一采 → 通過後回 T-008 審計 → Gate 1…） |
+| Step 5 | T 技能 | `R-005/telaAssets/`（用 `T-telaPipeline`：先 Step 1Z 台詞審閱版一采 → 通過後回 T-008 審計 → Gate 1…） |
 
 ---
 
@@ -532,7 +532,7 @@ R-005/
 ├── R-003/  script.json/md/html（劇本＋演出台詞，無分鏡／資產提示詞）
 ├── R-004/  storyboard.md/json/html｜assets.md/json/html｜assets_src/｜refs/
 ├── R-005/  videoPrompts.json/html｜h3Prompts.md/html｜optimizationLog.*｜promptDiff.md｜optimizationReport.html｜telaAssets/
-├── T-007/  …（V 技能產物）
+├── T-007/  …（T 技能產物）
 ├── T-008/  …
 └── T-009/  …
 ```
@@ -549,7 +549,7 @@ R-005/
 - [ ] 如啟動扒劇補強：通道已聲明、唯一人物表已建（同人變化唔拆名）、逐句中點綁畫面嘴型、OS/VO 已標、≥3.5s 斷層已查、逐字稿／還原劇本／骨架卡在 `R-001/teardownExtra/`，且 `teardown.json` 已回填唯一名與修正對白（原鏡號／時間碼不變）
 - [ ] Step 2 每版有 `oneLine` 總概括＋完整 `changes`＋推薦，用戶明確「通過」才 `approved`
 - [ ] Step 3 只出劇本＋演出台詞，無分鏡／資產提示詞；R-003 唔等台詞通過（pending 即入 Step 4）；用戶看 T 首輪一采（MP4＋逐鏡台詞）後明確「通過」才 `script.approval.status="approved"`
-- [ ] Step 4 先分鏡＋五類完整中文提示詞（只存 CN，負面詞併入 prompt 末尾「負面：」；提示詞只保存在檔案、**不在對話中主動發送**，只有生成失敗或報錯時才單獨發失敗資產的提示詞，除非用戶有實質指令要求發提示詞）→ 進入 Step 4 自動用 seedream 5.5 生成：場景／改動道具按提示詞生成；產品先查 V-001（有資產圖直接用、只有產品圖才生成、都無先問用戶）；角色先查之前指定參考人像（有就用並生成 9:16 角色形象圖後立即自動生成 V-004 角色設定圖；無先問用戶，說「直接生成」則不用參考圖直接生成）→ 全部生成後交用戶確認
+- [ ] Step 4 先分鏡＋五類完整中文提示詞（只存 CN，負面詞併入 prompt 末尾「負面：」；提示詞只保存在檔案、**不在對話中主動發送**，只有生成失敗或報錯時才單獨發失敗資產的提示詞，除非用戶有實質指令要求發提示詞）→ 進入 Step 4 自動用 seedream 5.5 生成：場景／改動道具按提示詞生成；產品先查 T-001（有資產圖直接用、只有產品圖才生成、都無先問用戶）；角色先查之前指定參考人像（有就用並生成 9:16 角色形象圖後立即自動生成 R-004 角色設定圖；無先問用戶，說「直接生成」則不用參考圖直接生成）→ 全部生成後交用戶確認
 - [ ] Step 4 每鏡 `compositionLock`；只換已通過版本方案內容
 - [ ] Step 4 只有重點資產卡生成；角色形象圖 9:16 全身、其餘 16:9；改動道具才生成；角色設定圖／產品設定圖不得含任何主體描述
 - [ ] Step 5 提示詞＋telaAssets 留在 R 技能並 PASS
@@ -560,7 +560,7 @@ R-005/
 > 【第二步｜標注圖】在鳥瞰俯視圖（或微縮模型圖）上標注 **A／B 機位＋人物站位**：**A 機位＝俯視圖左上角、面向右下角；B 機位＝俯視圖右下角、面向左上角**（俯視圖兩條對角線角位；A／B 按人物站位命名，例：男主身後＝A、女外星人身後＝B）；圖上同時標 C01／C02 站位點、面向箭頭、牆 A–D 標籤、視野楔線。存 `SCxx_PLAN_annot.png`，只作核對母版，不入 refs。
 > 【第三步｜A／B 白模圖（幾何真值）】按俯視圖尺寸（長×寬×高，例 3.2×3.0×2.7m）搭 3D 盒模型，光線投射出 A、B 兩個對角角位的白模（clay）圖：人眼高度 1.5m、水平平視、水平視場約 84°、16:9 → `SCxx_clay_CAM_A.png`／`SCxx_clay_CAM_B.png`；白模圖＝家具位置／牆角線／窗牆朝向／透視的幾何真值，不入 refs。
 > 【第四步｜渲染寫實空景錨圖】以白模圖為第一參考圖餵 image_edit（俯視圖＋風格圖輔參），按場景提示詞渲染成寫實空景：`SCxx_CAM_A.png`／`SCxx_CAM_B.png`——16:9、2048×1152、**純空景無人物**（不畫主角、不畫站位人形、不畫前景肩背）；主牆與窗牆是相互垂直的兩面牆並須畫出清晰豎直牆角線，窗只嵌在轉角後側牆上帶強斜透視、不得與主牆共面；家具方位與俯視圖一致不鏡像；靠機位一側的床頭板／枕貼近前景角落。
-> 【第五步｜審計（生成後必跑，PASS 才可入 refs）】逐張寫入 sceneAssetAudit.json（T：<branch>/V-006/telaAssets/sceneAssetAudit.json；R：<branch>/R-004/sceneAssetAudit.json），逐項核：16:9、純空景無人物、與俯視圖家具數量／位置一致、A／B 兩張互為 180° 對角（窗左右對調、壁燈亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具對應、人物站位朝向）、無鏡像；再跑硬閘 `node skills/videoSkills/v4-assetExtraction/scripts/sceneAssetAuditCheck.mjs --folder "<branch>"` 要求 exit 0；任何 FAIL → 自動重生該圖再審。
+> 【第五步｜審計（生成後必跑，PASS 才可入 refs）】逐張寫入 sceneAssetAudit.json（R：<branch>/R-004/sceneAssetAudit.json），逐項核：16:9、純空景無人物、與俯視圖家具數量／位置一致、A／B 兩張互為 180° 對角（窗左右對調、壁燈亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具對應、人物站位朝向）、無鏡像；再跑硬閘 `node skills\T-telaPipeline\scripts\sceneAssetAuditCheck.mjs --folder "<branch>"` 要求 exit 0；任何 FAIL → 自動重生該圖再審。
 > 【分鏡套用】一鏡只用自己角度那張錨圖（A 機位鏡用 `SCxx_CAM_A`、B 機位鏡用 `SCxx_CAM_B`）；施工圖、標注圖、白模圖一律不入 refs；16:9 錨圖只作 <Picture N> 參考（不加 --firstFrame），9:16 鏡頭不得用 9:16 裁切圖當錨圖；人物站位靠人物站位鎖＋Space Map 世界座標，場景靠場景鎖。
 > 【已廢止，不得再用】a) wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_A`／`SCxx_OTS_B` 的「同源錨圖鏈」派生寫法（不得由 wide 派生反打、不得獨立文生圖、不得由舊片抽格）；b) 逐分鏡角度逐張出圖；c) 斜視微縮模型當室內施工圖；d) 360° 白模環視視頻（固定中心機位原地旋轉）與 equirect 360° 全景圖——用戶 2026-12-26 實測判定無用，不再生成、不作參考視頻；場景錨圖回到 A／B 兩角位（白模圖→渲染錨圖）。
 

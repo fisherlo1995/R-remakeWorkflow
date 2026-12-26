@@ -7,15 +7,15 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 const NEXT = {
-  'V-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
+  'T-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
   'R-001': 'Step 1 拆解＋原片資產提取：r-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → r-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
   'R-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → r-check-swap.mjs → sync',
   'R-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
   'R-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → r-check-storyboard＋r-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → r-check-assets → sync',
   'R-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → r-check-prompts.mjs → sync',
-  'T-007': 'T-telaPipeline／v7-tela-generate：讀 R-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
-  'T-008': 'v8-tela-audit：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
-  'T-009': 'v9-tela-sound-cover：BGM＋封面＋發布包',
+  'T-007': 'T-telaPipeline／T-telaPipeline：讀 R-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
+  'T-008': 'T-telaPipeline：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
+  'T-009': 'T-telaPipeline：BGM＋封面＋發布包',
   DONE: '全部完成：可交付 T-007/master_upscale.mp4、封面與 BGM 報告',
 };
 
@@ -31,8 +31,8 @@ const htmlOk = f => {
 const readJson = f => { try { return JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
 
 function stepStatus(videoDir, step, productDir) {
-  if (step === 'V-001') {
-    const base = join(productDir, 'V-001');
+  if (step === 'T-001') {
+    const base = join(productDir, 'T-001');
     if (!existsSync(base)) return { state: 'missing', note: '未做' };
     const ok = existsSync(join(base, 'productDecomposition.md')) || readdirSync(base).some(n => /^productDecompositionV\d+\.md$/.test(n));
     const html = existsSync(join(base, 'productReport.html')) || readdirSync(base).some(n => /^productReportV\d+\.html$/.test(n));
@@ -108,16 +108,16 @@ function main() {
   if (!arg) { console.error('用法：node r-status.mjs <Projects>/<productSlug>/<videoSlug>'); process.exit(2); }
   const target = resolve(arg);
   let productDir = target, videoDir = target;
-  // 如果傳 product 目錄（有 V-001 但無 R-001），找其下唯一的 videoSlug
+  // 如果傳 product 目錄（有 T-001 但無 R-001），找其下唯一的 videoSlug
   const children = existsSync(target) ? readdirSync(target, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name) : [];
-  if (existsSync(join(target, 'V-001')) && !existsSync(join(target, 'R-001')) && !existsSync(join(target, 'R-002'))) {
+  if (existsSync(join(target, 'T-001')) && !existsSync(join(target, 'R-001')) && !existsSync(join(target, 'R-002'))) {
     const vids = children.filter(n => !/^T-00\d$/.test(n) && !n.startsWith('.'));
     if (vids.length === 1) { videoDir = join(target, vids[0]); console.log(`\n（自動進入 video：${vids[0]}）`); }
   } else {
     productDir = resolve(target, '..');
-    if (!existsSync(join(productDir, 'V-001'))) productDir = resolve(target, '..');
+    if (!existsSync(join(productDir, 'T-001'))) productDir = resolve(target, '..');
   }
-  const steps = ['V-001', 'R-001', 'R-002', 'R-003', 'R-004', 'R-005', 'T-007', 'T-008', 'T-009'];
+  const steps = ['T-001', 'R-001', 'R-002', 'R-003', 'R-004', 'R-005', 'T-007', 'T-008', 'T-009'];
   console.log(`\n📁 ${videoDir}`);
   let next = 'DONE';
   for (const s of steps) {

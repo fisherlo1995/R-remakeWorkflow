@@ -3,7 +3,7 @@
 複製爆款帶貨視頻、拆解分析，再套用到自己產品與店舖的獨立技能（R 系列）。
 
 > **R 系列已整合為一個技能：`R-remakeWorkflow`**（五步一體）。原 `r0-remakeWorkflow`／`r2-videoTeardown`／`r3-swapPlan`／`r4-remakeProduction`／`r5-promptOptimize` 已合併並移除。
-> 本倉庫獨立於 `fisherlo1995/videoSkills`（V 系列：`t0`～`t9`，從零原創）；生成、審計、後期用已合併 T-007／T-008／T-009 的 `T-telaPipeline`，產品分析用 `P-productAnalysis`。
+> 本倉庫獨立於 舊 V 系列技能（不再使用）；生成、審計、後期用已合併 T-007／T-008／T-009 的 `T-telaPipeline`，產品分析用 `P-productAnalysis`。
 > 產物放另一個倉庫：**`fisherlo1995/projects`**（Windows 本機 `E:\projects`）。每步一個目錄：`R-001`／`R-002`／`R-003`／`R-004`／`R-005`／`T-007`／`T-008`／`T-009`；**每完成一步就 commit＋push**。修改技能本體亦要 push。
 >
 > - 技能本體：`D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow`（GitHub：`fisherlo1995/R-remakeWorkflow`）
@@ -13,12 +13,12 @@
 
 | 技能 | 用法 | 產出 |
 | --- | --- | --- |
-| **R-remakeWorkflow** | 五步一體：① 拆解＋原片資產圖 → ② 替換方案（列選項，用戶通過才繼續）→ ③ 劇本分鏡（沿用原視頻＋逐鏡構圖鎖）→ ④ 資產卡（唯一生成步：16:9、V-004 提示詞、角色卡用戶通過後才生成其餘）→ ⑤ 提示詞＋TELA assets（留在 R 技能） | `R-001`～`R-005` 各自目錄 |
+| **R-remakeWorkflow** | 五步一體：① 拆解＋原片資產圖 → ② 替換方案（列選項，用戶通過才繼續）→ ③ 劇本分鏡（沿用原視頻＋逐鏡構圖鎖）→ ④ 資產卡（唯一生成步：16:9、R-004 提示詞、角色卡用戶通過後才生成其餘）→ ⑤ 提示詞＋TELA assets（留在 R 技能） | `R-001`～`R-005` 各自目錄 |
 
 ### 五步流程
 
 ```text
-P-productAnalysis（P 技能）產品分析 → V-001/
+P-productAnalysis（P 技能）產品分析 → T-001/
   ↓
 Step 1  R-001/  拆解＋原片資產圖：抖音鏈接→source/source.mp4→rea-video→teardown → originalAssets/（角色／場景／道具）
   ↓
@@ -26,7 +26,7 @@ Step 2  R-002/  替換方案：逐項列選項 → ⛔ 用戶選擇／說「通�
   ↓
 Step 3  R-003/  劇本分鏡：沿用原視頻鏡號／時間碼／鏡長／景別／運鏡／構圖（compositionLock）；只按已通過方案換內容
   ↓
-Step 4  R-004/  資產卡（唯一生成步）：V-004 提示詞 → 先自動生成角色卡 → ⛔ 用戶通過 → 才生成其餘資產卡；16:9；只改動道具才生成
+Step 4  R-004/  資產卡（唯一生成步）：R-004 提示詞 → 先自動生成角色卡 → ⛔ 用戶通過 → 才生成其餘資產卡；16:9；只改動道具才生成
   ↓
 Step 5  R-005/  提示詞＋TELA assets（留在 R 技能）：videoPrompts／h3Prompts／telaAssets／優化記錄
   ↓
@@ -37,7 +37,7 @@ T-telaPipeline（讀 R-005/telaAssets：T-007 生成 → T-008 審計 → T-009 
 
 ```text
 <productSlug>/
-  V-001/                     ← 產品分析（P 技能）
+  T-001/                     ← 產品分析（P 技能）
   <videoSlug>/
     R-001/                   ← source/source.mp4｜rea/｜teardown.md/json/html｜originalAssets/＋originalAssets.json/.md
     R-002/                   ← swapPlan.md/json/html（含選項 options[]＋approval）｜shopProfile.md
@@ -65,4 +65,4 @@ T-telaPipeline（讀 R-005/telaAssets：T-007 生成 → T-008 審計 → T-009 
 
 `assetCardSpec.md`（構圖鎖＋資產卡規格）｜`promptSpec.md`｜`teardownGuide.md`＋`teardownTemplate.md`｜`swapGuide.md`＋`swapTemplate.md`｜`remakeTemplate.md`｜`optimizationDimensions.md`＋`optimizeTemplate.md`｜`htmlReport.md`
 
-> **時域去拖影（Temporal Latent Upscaler）**：TELA 0.5.26 已接入、預設關閉；僅作 **T-008 審計檢出殘影／拖影或動作過快變形** 的單鏡修復工具，不是流水線階段；詳見 `v7-tela-generate/SKILL.md`「時域去拖影」章節。
+> **時域去拖影（Temporal Latent Upscaler）**：TELA 0.5.26 已接入、預設關閉；僅作 **T-008 審計檢出殘影／拖影或動作過快變形** 的單鏡修復工具，不是流水線階段；詳見 `T-telaPipeline/references/generate-guide.md`「時域去拖影」章節。

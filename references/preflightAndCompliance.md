@@ -1,7 +1,7 @@
 # R 系列 Fast Preflight 生成前預檢＋六雷區合規審核（v3.9.0）
 
 > 蒸餾自 `参考SKILLS\4-提示词库\導演Seedance提示詞\knowledge\08_FAST_PREFLIGHT.md` 與 `参考SKILLS\1-剧本\taishang-laojun\skills\taishang-laojun\references\compliance-check.md`。
-> 同一套判據亦見 V 技能入口版 `..\T-telaPipeline\references\preflightAndCompliance.md`；R 的 R-005 預檢與 T 的入口預檢**各自執行**：R 技能是最後產出提示詞與 TELA assets 的地方，**進 V 技能前先在 R-005 跑完本預檢**；V 技能在 T-007 前會再按實際 V-005／R-005 提示詞與 TELA assets 跑一次入口預檢，兩邊都要 PASS／FIXED，唔互相取代；R-002／R-003／R-004 只做對應部分的前置合規／預檢。
+> 同一套判據亦見 T 技能入口版 `..\T-telaPipeline\references\preflightAndCompliance.md`；R 的 R-005 預檢與 T 的入口預檢**各自執行**：R 技能是最後產出提示詞與 TELA assets 的地方，**進 T 技能前先在 R-005 跑完本預檢**；T 技能在 T-007 前會再按實際 R-005 提示詞與 TELA assets 跑一次入口預檢，兩邊都要 PASS／FIXED，唔互相取代；R-002／R-003／R-004 只做對應部分的前置合規／預檢。
 > 用法：**普通新稿只跑一次；`local` 只查受影響項＋包絡硬門；`micro` 同類小改只查受影響項。** 第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查或線性重掃 `08_MODEL_QC_REPAIR.md`（具體失敗類別才讀 T-008 `references/modelQcRepair.md`）。
 
 ## 0. 何時跑、寫到哪
