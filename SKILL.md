@@ -1,6 +1,6 @@
 ---
 name: R-remakeWorkflow
-version: 3.11.0
+version: 3.12.0
 description: R 系列唯一技能（五步一體，已整合原 r0-remakeWorkflow／r2-videoTeardown／r3-swapPlan／r4-remakeProduction／r5-promptOptimize，並蒸餾 short-drama-teardown 扒劇引擎至 R-001 高精度拆解通道：雙通道門禁、人物同人歸併／稱謂鎖名／逐句嘴型綁定、OS-VO 四維、防漏字、三段式逐字稿／還原劇本／骨架卡）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（R-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，R-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**R-003 不再先等台詞通過，寫完 check PASS 即直接入 Step 4**，台詞審閱移至 T 技能首輪一采之後，R-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 P-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 R-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，R-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，R-005；寫提示詞前後先過六雷區合規與 **Fast Preflight 生成前預檢**〔A–F＋十道硬門〕，結果寫入 `optimizationLog.json` 的 `preflight`／`complianceReview`；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**Z 首輪一采＝台詞審閱版：不做 T-008 審計，一采全片完成即合成 master_first.mp4 → 立即把 MP4＋逐鏡台詞表發對話，等用戶看片後回覆如何修改；用戶明確通過後才寫 script.approval=approved 並回 T 標準流程（T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009）**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「R 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
@@ -46,6 +46,8 @@ metadata:
 | **5** | `R-005/` | 提示詞＋TELA assets | H3 六段式／Seedance 提示詞＋`telaAssets/` 逐鏡素材包＋優化記錄（**留在 R 技能，不交給 T 技能**） | Step 5 PASS＋sync 後**直接進入 T 技能**（`T-telaPipeline`），不須再問用戶 |
 | 之後 | T 技能（`T-telaPipeline`） | T 技能（T-007→T-008→T-009 合併） | **直接使用合併的 T 技能**讀 `R-005/telaAssets/`：**Z 首輪一采（台詞審閱版，不做 T-008 審計）→ 合成 `master_first.mp4` → 立即發 MP4＋逐鏡台詞表到對話 → 用戶回覆修改 → 改 R-003／R-005 後只重抽受影響鏡 → 再發；用戶明確「通過」後寫 `script.approval=approved` → 回 T-008 逐鏡審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009 後期** | Z 首輪一采台詞審閱（當次發 MP4＋逐鏡台詞，等用戶回覆）；之後 T 技能三個人工 Gate 都要當次發母版並等用戶明確「通過」 |
 
+**v3.12.0 白模 previz 產物位置**：`R-001/whitebox/`（原片白模影片：`previz.json`、`clips/<鏡號>.mp4`、`whitebox_master.mp4`、`whitebox_manifest.json`、`whiteboxAudit.json`、`previz.md`）；`R-004/whitebox/`（分鏡白模影片：`previz.json`、`clips/<code>.mp4`、`whitebox_master.mp4`、`whitebox_manifest.json`、`whiteboxAudit.json`、`previz.md`）。兩個 `whitebox/` 都只放在所屬步驟目錄內，永不混放；白模 clip 不進 `refs/`、不進 `telaAssets/refs/`。
+
 **每步輸出目錄分開，永不混放**：`R-001`、`R-002`、`R-003`、`R-004`、`R-005` 各自成一個文件夾；子目錄（`source/`、`rea/`、`originalAssets/`、`assets_src/`、`refs/`、`telaAssets/`）只放在所屬步驟目錄內。`R-003` 只有劇本檔（`script.json/md/html`）；分鏡 `storyboard.*` 與資產提示詞 `assets.*` 一律放 `R-004`，不可偷步寫進 `R-003`。
 
 ---
@@ -62,6 +64,9 @@ metadata:
 > **v3.10.0 新增（2026-12-25 用戶明確要求）**：**扒劇引擎（short-drama-teardown V3.1）蒸餾入 R-001**，新增 `references/shortDramaTeardown.md`。當原片無字幕／字幕殘缺／`rea-video` 的說話人或角色名錯亂，或用戶明講「扒劇／還原劇本／骨架分析」時，在 `rea-video` 後、寫 `teardown.json` 前跑扒劇補強通道：① 進場雙通道門禁（A 連結／B 裸片）先聲明；② 通道 B 三把鎖（全片同人歸併／台詞稱謂反向鎖唯一名／逐句時間碼中點 1:1 綁畫面嘴型）；③ 防漏字雙軌（≥3.5s 斷層查打鬥或漏句、ASR 碎句回聽合併）＋OS/VO 四維；④ 三段交付（逐字稿／還原劇本／骨架卡）；⑤ 修正後回填 `teardown.*`，唯一名寫入 `cast[]`；骨架卡存 `R-001/teardownExtra/skeleton.md`。**唔改**原片鏡號／時間碼／鏡長，**唔改** existing Z2-G1…G7 門檻；`rea-video` 照跑，扒劇係補強唔係取代。
 >
 > **v3.11.0 新增（2026-12-26 用戶鐵律，G／R／T 全技能適用）**：**角色參考人像只可採「臉型＋五官」，其餘一律保留**。R-004 有 `generation.userRef` 的角色，必須以原角色圖／原設定＋參考人像做雙層參考，**只改臉型與五官**；原有髮型、髮色、髮長、服飾、頭飾、八字鬍／長鬚、疤痕、痣、紋身、年齡感、體型、姿態、道具、背景、構圖全部保留，不得因參考人像而剪短髮、改髮型、剃鬚、去疤、換服裝或重造整套造型（除非用戶明確指定改某項）。`promptPack.roleImage.promptCN` 要寫明「只採參考圖臉型與五官；保留原髮型／服飾／鬚髮／疤痕等」＋負面列「短髮、無鬚、剃鬚、改髮型、改服飾」；`generation.referenceScope:"face_shape_and_features_only"`、`generation.editScope` 寫清只改臉型五官其餘保留；`characterLock` 保留原鬚髮、疤痕、髮型、年齡感等錨點。Z4-G11 機檢。
+
+>
+> **v3.12.0 新增（2026-12-27 用戶定｜白模 previz 入正式流程）**：**先白模、後渲染**。① **R-001 拆解＋原片資產圖之後**新增必做「**原片白模影片**」（`R-001/whitebox/`）：用 T 技能的共用工具 `T-telaPipeline\scripts\whiteboxPreviz.mjs`（Blender Workbench 灰盒）按 `teardown.json` 的 `shots[]` 逐鏡生成 `clips/<鏡號>.mp4`＋`whitebox_master.mp4`＋`whitebox_manifest.json`＋`whiteboxAudit.json`（見 Step 1 第 6C 步）；② **R-004 資產圖全部生成並獲用戶明確通過之後、R-005 之前**新增必做「**分鏡白模影片**」（`R-004/whitebox/`）：按 `R-004/storyboard.json` 逐鏡 `compositionLock` 逐鏡渲染，`shots[].code`／`frames` 與之後 R-005 `segments.json` 逐字一致；先看白模確認機位／走位／時序，再進 R-005 整理素材（見 Step 4「E. 分鏡白模影片」）；③ **R-005 提示詞**每鏡必須加白模參考句提及 `<Video 1>`（`h3.cn`／`h3.en`／`telaAssets/prompts/<code>.txt`），`np.txt` 加禁照抄灰模色／灰盒造型負面詞；白模 clip 不入 `telaAssets/refs/`，由 T-007 `shotPlanLib` 自動把 `R-004/whitebox/clips/<code>.mp4` 接入該鏡 refs＝TELA `<Video 1>`（不佔 9 張圖片名額）；④ 規範全文：`D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`。**已廢止的 360° 白模環視影片／equirect 全景不在本條範圍，繼續禁用。**
 
 ---
 
@@ -145,6 +150,8 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
     - **⑤ 場景資產審計（入庫前必做）**：逐張寫入 `R-004/sceneAssetAudit.json` ＋跑 `sceneAssetAuditCheck.mjs --folder <branch>` exit 0；逐項核 16:9、純空景、與俯視圖家具一致、A／B 兩圖互為 180° 對角（窗左右對調、壁燈全程亮與位置、牆插在燈下、唯一床頭櫃貼床頭、桌面道具、人物站位朝向）、無鏡像；全 PASS 才入 `refs/`，否則自動重生再審；
     - **⑥ R-005 套用**：一鏡只用自己機位那張錨圖（A 機位鏡用 `SCxx_CAM_A`、B 機位鏡用 `SCxx_CAM_B`）；施工圖／標注圖／白模圖不入任何 refs；`assets.json` 場景卡加 `scenePlanPrompt`（施工圖提示詞）＋`annotPrompt`（A／B 機位＋人物站位標注）＋`clayPromptA/B`＋`sceneAngles[]`（每角度標明 CAM_A／CAM_B 與對應分鏡）；wide 主視角→反打 OTS 派生鏈、逐分鏡角度圖、360° 白模視頻一律已廢止。
 
+20. **白模 previz 影片鐵則（v3.12.0，2026-12-27 用戶定；R／G／T 全技能適用）**：**先看白模（機位／走位／時序），再進渲染**。① **R-001 拆解＋原片資產圖之後必做「原片白模影片」**（`R-001/whitebox/`）：按 `teardown.json` 的 `shots[]`（鏡號／startSec／endSec／鏡別／運鏡／走位）用 `whiteboxPreviz.mjs` 逐鏡渲染原片結構白模；② **R-004 資產圖全部生成並獲用戶明確通過之後、R-005 之前必做「分鏡白模影片」**（`R-004/whitebox/`）：按 `R-004/storyboard.json` 逐鏡 `compositionLock`（＋`R-003/script.json` 時間碼）逐鏡渲染，`shots[].code`／`frames` 必須與之後 R-005 `telaAssets/segments.json` 的 `code`／`frames` 逐字一致（`5+17k`、24fps、畫幅＝成片）；先看白模確認機位／走位／時序無誤，再進 R-005 寫提示詞與整理 `telaAssets`；③ 白模審計 `whiteboxAudit.json`（`result:"PASS"|"FIXED"`）同 `whitebox_manifest.json` 一齊留檔，**未 PASS 不得進 R-005**；④ **R-005 每鏡提示詞必須加白模參考句提及 `<Video 1>`**（`h3.cn`／`h3.en`／`telaAssets/prompts/<code>.txt` 與 `videoPrompts.json`；寫法見規範第 6 節），`np.txt`／`globalNegativePrompt` 加禁照抄灰模色／灰盒造型負面詞；白模 clip **不進** `telaAssets/refs/`（那裏只放圖片），由 T-007 `shotPlanLib` 自動把 `R-004/whitebox/clips/<code>.mp4` 接入該鏡 refs 成為 TELA `<Video 1>`（不佔 9 張圖片名額、每鏡只准 1 支影片）；⑤ 白模只做灰盒預演：**不是**成片美術、**不取代**場景錨圖五步流程；**已廢止的 360° 白模環視影片／equirect 全景不在本條範圍，繼續禁用**。規範全文：`D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`。
+
 ---
 ## Step 1 — 拆解＋原片資產圖（`R-001/`）
 
@@ -171,6 +178,14 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
      `R-001/originalAssets/<ID>_<shotId>.jpg`（如 `C01_S01.jpg`、`SC01_S01.jpg`、`P01_S02.jpg`）；
    - 寫 `R-001/originalAssets.json`（`schema:"z-original-assets.v1"`，`assets[]`: `id/type/name/description/shots/files/recommended`）與 `R-001/originalAssets.md`。
    - 抽唔到（`missing`）就要人工補圖或改 `shots` 後重跑；唔可以留空。
+6C. **原片白模影片（v3.12.0 新增，必做；R-001 拆解＋原片資產圖之後）**：讀規範 `D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`，在 `R-001/whitebox/` 寫 `previz.json`（schema `whitebox-previz.v1`）：
+   - `width/height/fps` 按原片 aspect（9:16＝`1080×1920`、16:9＝`1920×1080`；`fps:24`）；
+   - `sets`：每個原片場景一組灰盒布景（地台／牆體或主要家具塊／門窗位置，尺寸米、Z 向上）；
+   - `shots[]` 逐鏡對應 `teardown.shots[]`：`code`＝原片鏡號（`S01…`，與 teardown `id` 一致）、`shotId` 同、`frames`＝`round((endSec-startSec)*24)`（最少 1 幀）；`cast[]` 按 `teardown.cast` 角色分色（`char`＝`C01…` 或原片人物代號；鼻球＋Y＝臉朝向，`face` 0＝+Y／90＝+X／180＝−Y／270＝−X）；`anim[]` 寫原片主體走位／倒地／消失關鍵幀；`props[]` 原片關鍵道具／產品；`camera.keys` 按 `teardown.shots[].shotSize／camera／production` 寫起止機位、`lensKeys` 做變焦、`handheld` 做手持；`fx[]` 寫原片特效（爆炸／粉霧等）起爆格與持續（`birth`／`grow`／`scale`／`drift`／`endScale`）；
+   - 先抽靜格核機位：`node D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\scripts\whiteboxPreviz.mjs --spec "<branch>\R-001\whitebox\previz.json" --stills "S01:1,24;S02:10"` → 改 spec → `--validate-only`；
+   - 正式渲染：`node D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\scripts\whiteboxPreviz.mjs --spec "<branch>\R-001\whitebox\previz.json" --out "<branch>\R-001\whitebox"` → `clips/S01.mp4…`＋`whitebox_master.mp4`＋`whitebox_manifest.json`；
+   - 寫 `R-001/whitebox/whiteboxAudit.json`（`result:"PASS"|"FIXED"`：逐鏡 clip 幀數＝previz frames＝teardown 換算；畫幅／24fps；逐鏡鏡別／機位與原片相符；走位／起爆格時序合理）＋`previz.md`（逐鏡 code｜shotId｜時間碼｜frames｜機位｜走位對照表）；
+   - 原片白模係「原片結構預演」，用嚟對照 R-004 分鏡白模；**不可**當成改編後成片白模，亦**不可**放入任何 `refs/`。
 7. **質量門 ⛔**：`node …\scripts\r-teardown.mjs check <…>/R-001` → 必須 PASS（Z2-G1…G7）。再自行核對 `R-001/originalAssets.json` 存在且每個 cast 有 `files`。
 8. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-001 --message "R-001 拆解＋原片資產圖：<videoSlug>"`
 
@@ -182,6 +197,7 @@ R-001/
 ├── teardown.md／teardown.json／teardown.html
 ├── originalAssets/（C01_S01.jpg、SC01_S01.jpg、P01_…、PR01_…）
 ├── originalAssets.json／originalAssets.md
+└── whitebox／（原片白模影片）previz.json｜clips/S01.mp4…｜whitebox_master.mp4｜whitebox_manifest.json｜whiteboxAudit.json｜previz.md
 ```
 
 ### 自檢
@@ -189,6 +205,7 @@ R-001/
 - [ ] `teardown.json`／`.md`／`.html` 齊
 - [ ] `originalAssets.json` 每個 cast 有圖（角色／場景／道具／產品）
 - [ ] `r-teardown.mjs check` PASS
+- [ ] `R-001/whitebox/` 有 `previz.json`、`clips/<鏡號>.mp4`（逐鏡）、`whitebox_master.mp4`、`whitebox_manifest.json`（`allClipsPresent:true`、`failedCodes:[]`）、`whiteboxAudit.json`（`result:"PASS"|"FIXED"`）、`previz.md`；`clips` 幀數＝previz frames＝teardown 換算；白模檔冇入 `originalAssets/`／`refs/`
 
 ---
 
@@ -344,7 +361,8 @@ R-004/
 ├── assets.json／assets.md／assets.html               ← 資產卡＋提示詞（schema: z-remake-assets.v1）
 ├── assets_src/                                       ← 用戶上傳參考圖（userRef）或 AI 直接生成的基礎圖（baseFile）
 ├── audio/                                            ← 角色人聲（voice）音頻（VO01_voice.wav…；refFile）
-└── refs/                                             ← 生成好的 16:9 資產圖＋角色臉部錨定參考（檔名一律用資產 ID：C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…；refFile／faceRef；禁止 1.PNG／2.PNG 流水號）
+├── refs/                                             ← 生成好的 16:9 資產圖＋角色臉部錨定參考（檔名一律用資產 ID：C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…；refFile／faceRef；禁止 1.PNG／2.PNG 流水號）
+└── whitebox/                                        ← 分鏡白模影片（v3.12.0；R-005 之前必做）：previz.json｜clips/<code>.mp4（逐鏡白模 clip＝T-007 一采 <Video 1> 來源）｜whitebox_master.mp4｜whitebox_manifest.json｜whiteboxAudit.json｜previz.md
 ```
 
 ### 執行流程
@@ -401,6 +419,17 @@ R-004/
 21. **回填**：`status:"ready"`、`refFile:"audio/<VOxx>_voice.wav"`、`finalFile` 同 `refFile`、`generation:{tool, promptRef:"voicePromptCN", voiceSource}`；音頻交付用 `present_files` 發用戶。
 22. **人聲門**：`r-check-assets.mjs` **Z4-G9** 驗 `characterId` 存在角色卡、一對一、R-003 有台詞 speaker 全有對應人聲卡。
 
+#### E. 分鏡白模影片（R-004，v3.12.0 新增，必做；R-005 之前）
+
+> 時機：**R-004 資產圖全部生成並獲用戶明確通過（`characterApproved=true`）之後、進 R-005 之前**：先看白模確認機位／走位／時序，再整理素材（R-005）。規範：`D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`。
+
+23. **先定逐鏡 `code`＋`frames`（與 R-005 對齊）**：按 `R-003/script.json` 各鏡 `startSec/endSec` 用 `5+17k`（24fps，最接近 24×秒數）定每鏡 `frames`；`code`（`A1、A2…`／`B1…`）按 R-005 平均分段規則（每段 <60 秒、切點只在分鏡邊界）分配。**同一組 `code`／`frames` 寫入 `R-004/whitebox/previz.json`，R-005 `segments.json` 必須逐字沿用**。
+24. **寫 `R-004/whitebox/previz.json`**（schema `whitebox-previz.v1`）：`width/height/fps` 按成片 aspect（9:16＝`1080×1920`、16:9＝`1920×1080`；`fps:24`）；`sets` 每個 `SCxx` 場景一組灰盒布景（尺寸／家具位置／門窗／牆角線按 `R-004/storyboard.json` 的 Space Map 世界座標，**不鏡像**）；`shots[]` 每鏡：`code`、`shotId`（＝storyboard 鏡號）、`frames`、`set`、`cast[]`（劇本 `Cxx` 角色 ID＋固定分色，同一角色全片同色；`face` 朝向按 `compositionLock.eyeline／subjectPosition`；`anim[]` 寫走位／進出畫／倒地／遞物／消失關鍵幀）、`props[]`（產品 `PR01` 與改動道具位置／時間）、`fx[]`（爆炸／粉霧 `birth` ≥ 台詞結束幀，對齊時序鎖）、`camera`（`keys` 按 `compositionLock` 的 shotSize／camera／angle／lens／subjectPosition 寫起止機位；`lensKeys` 做變焦；`handheld` 做手持）；**反打鏡（機位在另側）不得拍到鏡頭後方家具**。
+25. **抽靜格 QA＋改 spec**：`node D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\scripts\whiteboxPreviz.mjs --spec "<branch>\R-004\whitebox\previz.json" --stills "A1:1,28,56;A2:5,40"` → 逐鏡對 `compositionLock`（景別／機位角度／主體在畫面位置／軸線／反打背景）改到滿意；白模靜格／整片可用 `<RichMediaCard>` 發用戶看（白模＝過程預演，唔係成片）。
+26. **正式渲染**：`node D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\scripts\whiteboxPreviz.mjs --spec "<branch>\R-004\whitebox\previz.json" --out "<branch>\R-004\whitebox"` → `clips/A1.mp4…`（逐鏡）＋`whitebox_master.mp4`（整片）＋`whitebox_manifest.json`。只改某幾鏡：`--shots A5,A9 --resume`（其餘 clip 略過，自動重拼 master）。渲染期間如 TELA 隊列正忙（GPU 滿載）先等空檔，不得 cancel／kill TELA（T 鐵則 15）。
+27. **白模審計（入 R-005 前必過）**：寫 `R-004/whitebox/whiteboxAudit.json`（`result:"PASS"|"FIXED"`）：① 每鏡 `clips/<code>.mp4` 實測幀數＝previz `frames`＝R-005 將用的 `frames`，master 幀數＝Σ；② 畫幅＝成片 aspect、24fps、H.264、無音軌；③ 逐鏡抽首／中／尾 3 格對 `compositionLock`（景別／機位角度／主體位置／軸線／反打）；④ 走位／進出畫／起爆格時序對得上 script；⑤ 角色分色清楚、鼻球朝向可辨；⑥ 無 360°／equirect／鏡像／文字／貼圖。**未 PASS 不得進 R-005**；FAIL → 改 `previz.json` → `--shots <code> --resume` → 重審。
+28. **留檔／交下游**：`whitebox/manifest.json`＋`whiteboxAudit.json`＋`previz.md`（逐鏡 code｜shotId｜frames｜機位｜走位／起爆格對照表）留 `R-004/whitebox/`；`clips/<code>.mp4` 即 T-007 該鏡 `<Video 1>` 的來源（**不複製**進 `R-004/refs/`、不進 `R-005/telaAssets/refs/`）；R-005 寫提示詞時每鏡加白模參考句（見 Step 5 第 3.5 點）。
+
 ### 自檢
 - [ ] `R-003/script.json` 已齊（`r-check-script.mjs` PASS；`pending`＝待一采台詞審閱亦可，`approved` 亦可）
 - [ ] 角色人聲（voice）卡：每個有台詞角色一條 `VOxx`、`characterId` 綁定、一對一；有參考人聲用 `audio_to_audio_plus`、無則先問用戶（「直接生成」才 `text_to_audio_plus`）；音頻在 `audio/VOxx_voice.wav`
@@ -423,6 +452,7 @@ R-004/
 - [ ] 所有生成／更新後的圖片已直接在對話中以圖片卡（`<RichMediaCard>`）發給用戶，不是只給路徑、HTML 或下載連結
 - [ ] 全部資產圖生成後交用戶確認；用戶明確通過角色卡／整體資產卡後才進 R-005
 - [ ] `r-check-storyboard.mjs` PASS；`r-check-assets.mjs --prompts-only` PASS；生成完成後 `r-check-assets.mjs` PASS
+- [ ] **分鏡白模影片（v3.12.0，Step 4 E）**：`R-004/whitebox/previz.json`、`clips/<code>.mp4`（逐鏡，code／frames＝之後 R-005 `segments.json` 逐字一致）、`whitebox_master.mp4`、`whitebox_manifest.json`（`allClipsPresent:true`、`failedCodes:[]`）、`whiteboxAudit.json`（`result:"PASS"|"FIXED"`）、`previz.md` 齊；白模 clip 冇入 `refs/`；審計 PASS 先进 R-005
 
 ---
 
@@ -431,7 +461,7 @@ R-004/
 > **提示詞與 TELA assets 留在 R 技能內完成**（不推給 T 技能）。合併後的 T 技能 `T-telaPipeline` 只負責讀 `R-005/telaAssets/` 執行生成、審計與後期。
 
 ### 輸入
-- `R-004/storyboard.json`、`R-004/assets.json`＋`refs/`、`R-002/swapPlan.json`（`selectedBundle`）。
+- `R-004/storyboard.json`、`R-004/assets.json`＋`refs/`、`R-004/whitebox/`（分鏡白模 clips＋`whitebox_manifest.json`＋`whiteboxAudit.json`，`result:"PASS"|"FIXED"`）、`R-002/swapPlan.json`（`selectedBundle`）。
 
 ### 輸出（`R-005/`）
 ```
@@ -445,8 +475,9 @@ R-005/
     ├── prompts/
     │   ├── A1.txt、A2.txt…B1.txt… ← 每鏡一條（只有 [Shot 1]、H3 六段式 EN）
     │   └── np.txt             ← 全局反向提示詞 EN
-    └── refs/                  ← 由 R-004/refs 複製的全片素材池（C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…，檔名沿用資產 ID）
+    └── refs/                  ← 由 R-004/refs 複製的全片素材池（C01.PNG、C01_FACE.PNG、C12.PNG、SC09.PNG、PR01.PNG…，檔名沿用資產 ID；**只放圖片，白模 mp4 不入此目錄**）
 ```
+> 白模影片不入 R-005：留在 `R-004/whitebox/clips/<code>.mp4`，由 T-007 `shotPlanLib` 自動接入該鏡 refs＝`<Video 1>`（見第 3.5 點）。
 
 ### 執行流程（規格：`references/promptSpec.md`；維度：`references/optimizationDimensions.md`；模板：`references/remakeTemplate.md`、`references/optimizeTemplate.md`）
 
@@ -464,6 +495,11 @@ R-005/
    - **鏡長容量**：爆炸鏡 frames 必須容納「完整台詞＋0.15–0.25 秒停頓＋起爆吞噬」；不足時先加長到最近 `17k+5` 並同步 R-003 時間碼／R-004 分鏡／segments／videoPrompts／shotQueue（並維持 A/B 平均分段，`r-check-prompts` PASS），不可硬塞。
    - **延續鏡錨點（2026-12-24 A10 教訓）**：爆炸後延續鏡（下一鏡同場景仍見濃煙）不可只靠 prompt 的 CONTINUITY LOCK 無錨 T2VA 生成——模型會重置成乾淨首幀並把已炸沒的人重新生成。必須把上一鏡尾幀（全屏濃煙）作 Ref2VA `--firstFrame`＋`--refs` 同一張錨點，prompt 標明 `<Picture 1>` 僅為 continuity smoke frame（無臉無人）、嚴禁把被炸者帶回；拍板驗收第一幀必須已是濃煙全屏、被炸者不在。
    - **ASR 實測台詞時序＋口型同步（T-007/T-008 後期；2026-12-24 音畫錯位教訓）**：爆炸鏡完成後用 faster_whisper 逐字時間戳量 `speech_end`，必須 `blast_sec ≥ speech_end + 0.04s`；**ASR 通過不代表口型同步**。**嚴禁對有出鏡說話人的鏡頭做後期 `atempo`／剪接／平移／變速重組台詞音軌**（A2 以 atempo=1.22 壓縮並提前到 0.18s，導致嘴型與聲音完全對不上而被用戶退回）；時序不足時先改 prompt 加幀級 `TIMING LOCK`（台詞只佔 frames A–B、閉口停頓 frames B+1–C、C+1 才起爆）重抽，必要時加長 frames 並同步更新所有層與分段。**即使純畫外音亦禁止後期 atempo／剪接／移位重整台詞音軌**（A7 二次教訓：atempo 1.40 壓速後語速不對；畫外音時序不足一律加幀級 SPEECH SPEED／TIMING LOCK 重抽，必要時延長 frames）。TELA 原生若仍停頓不足或殘留 8–17 幀，只准 T-007 最小後期補救（① pause-hold：閉嘴幀去胸口亮核後定格 4 幀＝0.167s 插在原生起爆幀前，原生起爆 0–2 幀原封保留；② 起爆+3 幀起以同鏡原生不透明純粉霧覆蓋殘留；台詞音軌全程 passthrough；必須寫 `T-007/postfix/<code>_postfix.json` 記錄 `pauseHoldFrames`／`blastOriginNative`／`tailPatchStartFrame`／`postProcessedDialogueAudio=false`）。口型驗收：有出鏡說話人時逐幀比對嘴唇開合與語音包絡 ±0.08s；後期只可疊加合成 BOOM（低頻 sweep＋低通 noise＋crack，峰值 0.93，RMS 高於台詞段），不可改台詞音軌；改過台詞音軌即 FAIL 重抽。
+3.5 **白模參考句（v3.12.0 必做，每鏡）**：R-004 分鏡白模 clip（`R-004/whitebox/clips/<code>.mp4`）在 T-007 一采會由 `shotPlanLib` 自動附到該鏡 refs＝TELA **`<Video 1>`**（影片獨立編號，不佔 9 張圖片名額；圖片仍 `<Picture 1..N>`）。所以每鏡 `videoPrompts.json` 的 `h3.cn`／`h3.en`、`h3Prompts.*`、`telaAssets/prompts/<code>.txt` **必須**加一行白模參考句（同一句全片一致）：
+   - EN：`WHITEBOX PREVIZ REFERENCE: <Video 1> is a low-poly gray-box blocking previz for this shot only — follow its camera angle, lens/framing, subject blocking, screen direction and action timing; do NOT copy its clay colors, primitive shapes or lighting; final look comes from <Picture N> references and the description below.`
+   - CN：`白模預演參考：<Video 1> 僅為本鏡灰盒走位預演——鏡位、焦段構圖、主體走位、螢幕方向與動作時序一律跟 <Video 1>；不得照抄其白模顏色、幾何造型或燈光；最終質感以 <Picture N> 資產參考與以下描述為準。`
+   - `telaAssets/prompts/np.txt`＋`globalNegativePrompt` 加：`copying whitebox previz clay colors, gray-box placeholder look, low-poly mannequin shapes, previz overlay text`。
+   - **白模 mp4 不寫入 `refs[]`**（`refs[]` 只列圖片，0–9 張）；不複製進 `telaAssets/refs/`；純文字路人鏡（`refs: []`）同樣有本鏡白模 clip（T 端自動接），提示詞白模句照寫。
 4. **8 維自檢／優化**（D1–D8：真人感／電影感／台詞（防重複、防漏字）／方言／對話／物理規則／產品一致與使用狀態／廣告法合規）：只改提示詞文字、不改結構；寫 `optimizationLog.json`／`optimizationLog.md`／`promptDiff.md`；重渲 `h3Prompts.md/html`。
 4.5 **Fast Preflight 生成前預檢（v3.9.0 必做，入 T 前）**：讀 `references/preflightAndCompliance.md`，按 R-003／R-004／R-005 完整跑一次：
    - **A–F 白話預檢**（A 銜接／B 空間／C 人和物／D 動作／E 戲／F 技術；不適用寫原因）；
@@ -487,6 +523,7 @@ R-005/
 - [ ] **母版 A/V 時長同步硬閘**：`ffprobe` 核 master video/audio duration 差 ≤0.05s 且 audio=Σframes/24±0.08s；`concat -c copy` 曾逐鏡累加 AAC padding（本專案 23 鏡漂移 18.485s：影片 72.792s／音軌 91.277s）＝全片音畫錯位真因；差 >0.1s 禁止發用戶／approve／下一階段（已修 shotConcat 逐鏡 atrim/apad 重編碼）。
 - [ ] 所有台詞（含畫外音）：原音軌未被 atempo／剪接／移位重組（只可純疊加 BOOM）；有出鏡說話人需口型逐幀對位 ±0.08s；ASR 通過≠口型同步；若用 pause-hold／粉霧尾段補救必須有 `T-007/postfix/<code>_postfix.json` 記錄且台詞音軌 passthrough
 - [ ] `np.txt`＋`globalNegativePrompt` 非空（含換臉／變臉／五官漂移／face morph／identity drift／mid-shot face change）
+- [ ] **白模參考句（v3.12.0，Step 5 3.5）**：每鏡 `h3.cn`／`h3.en`／`telaAssets/prompts/<code>.txt` 有 `WHITEBOX PREVIZ REFERENCE: <Video 1> …` 白模句；`np.txt`／`globalNegativePrompt` 有禁照抄灰模色／灰盒造型負面詞；`refs[]` 只有圖片（0–9 張、無 mp4）；`R-004/whitebox/whiteboxAudit.json` `result` 為 `PASS`／`FIXED`；`segments.json` 的 `code`／`frames` 與 `R-004/whitebox/previz.json` 逐字一致
 - [ ] **角色鎖（Z5-G14）**：每鏡含 `Cxx` 時 refs 有 `Cxx.PNG`＋`Cxx_FACE.PNG`；`h3.cn`／`h3.en`／`promptFile` 有角色鎖段且同一角色全片逐字一致、≥5 項臉部錨點＋不換臉／不變臉句、`detailed_description` 有固定角色臉身份句
 - [ ] **合規與預檢（v3.9.0）**：R-002 六雷區初篩、R-003 逐句查、R-004 分鏡文字與資產提示詞查；R-005 已跑 Fast Preflight（A–F、十道硬門逐項 PASS／N-A＋原因、機械驗證四支 z-check PASS），六雷區無踩線；`optimizationLog.json` 已寫 `preflight`（a_f／hardGates／mechanical／result）與 `complianceReview`（sixAreas／hits／result），`optimizationReport.html` 已顯示「生成前預檢與六雷區」；一次 PASS 即停，FAIL 只修一次並只復跑失敗項＋包絡硬門
 - [ ] `r-check-prompts.mjs` PASS
@@ -508,7 +545,7 @@ R-005/
 | Step 1 | Step 2 | `R-001/teardown.json`＋`originalAssets.json` |
 | Step 2 | Step 3 | `R-002/swapPlan.json`（`approval.status="approved"`＋`selectedBundle`＋總概括） |
 | Step 3 | Step 4 | `R-003/script.json`（`r-check-script` PASS；`approval.status` 可為 `pending`＝待一采台詞審閱）＋`script.md/html` |
-| Step 4 | Step 5 | `R-004/storyboard.json`＋`R-004/assets.json`＋`refs/` |
+| Step 4 | Step 5 | `R-004/storyboard.json`＋`R-004/assets.json`＋`refs/`＋`R-004/whitebox/`（分鏡白模 clips＋`whitebox_manifest.json`＋`whiteboxAudit.json` PASS） |
 | Step 5 | T 技能 | `R-005/telaAssets/`（用 `T-telaPipeline`：先 Step 1Z 台詞審閱版一采 → 通過後回 T-008 審計 → Gate 1…） |
 
 ---
@@ -520,6 +557,10 @@ R-005/
 - Step 4 分鏡構圖鎖／台詞對唔上 → 修 `R-004/storyboard.*` 再 `r-check-storyboard.mjs`；資產提示詞修 `R-004/assets.*` 再 `r-check-assets.mjs --prompts-only`。
 - Step 4 角色卡唔似 → 重生成角色卡；未通過唔可以生成其他資產。
 - Step 5 提示詞問題 → 改 `R-005` 提示詞（`videoPrompts.json`＋`telaAssets/prompts/*.txt`＋`h3Prompts.*`）→ `r-check-prompts.mjs` PASS → sync。
+- **分鏡走位／機位／時序要改（v3.12.0）**：改 `R-004/whitebox/previz.json` 對應鏡 → `--stills` 核 → `whiteboxPreviz.mjs --spec "…\R-004\whitebox\previz.json" --out "…\R-004\whitebox" --shots <code> --resume` 只重渲染該鏡並重拼 master → 更新 `whiteboxAudit.json` → sync；
+  - 只改走位／機位／特效格（`frames` 不變）→ R-005 提示詞對應句照舊（如動作描寫有變則同步改 R-005 並重跑 `r-check-prompts`）；已生成的鏡要重抽：`shotQueue --stage first --code <鏡> --force`（會自動帶新白模 clip）；
+  - 改咗 `frames`／`code`／分段 → 必須同步改 R-005 `segments.json`／`videoPrompts.json`／prompts／`h3Prompts.*`（重跑 `r-check-prompts`），再按 T-007 一采流程重抽受影響鏡。
+- Step 1 原片理解有誤（原片白模對唔上原片）→ 改 `R-001/whitebox/previz.json` → `--shots <鏡號> --resume` 重渲染 → 更新 `whiteboxAudit.json` → sync。
 
 ---
 
@@ -527,10 +568,10 @@ R-005/
 
 ```
 <Projects>/<productSlug>/<videoSlug>/
-├── R-001/  source/source.mp4｜rea/｜teardown.md/json/html｜originalAssets/＋originalAssets.json/.md
+├── R-001/  source/source.mp4｜rea/｜teardown.md/json/html｜originalAssets/＋originalAssets.json/.md｜whitebox/（原片白模 previz.json｜clips/｜whitebox_master.mp4｜whitebox_manifest.json｜whiteboxAudit.json｜previz.md）
 ├── R-002/  swapPlan.md/json/html｜shopProfile.md
 ├── R-003/  script.json/md/html（劇本＋演出台詞，無分鏡／資產提示詞）
-├── R-004/  storyboard.md/json/html｜assets.md/json/html｜assets_src/｜refs/
+├── R-004/  storyboard.md/json/html｜assets.md/json/html｜assets_src/｜refs/｜whitebox/（分鏡白模 previz.json｜clips/<code>.mp4｜whitebox_master.mp4｜whitebox_manifest.json｜whiteboxAudit.json｜previz.md）
 ├── R-005/  videoPrompts.json/html｜h3Prompts.md/html｜optimizationLog.*｜promptDiff.md｜optimizationReport.html｜telaAssets/
 ├── T-007/  …（T 技能產物）
 ├── T-008/  …
@@ -554,6 +595,7 @@ R-005/
 - [ ] Step 4 只有重點資產卡生成；角色形象圖 9:16 全身、其餘 16:9；改動道具才生成；角色設定圖／產品設定圖不得含任何主體描述
 - [ ] Step 5 提示詞＋telaAssets 留在 R 技能並 PASS
 - [ ] Step 5 已過 Fast Preflight（A–F＋十道硬門＋機械＋六雷區），`optimizationLog.json` 有 `preflight`／`complianceReview`，未 PASS 不入 T
+- [ ] **白模 previz（v3.12.0）**：`R-001/whitebox/`（原片白模）＋`R-004/whitebox/`（分鏡白模）各有 `previz.json`、逐鏡 `clips/*.mp4`、`whitebox_master.mp4`、`whitebox_manifest.json`（`allClipsPresent:true`）、`whiteboxAudit.json`（`result:"PASS"|"FIXED"`）、`previz.md`；分鏡白模 `code`／`frames` 與 R-005 `segments.json` 逐字一致；R-005 每鏡提示詞有 `<Video 1>` 白模參考句；白模 mp4 冇入任何 `refs/` 或 `telaAssets/refs/`
 - [ ] 每步 `r-sync.mjs` commit＋push 成功
 
 > 【場景資產五步流程鐵律（2026-12-26 r13 用戶定；T／R／G／Z 全部技能適用）】場景資產一律按五步順序生成，不可跳步、不可調序：① 施工圖 `SCxx_PLAN`：**室內＝鳥瞰俯視圖**（正上方 90° 垂直向下、剖切矮牆、16:9、2048×1152、純空景無人，`SCxx_PLAN_TOPDOWN.png`）；**室外＝微縮模型圖**（tilt-shift diorama／模型盒，`SCxx_PLAN_MINIATURE.png`）。只作布局母版（定家具數量、位置、門窗、燈位、站位），**不入 `refs/`、不直接作錨圖**。
