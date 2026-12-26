@@ -1,21 +1,21 @@
 # R 系列 Fast Preflight 生成前預檢＋六雷區合規審核（v3.9.0）
 
 > 蒸餾自 `参考SKILLS\4-提示词库\導演Seedance提示詞\knowledge\08_FAST_PREFLIGHT.md` 與 `参考SKILLS\1-剧本\taishang-laojun\skills\taishang-laojun\references\compliance-check.md`。
-> 同一套判據亦見 T 技能入口版 `..\T-telaPipeline\references\preflightAndCompliance.md`；R 的 Z-005 預檢與 T 的入口預檢**各自執行**：R 技能是最後產出提示詞與 TELA assets 的地方，**進 T 技能前先在 Z-005 跑完本預檢**；T 技能在 T-007 前會再按實際 T-005／Z-005 提示詞與 TELA assets 跑一次入口預檢，兩邊都要 PASS／FIXED，唔互相取代；Z-002／Z-003／Z-004 只做對應部分的前置合規／預檢。
-> 用法：**普通新稿只跑一次；`local` 只查受影響項＋包絡硬門；`micro` 同類小改只查受影響項。** 第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查或線性重掃 `08_MODEL_QC_REPAIR.md`（具體失敗類別才讀 T-008 `references/modelQcRepair.md`）。
+> 同一套判據亦見 V 技能入口版 `..\T-telaPipeline\references\preflightAndCompliance.md`；R 的 R-005 預檢與 T 的入口預檢**各自執行**：R 技能是最後產出提示詞與 TELA assets 的地方，**進 V 技能前先在 R-005 跑完本預檢**；V 技能在 V-007 前會再按實際 V-005／R-005 提示詞與 TELA assets 跑一次入口預檢，兩邊都要 PASS／FIXED，唔互相取代；R-002／R-003／R-004 只做對應部分的前置合規／預檢。
+> 用法：**普通新稿只跑一次；`local` 只查受影響項＋包絡硬門；`micro` 同類小改只查受影響項。** 第一次 PASS 即記錄並停止；FAIL 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查或線性重掃 `08_MODEL_QC_REPAIR.md`（具體失敗類別才讀 V-008 `references/modelQcRepair.md`）。
 
 ## 0. 何時跑、寫到哪
 
 | 步驟 | 跑什麼 | 記錄 |
 | --- | --- | --- |
-| Z-002 替換方案 | 六雷區初篩（每版台詞／賣點／畫面文字選項）；不寫入新結構，只在 `swapPlan.md` 合規備註與 `risks[]` 標 | 有踩線即換寫法，不靠後期補救 |
-| Z-003 劇本 | 六雷區逐句查 `dialogue`／`onScreenText`／`performance` 文案；台詞逐字取自 `dialogueMap.to` | `script.json` 不新增必填欄，問題直接改正；有爭議記 `pending` |
-| Z-004 分鏡／資產卡 | 只查文字類合規（畫面文字、品牌 Logo、產品功效、不得照搬原片 Logo／字幕）；提示詞預檢以 `r-check-assets --prompts-only` 為機檢 | 六雷區命中直接改 `storyboard.*`／`assets.*` |
-| Z-005 提示詞＋TELA | **完整跑本文件**：A–F 白話預檢→十道硬門→機械驗證→六雷區；通過才 `r-check-prompts` PASS＋sync→入 T | 寫入 `optimizationLog.json` 的 `preflight` 與 `complianceReview`；在 `optimizationReport.html` 顯示 |
+| R-002 替換方案 | 六雷區初篩（每版台詞／賣點／畫面文字選項）；不寫入新結構，只在 `swapPlan.md` 合規備註與 `risks[]` 標 | 有踩線即換寫法，不靠後期補救 |
+| R-003 劇本 | 六雷區逐句查 `dialogue`／`onScreenText`／`performance` 文案；台詞逐字取自 `dialogueMap.to` | `script.json` 不新增必填欄，問題直接改正；有爭議記 `pending` |
+| R-004 分鏡／資產卡 | 只查文字類合規（畫面文字、品牌 Logo、產品功效、不得照搬原片 Logo／字幕）；提示詞預檢以 `r-check-assets --prompts-only` 為機檢 | 六雷區命中直接改 `storyboard.*`／`assets.*` |
+| R-005 提示詞＋TELA | **完整跑本文件**：A–F 白話預檢→十道硬門→機械驗證→六雷區；通過才 `r-check-prompts` PASS＋sync→入 T | 寫入 `optimizationLog.json` 的 `preflight` 與 `complianceReview`；在 `optimizationReport.html` 顯示 |
 
-## 1. A–F 白話預檢（對照 Z-003 劇本／Z-004 分鏡／Z-005 提示詞；不適用寫原因）
+## 1. A–F 白話預檢（對照 R-003 劇本／R-004 分鏡／R-005 提示詞；不適用寫原因）
 
-- **A 銜接**：上一鏡實際結尾與本鏡開場一致（人數、位置、手持物、朝向）；新段／新場景不用「繼續／同上」代替冷啟動重錨；Z-005 每鏡 OUT 與下一鏡 IN 對得上。
+- **A 銜接**：上一鏡實際結尾與本鏡開場一致（人數、位置、手持物、朝向）；新段／新場景不用「繼續／同上」代替冷啟動重錨；R-005 每鏡 OUT 與下一鏡 IN 對得上。
 - **B 空間**：每鏡 `compositionLock` 有機位、畫面左右、前中後景；提示詞沒有世界方位詞（世界方位只留策劃，提示詞只寫畫面投影）；機位在人物正前方時，他面對的東西不在身後；相鄰鏡不越軸；越軸有過渡；站位只寫在拍到它的該鏡；視線按當前機位重算。
 - **C 人和物**：每個人、關鍵道具、場景都有參考圖或文字錨點；動作拿的東西有著落；匿名路人群像寫五官隨機／各不相同；人數小孩數寫死；場景圖朝向與使用它的鏡頭一致；參考圖符合 TELA 限制；每鏡 `refs[]` 只列本鏡實際使用（0–9 張），不四圖池、不列未用圖。
 - **D 動作**：動作寫成可拍過程，停只因被擋／被抓／落空；每人開始體態＝上一鏡結束體態，體態變化在鏡頭內完成；出鏡的人有反應表演；打鬥／特效有物理因果與接觸點；不把多步動作塞入短鏡。
@@ -58,7 +58,7 @@
 ### 2.8 容量因果門
 - 對白按約 5.5 字／秒有最低容量；串行動作／camera／read／reaction／settle 不超鏡長；Z 已用 17k+5 對齊，仍要查「台詞＋停頓＋反應」是否塞得下。
 - 每個接觸點留出可讀的進入、接觸、雙方反作用與恢復；不把多次命中與 camera 回穩塞進不足辨認的窗口；`≤2 秒` 接觸 CUT 只承載「預載單次攻擊→一次接觸／格擋→立即雙方反作用」。
-- 動作路線避開當前人物／家具占位，無穿越或瞬移；下一鏡 IN 從上一鏡 OUT 繼續，不重做已完成動作；活動道具在下一鏡不入鏡前要有落定、交接、被接住、離畫或明確去向（爆炸／粉霧吞沒依 Z-005 五鎖）。
+- 動作路線避開當前人物／家具占位，無穿越或瞬移；下一鏡 IN 從上一鏡 OUT 繼續，不重做已完成動作；活動道具在下一鏡不入鏡前要有落定、交接、被接住、離畫或明確去向（爆炸／粉霧吞沒依 R-005 五鎖）。
 
 ### 2.9 表演幅度與關係反轉門
 - 人物先接收觸發再發生可讀變化並留下 OUT 餘態；自然流露不強制壓制；收回的表情／動作有前態；口型與嘴部表演對齊。
@@ -67,7 +67,7 @@
 
 ### 2.10 聲音衛生門
 - 台詞／OS／旁白位於對應鏡並指說話者／對象／表演；環境／動作／生理聲音可歸因；無 BGM 寫 N/A；保留無字幕／水印／亂碼、人物結構／身份穩定等衛生句。
-- 台詞逐字＝`Z-003/script.json`；不自行加旁白、不加畫外音、不改語序；ASR 通過不代表口型同步，有出鏡說話人仍要逐幀對位 ±0.08s。
+- 台詞逐字＝`R-003/script.json`；不自行加旁白、不加畫外音、不改語序；ASR 通過不代表口型同步，有出鏡說話人仍要逐幀對位 ±0.08s。
 
 ## 3. 機械驗證入口（本機無腳本時如實記錄，不得聲稱腳本通過）
 
@@ -75,7 +75,7 @@
 - Seedance 2.5 段級稿（如有）：`python scripts/validate_prompt.py <提示詞.md> --version 2.5 --duration <n> --timeline timed|untimed --json`；交鋒稿 `validate_combat_prompt.py`；2.0 用 `--timeline untimed`。本機若無這些腳本，人工做同結構檢查並記「未提供腳本，人工檢查」，不得寫腳本 PASS。
 - 腳本只檢機械項；空間、因果、表演、對白可讀性、素材控制、載荷污染仍按本卡人工核對。
 
-## 4. 六雷區合規審核（Z-002～Z-005 共用）
+## 4. 六雷區合規審核（R-002～R-005 共用）
 
 邊界：只把話說準確、避開常見大雷，**不提供繞平台規則、打擦邊球或暗示違禁功效的改法**；平台細則會變，不保證 100% 過審，不替代官方規則或法務。觸發：帶貨／團購／引流／收費服務／商業合作；健康醫療、普通食品與膳食營養、美妝護膚、金融理財、法律、教培考證、熱點新聞；或使用者問「能不能發／會不會違規／怎麼排雷」。
 
@@ -90,13 +90,13 @@
 
 ## 5. 預檢輸出與停止規則
 
-- 寫入 `Z-005/optimizationLog.json`：
+- 寫入 `R-005/optimizationLog.json`：
   - `preflight.a_f`：A–F 各項 `PASS｜FAIL｜N-A`＋原因；
   - `preflight.hardGates`：包絡／載荷／冷啟動／2.5 合同／導演化／拓撲／CUT 本體／容量因果／表演反轉／聲音衛生逐項 `PASS｜FAIL｜N-A`；
   - `preflight.mechanical`：跑了什麼、結果、未跑原因；
   - `complianceReview`：六雷區逐項 `PASS｜FAIL｜NEEDS_HUMAN_REVIEW`＋`hits[]`（原句／畫面→雷區→改法）；
   - `result`：`PASS｜FIXED`（有 FAIL 未修復不得入 T）。
 - 同步在 `optimizationLog.md` 與 `optimizationReport.html` 顯示「生成前預檢與六雷區」摘要。
-- 第一次 PASS 即記錄並停止；若 FAIL → 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查；PASS 後不線性重掃 `08_MODEL_QC_REPAIR.md`，只在具體失敗類別或入口已觸發冷審時讀 T-008 `references/modelQcRepair.md`。
+- 第一次 PASS 即記錄並停止；若 FAIL → 集中修一次，只復跑失敗項＋包絡硬門；候選未改不得重跑同一檢查；PASS 後不線性重掃 `08_MODEL_QC_REPAIR.md`，只在具體失敗類別或入口已觸發冷審時讀 V-008 `references/modelQcRepair.md`。
 - 延伸：專項風格（07）、名畫致敬（07A）、翻唱（02I）、工程工作流（02A）、素材能力降級（02G）只在入口已觸發時按原文件核對，不在本卡重複展開。
 

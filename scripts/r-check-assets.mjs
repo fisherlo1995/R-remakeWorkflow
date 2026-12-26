@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 4 資產卡質量門（零依賴）
-// 用法：node r-check-assets.mjs <productSlug>/<videoSlug>/Z-004 目錄>
+// 用法：node r-check-assets.mjs <productSlug>/<videoSlug>/R-004 目錄>
 //
 // 檢查重點：
 //  - assets.json schema z-remake-assets.v1、aspect 16:9
@@ -8,7 +8,7 @@
 //  - 道具規則：只有 changed/needGenerate=true 的道具要生成；未改動道具只需 detailedDescription＋錨點
 //  - 生成圖：refFile 存在、尺寸 16:9、角色（userRef→baseFile→finalFile）／場景（main_view_direct）lineage
 //  - 用戶 Gate：角色卡生成後用戶通過（characterApproved=true）才生成其餘資產卡（status=approved）
-//  - 角色人聲（voice）：VO 卡必須 characterId 綁定角色卡；Z-003 每個有台詞 speaker 都要有人聲卡；refFile 音頻存在
+//  - 角色人聲（voice）：VO 卡必須 characterId 綁定角色卡；R-003 每個有台詞 speaker 都要有人聲卡；refFile 音頻存在
 //  - 角色鎖（characterLock）：每個 character 卡必須有 characterLock{cn,en}＋faceRef（Cxx_FACE.PNG）；roleImage.promptCN 含 CN 角色鎖原文；正式生成後 Cxx_FACE.PNG 檔案存在且長邊 ≥512（Z4-G10）
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -57,7 +57,7 @@ function readDims(file) {
 function main() {
   const arg = process.argv[2];
   const promptsOnly = process.argv.includes('--prompts-only');
-  if (!arg) { console.error('用法：node r-check-assets.mjs <Z-004 目錄> [--prompts-only]'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-assets.mjs <R-004 目錄> [--prompts-only]'); process.exit(2); }
   const dir = resolve(arg);
   const videoDir = dirname(dir);
   const fails = [], pass = [];
@@ -66,7 +66,7 @@ function main() {
   // Z4-G1 檔案齊
   const missing = ['assets.json', 'assets.md', 'assets.html'].filter(f => !existsSync(join(dir, f)));
   const badHtml = existsSync(join(dir, 'assets.html')) && !htmlOk(join(dir, 'assets.html'));
-  chk('Z4-G1', missing.length === 0 && !badHtml, `Z-004 檔案齊（缺：${[...missing, ...(badHtml ? ['assets.html 不合格'] : [])].join('、') || '無'}）`);
+  chk('Z4-G1', missing.length === 0 && !badHtml, `R-004 檔案齊（缺：${[...missing, ...(badHtml ? ['assets.html 不合格'] : [])].join('、') || '無'}）`);
   if (!existsSync(join(dir, 'assets.json'))) {
     for (const p of pass) console.log(`PASS  ${p}`); for (const f of fails) console.log(`FAIL  ${f}`);
     console.log('\n結果：FAIL'); process.exit(1);
@@ -137,7 +137,7 @@ function main() {
   for (const x of list) {
     if (!['character', 'scene', 'prop'].includes(x.type)) continue;
     const refs = arr(x.originalRefs) ? x.originalRefs : [];
-    if (!refs.length) { g4 = false; g4notes.push(`${x.id} 缺 originalRefs（應指向 Z-001/originalAssets/…）`); continue; }
+    if (!refs.length) { g4 = false; g4notes.push(`${x.id} 缺 originalRefs（應指向 R-001/originalAssets/…）`); continue; }
     for (const r of refs) {
       const p = resolve(videoDir, r);
       if (!existsSync(p)) { g4 = false; g4notes.push(`${x.id} originalRefs 缺檔 ${r}`); }
@@ -237,8 +237,8 @@ function main() {
     chk('Z4-G7', g7, `用戶 Gate（${g7notes.join('；') || 'ok'}）`);
   }
 
-  // Z4-G8 重點資產原則：Z-004 只生成 Z-002 assetGenerationPolicy.generateOnly[] 的重點資產（不多不少）
-  const swapPath = join(videoDir, 'Z-002', 'swapPlan.json');
+  // Z4-G8 重點資產原則：R-004 只生成 R-002 assetGenerationPolicy.generateOnly[] 的重點資產（不多不少）
+  const swapPath = join(videoDir, 'R-002', 'swapPlan.json');
   if (existsSync(swapPath)) {
     try {
       const sw = JSON.parse(readFileSync(swapPath, 'utf8').replace(/^\uFEFF/, ''));
@@ -255,20 +255,20 @@ function main() {
         const notes = [];
         if (extra.length) notes.push(`超出 generateOnly：${extra.join('、')}`);
         if (missing.length) notes.push(`缺少 generateOnly 資產：${missing.join('、')}`);
-        if (outside.length) notes.push(`assets.json 含非重點資產（應只在 Z-002/Z-003 文字＋錨點）：${outside.join('、')}`);
+        if (outside.length) notes.push(`assets.json 含非重點資產（應只在 R-002/R-003 文字＋錨點）：${outside.join('、')}`);
         if (voiceOutside.length) notes.push(`人聲卡綁定非 generateOnly 角色：${voiceOutside.join('、')}`);
         chk('Z4-G8', notes.length === 0, `重點資產範圍＝generateOnly（${allow.join('、')}；${notes.join('；') || 'ok'}）`);
       } else {
-        chk('Z4-G8', true, '重點資產範圍（Z-002 未設 assetGenerationPolicy.generateOnly，沿用預設）');
+        chk('Z4-G8', true, '重點資產範圍（R-002 未設 assetGenerationPolicy.generateOnly，沿用預設）');
       }
     } catch (e) {
-      chk('Z4-G8', false, `讀取 Z-002/swapPlan.json 核對重點資產範圍失敗：${e.message}`);
+      chk('Z4-G8', false, `讀取 R-002/swapPlan.json 核對重點資產範圍失敗：${e.message}`);
     }
   } else {
-    chk('Z4-G8', true, '重點資產範圍（未找到 Z-002/swapPlan.json，略過核對）');
+    chk('Z4-G8', true, '重點資產範圍（未找到 R-002/swapPlan.json，略過核對）');
   }
 
-  // Z4-G9 角色人聲（voice）綁定：characterId 存在＋一對一＋Z-003 有台詞 speaker 都有對應人聲卡
+  // Z4-G9 角色人聲（voice）綁定：characterId 存在＋一對一＋R-003 有台詞 speaker 都有對應人聲卡
   const g9notes = [];
   let g9 = true;
   const voiceCards = list.filter(x => x.type === 'voice');
@@ -281,7 +281,7 @@ function main() {
     if (owner.has(cid)) { g9 = false; g9notes.push(`${cid} 有兩張人聲卡（${owner.get(cid)}、${v.id}）`); continue; }
     owner.set(cid, v.id);
   }
-  const scriptPath = join(videoDir, 'Z-003', 'script.json');
+  const scriptPath = join(videoDir, 'R-003', 'script.json');
   if (existsSync(scriptPath)) {
     try {
       const sc = JSON.parse(readFileSync(scriptPath, 'utf8').replace(/^\uFEFF/, ''));
@@ -294,9 +294,9 @@ function main() {
         if (!owner.has(sp)) { g9 = false; g9notes.push(`有台詞角色 ${sp} 缺人聲卡`); }
       }
       if (speakers.size && voiceCards.length && g9notes.length === 0) g9notes.push(`有台詞角色 ${[...speakers].join('、')} 均已綁定人聲`);
-    } catch (e) { g9 = false; g9notes.push(`讀取 Z-003/script.json 失敗：${e.message}`); }
+    } catch (e) { g9 = false; g9notes.push(`讀取 R-003/script.json 失敗：${e.message}`); }
   } else {
-    g9notes.push('未找到 Z-003/script.json（略過有台詞角色比對）');
+    g9notes.push('未找到 R-003/script.json（略過有台詞角色比對）');
   }
   chk('Z4-G9', g9, `角色人聲（voice）characterId 綁定角色＋有台詞角色齊（${g9notes.join('；') || 'ok'}）`);
 

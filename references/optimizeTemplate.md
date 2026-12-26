@@ -1,6 +1,6 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 V-004 設定圖）；產品先查 V-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
-# Z-005 輸出模板
+# R-005 輸出模板
 
 ## 1. `optimizationLog.json`（`z005-optimization-log.v2`，逐鏡）
 
@@ -45,7 +45,7 @@
 ## 2. `optimizationLog.md` 模板
 
 ```markdown
-# Z-005 提示詞優化紀錄
+# R-005 提示詞優化紀錄
 
 - 影片：<videoSlug>｜鏡數 N（A 段 x 鏡／B 段 y 鏡）｜日期
 - 檢查維度：D1 真人感、D2 電影感、D3 台詞、D4 方言、D5 對話、D6 物理、D7 產品一致、D8 合規
@@ -66,7 +66,7 @@
 ## 3. `promptDiff.md` 模板
 
 ```markdown
-# Z-005 逐鏡提示詞 diff（Z-004 → Z-005）
+# R-005 逐鏡提示詞 diff（R-004 → R-005）
 
 ## A5（prompts/A5.txt）
 ```diff
@@ -75,7 +75,7 @@
 ```
 ```
 
-用 `diff -u Z-004/telaAssets/prompts/A5.txt Z-005/telaAssets/prompts/A5.txt` 直接產生每鏡的 diff（沒有改動就寫「無改動」）；一鏡一條、只有 `[Shot 1]`、無時間碼。
+用 `diff -u R-004/telaAssets/prompts/A5.txt R-005/telaAssets/prompts/A5.txt` 直接產生每鏡的 diff（沒有改動就寫「無改動」）；一鏡一條、只有 `[Shot 1]`、無時間碼。
 
 ## 4. `githubDelivery.json`
 
@@ -84,9 +84,9 @@
   "schema": "z005-github-delivery.v1",
   "repo": "owner/repo",
   "branch": "main",
-  "target": "<videoSlug>/Z-005",
+  "target": "<videoSlug>/R-005",
   "commit": "abc1234",
-  "url": "https://github.com/owner/repo/tree/main/<videoSlug>/Z-005",
+  "url": "https://github.com/owner/repo/tree/main/<videoSlug>/R-005",
   "files": 12,
   "pushedAt": "YYYY-MM-DDTHH:mm:ssZ"
 }
@@ -95,6 +95,6 @@
 ## 5. 複檢
 
 ```bash
-node R-remakeWorkflow/scripts/r-check-prompts.mjs <productSlug>/<videoSlug>/Z-005
-node R-remakeWorkflow/scripts/r-sync.mjs sync --path <productSlug>/<videoSlug>/Z-005 --message "Z-005 提示詞＋telaAssets"
+node R-remakeWorkflow/scripts/r-check-prompts.mjs <productSlug>/<videoSlug>/R-005
+node R-remakeWorkflow/scripts/r-sync.mjs sync --path <productSlug>/<videoSlug>/R-005 --message "R-005 提示詞＋telaAssets"
 ```

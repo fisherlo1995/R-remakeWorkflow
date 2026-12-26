@@ -1,6 +1,6 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 V-004 設定圖）；產品先查 V-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
-# Z-005 提示詞優化維度（D1–D8）
+# R-005 提示詞優化維度（D1–D8）
 
 每條 finding 都要指向 `segId` 與 `shotId`，`dimension` 只用以下代號。
 
@@ -70,7 +70,7 @@
 
 **檢查**
 
-- [ ] 每個 `<d>…</d>` 的文字 === Z-003 `dialogueMap` 的 `to`（一字不差）
+- [ ] 每個 `<d>…</d>` 的文字 === R-003 `dialogueMap` 的 `to`（一字不差）
 - [ ] 每個 `<d>` 有語言標籤：`[Mandarin]`／`[Cantonese]`／`[Sichuanese]`／`[English]`…
 - [ ] 說話人標對：`<Subject N>（S1）說`／`<Subject N> (S1) says`
 - [ ] 畫外音有寫「畫外」／`off-screen`，並寫嘴唇不開合
@@ -78,7 +78,7 @@
 - [ ] 有寫口型：CN「嘴唇動作與台詞節奏一致」／EN `lip movement matches the line`
 - [ ] 沒有把台詞寫進 `summary` 或 `retention_analysis`
 
-**修法**：直接照 Z-003 `dialogueMap.to` 複製；不要自行改錯字、加語氣詞、改順序。
+**修法**：直接照 R-003 `dialogueMap.to` 複製；不要自行改錯字、加語氣詞、改順序。
 
 ---
 
@@ -109,7 +109,7 @@
 - [ ] 聽者反應寫成下一鏡（或同鏡「不開口」的肢體反應），不搶說話人的鏡
 - [ ] 對話鏡有越肩構圖（`over-the-shoulder framing`）
 - [ ] 無台詞的鏡沒有硬加台詞
-- [ ] 問→答的順序與 Z-003 `dialogueMap` 一致
+- [ ] 問→答的順序與 R-003 `dialogueMap` 一致
 - [ ] 有寫「其他人閉嘴／不開口」的約束（多人同框時）
 
 **修法**：若同鏡出現兩人對話 → 刪掉非說話者的 `<d>`，改成「聽者不開口，只點頭／挑眉」；不要新增或拆鏡。
@@ -140,14 +140,14 @@
 **檢查**
 
 - [ ] 每段 `subject_definitions` 有 `<Subject PR01>` 並連 `<Picture N>`
-- [ ] 每段 `retention_analysis` 有 `fully_preserved` 列 T-001 `immutable` 錨點
-- [ ] 每個含產品的鏡頭有「使用狀態鎖句」，且按本鏡階段只寫對應一態（`before_use` 單品未接線未插電／`in_use` 插腳沒入＋單線／`after_use` 受電端屏幕顯示充電中，對應 T-001 `usagePhases` 與 Z-002 `product.usagePhases`）；三態不混
-- [ ] 每段 `np.txt` 已合併 T-001 全部 `aiRisks[].negativePrompt`
+- [ ] 每段 `retention_analysis` 有 `fully_preserved` 列 V-001 `immutable` 錨點
+- [ ] 每個含產品的鏡頭有「使用狀態鎖句」，且按本鏡階段只寫對應一態（`before_use` 單品未接線未插電／`in_use` 插腳沒入＋單線／`after_use` 受電端屏幕顯示充電中，對應 V-001 `usagePhases` 與 R-002 `product.usagePhases`）；三態不混
+- [ ] 每段 `np.txt` 已合併 V-001 全部 `aiRisks[].negativePrompt`
 - [ ] 有寫「單件」「只此一件」／`single unit only`
 - [ ] 沒有正面誘導詞（`prong on top`、`upside-down`、`extra cable`）
 - [ ] 產品的接口／按鈕／文字位置每鏡一致
 
-**修法**：把 T-001 錨點一字不差貼進 `fully_preserved` 與對應鏡頭；把 `aiRisks[].prevention` 的鎖句補進該鏡。
+**修法**：把 V-001 錨點一字不差貼進 `fully_preserved` 與對應鏡頭；把 `aiRisks[].prevention` 的鎖句補進該鏡。
 
 ---
 
@@ -155,9 +155,9 @@
 
 **檢查**
 
-- [ ] 台詞、畫面文字、提示詞中無 T-001 `bannedWords`（第一／唯一／最／頂級／100%／保證／永不／國家級…）
+- [ ] 台詞、畫面文字、提示詞中無 V-001 `bannedWords`（第一／唯一／最／頂級／100%／保證／永不／國家級…）
 - [ ] 無未確認的規格宣稱（瓦數、快充、認證、醫療功效）
-- [ ] 負向詞必有：`text, subtitle, watermark, logo, timestamp, arrows`（除 Z-004 `textMap` 指定要的畫面文字外）
+- [ ] 負向詞必有：`text, subtitle, watermark, logo, timestamp, arrows`（除 R-004 `textMap` 指定要的畫面文字外）
 - [ ] 無原視頻品牌／商標／角色名
 - [ ] 無「教師、醫生、專家」等未授權身份背書
 - [ ] 無醫療／療效對比（治療前後）

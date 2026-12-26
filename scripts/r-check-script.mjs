@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 3 劇本＋演出台詞質量門（零依賴）
-// 用法：node r-check-script.mjs <productSlug>/<videoSlug>/Z-003 目錄>
+// 用法：node r-check-script.mjs <productSlug>/<videoSlug>/R-003 目錄>
 
 import { existsSync, readFileSync, statSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -25,7 +25,7 @@ function readJson(file) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node r-check-script.mjs <Z-003 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-script.mjs <R-003 目錄>'); process.exit(2); }
   const dir = resolve(arg);
   const videoDir = dirname(dir);
   const fails = [], pass = [];
@@ -37,7 +37,7 @@ function main() {
   const badHtml = existsSync(join(dir, 'script.html')) && !htmlOk(join(dir, 'script.html'));
   const forbidden = existsSync(dir) ? readdirSync(dir).filter(f => /^(storyboard|assets)\b/i.test(f)) : [];
   chk('Z3S-G1', missing.length === 0 && !badHtml && forbidden.length === 0,
-    `Z-003 只有 script.json／md／html（缺：${missing.join('、') || '無'}${badHtml ? '；script.html 不合格' : ''}${forbidden.length ? '；禁止檔案：' + forbidden.join('、') : ''}）`);
+    `R-003 只有 script.json／md／html（缺：${missing.join('、') || '無'}${badHtml ? '；script.html 不合格' : ''}${forbidden.length ? '；禁止檔案：' + forbidden.join('、') : ''}）`);
   if (missing.includes('script.json')) {
     for (const p of pass) console.log(`PASS  ${p}`);
     for (const f of fails) console.log(`FAIL  ${f}`);
@@ -62,12 +62,12 @@ function main() {
   }
   chk('Z3S-G2', g2, `script schema／時間碼連續（shots=${shots.length}；${g2notes.join('；') || 'ok'}）`);
 
-  // Z3S-G3 對帳 Z-002：approved＋selectedBundle／總概括＋shotCards 鏡號／時間碼
-  const swapFile = join(videoDir, 'Z-002', 'swapPlan.json');
+  // Z3S-G3 對帳 R-002：approved＋selectedBundle／總概括＋shotCards 鏡號／時間碼
+  const swapFile = join(videoDir, 'R-002', 'swapPlan.json');
   const swap = existsSync(swapFile) ? readJson(swapFile) : null;
   const g3notes = [];
   let g3 = !!swap;
-  if (!swap) g3notes.push('未見 Z-002/swapPlan.json');
+  if (!swap) g3notes.push('未見 R-002/swapPlan.json');
   else {
     if (swap.approval?.status !== 'approved') { g3 = false; g3notes.push('swapPlan 未 approved'); }
     const sel = swap.selectedBundle || swap.approval?.selectedBundle;
@@ -88,7 +88,7 @@ function main() {
       }
     }
   }
-  chk('Z3S-G3', g3, `沿用 Z-002 已通過版本方案（selectedBundle＋oneLine 總概括）與原片鏡號／時間碼（${g3notes.join('；') || 'ok'}）`);
+  chk('Z3S-G3', g3, `沿用 R-002 已通過版本方案（selectedBundle＋oneLine 總概括）與原片鏡號／時間碼（${g3notes.join('；') || 'ok'}）`);
 
   // Z3S-G4 每鏡劇本欄位＋演出指示
   const g4notes = [];
@@ -107,7 +107,7 @@ function main() {
   // Z3S-G5 台詞只按已通過 dialogueMap.to（未改則沿用原片台詞）
   const g5notes = [];
   let g5 = !!swap;
-  if (!swap) g5notes.push('未見 Z-002/swapPlan.json');
+  if (!swap) g5notes.push('未見 R-002/swapPlan.json');
   else {
     const byId = new Map(shots.map(s => [s.id, s]));
     const dmByShot = new Map();
@@ -122,7 +122,7 @@ function main() {
       const nd = norm(s.dialogue);
       for (const t of tos) if (!nd.includes(norm(t))) { g5 = false; g5notes.push(`${sid} 台詞缺少已通過 dialogueMap.to：${t}`); }
     }
-    const tdFile = join(videoDir, 'Z-001', 'teardown.json');
+    const tdFile = join(videoDir, 'R-001', 'teardown.json');
     const td = existsSync(tdFile) ? readJson(tdFile) : null;
     const tdById = new Map((arr(td?.shots) ? td.shots : []).map(x => [x.id, x]));
     for (const s of shots) {
@@ -141,7 +141,7 @@ function main() {
   let g6 = true; const g6notes = [];
   if (!['pending', 'approved'].includes(ap.status)) { g6 = false; g6notes.push(`approval.status=${ap.status || '缺'}（需 pending 或 approved）`); }
   if (ap.status === 'approved' && !str(ap.approvedAt)) { g6 = false; g6notes.push('approved 但缺 approvedAt'); }
-  chk('Z3S-G6', g6, `劇本 Gate（status=${ap.status || '?'}；${g6notes.join('；') || (ap.status === 'approved' ? '已通過' : '待 T-007 一采後台詞審閱（影片＋逐鏡台詞）')}）`);
+  chk('Z3S-G6', g6, `劇本 Gate（status=${ap.status || '?'}；${g6notes.join('；') || (ap.status === 'approved' ? '已通過' : '待 V-007 一采後台詞審閱（影片＋逐鏡台詞）')}）`);
 
   for (const p of pass) console.log(`PASS  ${p}`);
   for (const f of fails) console.log(`FAIL  ${f}`);

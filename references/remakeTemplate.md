@@ -1,14 +1,14 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 V-004 設定圖）；產品先查 V-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
-# Z-004 改編生成輸出模板（電影式逐鏡版）
+# R-004 改編生成輸出模板（電影式逐鏡版）
 
 ## 1. `script.md`
 
 ```markdown
-# Z-004 改編劇本｜【videoSlug】｜【產品名】
+# R-004 改編劇本｜【videoSlug】｜【產品名】
 
 - 總時長：63.792 秒｜9:16｜24 鏡｜2 段（A：A1–A12、B：B1–B12；每段 <60 秒）
-- 鎖定：鏡號／時間碼／鏡長／景別／運鏡＝Z-003 keepLock
+- 鎖定：鏡號／時間碼／鏡長／景別／運鏡＝R-003 keepLock
 
 ## A 段（0–30.125 秒；A1–A12；對齊 31.542 秒）
 ### S01（A1）｜00:00.000–00:06.583｜特寫｜推近
@@ -51,12 +51,12 @@
 }
 ```
 
-> `code`／`segment`／`frames`／`alignedSec` 可按 Step 4 計算後回填；`id`／`startSec`／`endSec`／`shotSize`／`camera` 必須與 Z-003 一致。
+> `code`／`segment`／`frames`／`alignedSec` 可按 Step 4 計算後回填；`id`／`startSec`／`endSec`／`shotSize`／`camera` 必須與 R-003 一致。
 
 ## 3. `assets.md` ＋ `assets.json`
 
 ```markdown
-# Z-004 資產卡
+# R-004 資產卡
 
 ## C01 店員小美（character）
 - 外觀錨點：…
@@ -74,7 +74,7 @@
 …
 
 ## PR01 我的產品（product）
-- 外觀錨點（照抄 T-001 immutable）：…
+- 外觀錨點（照抄 V-001 immutable）：…
 - 使用狀態鎖句（CN／EN）：…
 
 ## 缺口清單
@@ -220,11 +220,11 @@
 - `prompts/*.txt` 內是 **逐鏡 H3 EN** 提示詞全文（只有 `[Shot 1]`、無時間碼）。
 - `prompts/np.txt` 是 **全局反向提示詞 EN**。
 - `refs/` 檔名 = `pool[].file`，**一律用資產 ID**（`C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`…，不用 `1.PNG` 流水號）；每鏡 `refs` 的順序就是該鏡 `<Picture 1..K>` 的順序。
-- 每段 `segments[]` 的 `frames` 必須 `< 1440`（<60 秒）；由 T-007 平均分段演算法按分鏡邊界切出（最少段數、先最小化最大段長再最小化平方和、無 ≥5 秒下限）。
+- 每段 `segments[]` 的 `frames` 必須 `< 1440`（<60 秒）；由 V-007 平均分段演算法按分鏡邊界切出（最少段數、先最小化最大段長再最小化平方和、無 ≥5 秒下限）。
 
 ## 6. 質量門
 
 ```bash
-node R-remakeWorkflow/scripts/r-check-prompts.mjs <productSlug>/<videoSlug>/Z-005
+node R-remakeWorkflow/scripts/r-check-prompts.mjs <productSlug>/<videoSlug>/R-005
 ```
 

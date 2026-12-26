@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 1 原片資產圖提取（零依賴）
-// 用法：node r-extract-assets.mjs <Z-001 目錄> [--per-asset 3]
+// 用法：node r-extract-assets.mjs <R-001 目錄> [--per-asset 3]
 //
-// 做乜：讀 Z-001/teardown.json 的 cast[]（角色／場景／道具／產品／動物），
-// 逐個資產去 Z-001/rea/shots/ 複製代表鏡頭的靜帧圖 → Z-001/originalAssets/<ID>_<shotId>.jpg
+// 做乜：讀 R-001/teardown.json 的 cast[]（角色／場景／道具／產品／動物），
+// 逐個資產去 R-001/rea/shots/ 複製代表鏡頭的靜帧圖 → R-001/originalAssets/<ID>_<shotId>.jpg
 // 並寫 originalAssets.json／originalAssets.md 供 Step 2 替換方案、Step 4 資產卡使用。
-// 注意：只是抽取「原片參考圖」；改編後的新資產圖在 Z-004 生成（16:9）。
+// 注意：只是抽取「原片參考圖」；改編後的新資產圖在 R-004 生成（16:9）。
 
 import { existsSync, mkdirSync, copyFileSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process';
 
 const args = process.argv.slice(2);
 const dirArg = args.find(a => !a.startsWith('--'));
-if (!dirArg) { console.error('用法：node r-extract-assets.mjs <Z-001 目錄> [--per-asset 3]'); process.exit(2); }
+if (!dirArg) { console.error('用法：node r-extract-assets.mjs <R-001 目錄> [--per-asset 3]'); process.exit(2); }
 const dir = resolve(dirArg);
 const perIdx = args.indexOf('--per-asset');
 const perAsset = perIdx >= 0 ? Math.max(1, Number(args[perIdx + 1]) || 3) : 3;
@@ -61,7 +61,7 @@ const manifest = {
   schema: 'z-original-assets.v1',
   generatedAt: new Date().toISOString(),
   sourceVideo: 'source/source.mp4',
-  note: '原片資產參考圖（由 source.mp4 按鏡頭中點抽 16:9 全幅靜帧，或由 rea/shots 全幅圖復制）；改編後的最終資產圖在 Z-004 生成。',
+  note: '原片資產參考圖（由 source.mp4 按鏡頭中點抽 16:9 全幅靜帧，或由 rea/shots 全幅圖復制）；改編後的最終資產圖在 R-004 生成。',
   assets: [],
 };
 const missing = [];
@@ -97,7 +97,7 @@ for (const c of cast) {
 }
 writeFileSync(join(dir, 'originalAssets.json'), JSON.stringify(manifest, null, 2), 'utf8');
 
-const lines = ['# 原片資產圖（Z-001/originalAssets）', '', '| ID | 類型 | 名稱 | 代表圖 | 原片鏡號 |', '|---|---|---|---|---|'];
+const lines = ['# 原片資產圖（R-001/originalAssets）', '', '| ID | 類型 | 名稱 | 代表圖 | 原片鏡號 |', '|---|---|---|---|---|'];
 for (const a of manifest.assets) {
   lines.push(`| ${a.id} | ${a.type} | ${(a.name || '').replace(/\|/g, '/')} | ${a.recommended || '（無）'} | ${(a.shots || []).join('、')} |`);
 }

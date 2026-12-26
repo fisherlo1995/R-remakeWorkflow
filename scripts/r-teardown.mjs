@@ -2,9 +2,9 @@
 // R-remakeWorkflow｜Step 1 拆解 工具（零依賴 Node ≥18）
 // 子命令：
 //   resolve   "<抖音分享文本或鏈接>"                  → { url, awemeId, shortcode, videoSlug }
-//   download  --url <url> --out <Z-001目錄> [--slug <slug>]
-//   decompose --video <mp4> --out <Z-001/rea 目錄> [--vlm] [--lang zh]
-//   check     <Z-001目錄>
+//   download  --url <url> --out <R-001目錄> [--slug <slug>]
+//   decompose --video <mp4> --out <R-001/rea 目錄> [--vlm] [--lang zh]
+//   check     <R-001目錄>
 
 import { spawnSync } from 'node:child_process';
 import {
@@ -174,7 +174,7 @@ function cmdDownload(args) {
       ? '可能需要抖音 Cookie：到 douyin-downloader 目錄執行 `python -m tools.cookie_fetcher --config config.yml` 掃碼登入，或設定環境變數 DOUYIN_COOKIE 後重試。'
       : (/ModuleNotFoundError|No module named/i.test(log)
         ? '缺少 Python 依賴：在 douyin-downloader 目錄執行 `python3 -m pip install -r requirements.txt` 後重試。'
-        : '下載器沒有產出 mp4；請看 Z-001/download/download.log，或請使用者手動提供視頻檔。');
+        : '下載器沒有產出 mp4；請看 R-001/download/download.log，或請使用者手動提供視頻檔。');
     console.log(JSON.stringify({ ok: false, error: '下載失敗：找不到 mp4', hint, logTail: log.slice(-1200) }, null, 2));
     process.exit(1);
   }
@@ -221,7 +221,7 @@ function resolveReaCli() {
 function deriveZDir(outDir) {
   const b = basename(outDir);
   if (b === 'rea') return dirname(outDir);
-  if (/^Z-001/i.test(b)) return outDir;
+  if (/^R-001/i.test(b)) return outDir;
   return '';
 }
 
@@ -231,7 +231,7 @@ function cmdDecompose(args) {
   if (!video || !existsSync(video)) fail(`找不到視頻檔：${video || '(未提供 --video)'}`);
   if (!outDir) fail('缺少 --out（rea 輸出目錄）');
 
-  // 鐵律：鏈接／本地視頻必須落到 <Z-001>/source/source.mp4（本地）
+  // 鐵律：鏈接／本地視頻必須落到 <R-001>/source/source.mp4（本地）
   let localSource = '';
   const zDir = deriveZDir(outDir);
   if (zDir) {
@@ -376,11 +376,11 @@ switch (cmd) {
 
 用法：
   node r-teardown.mjs resolve   "<抖音分享文本或鏈接>"
-  node r-teardown.mjs download  --url <url> --out <Z-001目錄> [--slug <videoSlug>]
-  node r-teardown.mjs decompose --video <mp4> --out <Z-001/rea目錄> [--vlm] [--lang zh]
-  node r-teardown.mjs check     <Z-001目錄>
+  node r-teardown.mjs download  --url <url> --out <R-001目錄> [--slug <videoSlug>]
+  node r-teardown.mjs decompose --video <mp4> --out <R-001/rea目錄> [--vlm] [--lang zh]
+  node r-teardown.mjs check     <R-001目錄>
 
-要點：來源視頻必須落到 <Z-001>/source/source.mp4（check 的 Z2-G6 會驗 ≥1KB）；
-      decompose 會自動複製本地 --video 去 Z-001/source/source.mp4；
+要點：來源視頻必須落到 <R-001>/source/source.mp4（check 的 Z2-G6 會驗 ≥1KB）；
+      decompose 會自動複製本地 --video 去 R-001/source/source.mp4；
       check 亦會驗 teardown.html（必做 HTML 報告，Z2-G7）。`);
 }

@@ -1,11 +1,11 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 V-004 設定圖）；產品先查 V-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
-# Z-002 替換分析（替換方案）輸出模板
+# R-002 替換分析（替換方案）輸出模板
 
 ## 一、`swapPlan.md` 模板
 
 ```markdown
-# Z-002 替換方案｜【videoSlug】→【我的產品】
+# R-002 替換方案｜【videoSlug】→【我的產品】
 
 - 產品：<產品名>（PR01）
 - 參考視頻：<videoSlug>（總長 <totalDurationSec> 秒，<N> 鏡）
@@ -29,7 +29,7 @@
 - 總時長：X 秒
 - 鏡號：S01…SN
 - 鎖定項：鏡號／時間碼／鏡長／景別／運鏡／剪輯節奏／段結構／轉場
-- 聲明：Z-004／Z-005 不得改動上述項目
+- 聲明：R-004／R-005 不得改動上述項目
 
 ## 2. 角色替換
 | 原 | 新角色 | 身份 | 外貌 | 服裝 | 語氣 | 與產品／店舖關係 | 對應人群 | 理由 |
@@ -44,7 +44,7 @@
 | --- | --- | --- | --- |
 
 ## 5. 產品替換與動作適配
-- 原產品 → 我的產品（PR01），引用 T-001 錨點與使用狀態
+- 原產品 → 我的產品（PR01），引用 V-001 錨點與使用狀態
 - 使用狀態必看：…
 | 鏡 | 原動作 | 判定 | 新動作 | 為什麼 |
 | --- | --- | --- | --- | --- |
@@ -114,7 +114,7 @@
   ],
   "product": {
     "from": "", "to": "PR01", "name": "",
-    "anchorsRef": "T-001/productDecomposition.md#1b",
+    "anchorsRef": "V-001/productDecomposition.md#1b",
     "usageStates": [""],
     "usagePhases": { "beforeUse": "", "inUse": "", "afterUse": "" },
     "actionAdaptations": [
@@ -149,13 +149,13 @@
 }
 ```
 
-> **用戶確認 Gate**：剛完成 swapPlan 時 `approval` 可先寫 `null`；**必須先把方案與可調整選項交給用戶選擇／確認**，用戶只說要調整時保持 `null` 並回改 Z-002。只有用戶明確說「通過／確認」才寫入 `approval.status = "approved"`、`approvedAt`、`note`，重新同步 Projects；Z-004 只接受 `approval.status === "approved"` 的 swapPlan。
+> **用戶確認 Gate**：剛完成 swapPlan 時 `approval` 可先寫 `null`；**必須先把方案與可調整選項交給用戶選擇／確認**，用戶只說要調整時保持 `null` 並回改 R-002。只有用戶明確說「通過／確認」才寫入 `approval.status = "approved"`、`approvedAt`、`note`，重新同步 Projects；R-004 只接受 `approval.status === "approved"` 的 swapPlan。
 
 ### 欄位約束（`r-check-swap.mjs` 會查）
 
 - `keepLock.shotIds` 非空、`statement` 非空、`totalDurationSec` > 0。
 - `shotCards` 與 `keepLock.shotIds` 同長同序；每張 `subject`／`scene`／`action` 非空；`dialogue` 可為空字串但鍵必須存在；`keep.shotSize`／`keep.camera` 非空。
-- 若本目錄上一層存在 `Z-001/teardown.json`：`shotCards[i].startSec/endSec` 必須與 Z-001 的 `shots[i]` 一致（差 ≤0.01）。
+- 若本目錄上一層存在 `R-001/teardown.json`：`shotCards[i].startSec/endSec` 必須與 R-001 的 `shots[i]` 一致（差 ≤0.01）。
 - `characters`／`scenes`／`props` 各 ≥1，欄位齊。
 - `product.to` 非空；`actionAdaptations` ≥1，`status` ∈ `same`／`adapt`／`drop`。
 - 每張 `shotCards` 的非空 `dialogue` 都有對應 `dialogueMap`（`shot` 相同、`to` 非空）。

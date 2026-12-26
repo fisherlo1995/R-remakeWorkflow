@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow Step 5 提示詞與 TELA assets 質量門（零依賴）
-// 用法：node r-check-prompts.mjs <Z-005 目錄>
+// 用法：node r-check-prompts.mjs <R-005 目錄>
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -10,7 +10,7 @@ const str = v => typeof v === 'string' && v.trim().length > 0;
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const arr = v => Array.isArray(v);
 
-// 角色鎖（CHARACTER LOCK，2026-12-24 用戶定）：Z-005 必須逐鏡鎖定男女主／所有 Cxx 的臉
+// 角色鎖（CHARACTER LOCK，2026-12-24 用戶定）：R-005 必須逐鏡鎖定男女主／所有 Cxx 的臉
 function extractLockLine(text, cid, lang) {
   const re = lang === 'cn'
     ? new RegExp(`角色鎖\\s*[（(]\\s*${cid}\\s*[）)]\\s*[：:]\\s*([^\\n]+)`, 'i')
@@ -71,7 +71,7 @@ function checkPerShot(dir, tela, seg, chk) {
     && str(seg.aspect) && num(seg.totalDurationSec) && seg.totalDurationSec > 0 && shots.length >= 1,
     `segments.json schema／mode=perShot／aspect／totalDurationSec／shots（shots=${shots.length}）`);
 
-  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ T-007 平均分段 <60 秒（切點只在分鏡邊界）
+  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ V-007 平均分段 <60 秒（切點只在分鏡邊界）
   let g2 = shots.length >= 1;
   const g2notes = [];
   let prevEnd = 0;
@@ -135,8 +135,8 @@ function checkPerShot(dir, tela, seg, chk) {
   const g3notes = [];
   const ids = shots.map(s => s.shotId);
   if (new Set(ids).size !== ids.length) { g3 = false; g3notes.push('shotId 重複'); }
-  const sb004 = join(dirname(dir), 'Z-004', 'storyboard.json');
-  const sb003 = join(dirname(dir), 'Z-003', 'storyboard.json');
+  const sb004 = join(dirname(dir), 'R-004', 'storyboard.json');
+  const sb003 = join(dirname(dir), 'R-003', 'storyboard.json');
   const sbPath = existsSync(sb004) ? sb004 : sb003;
   const sb = existsSync(sbPath) ? readJson(sbPath) : undefined;
   if (sb && arr(sb.shots)) {
@@ -368,10 +368,10 @@ function checkPerShot(dir, tela, seg, chk) {
   }
   chk('Z5-G14', g14, `角色鎖（CHARACTER LOCK，男女主強制）：每鏡 refs 有 Cxx＋Cxx_FACE、H3 CN/EN 與 promptFile 角色鎖逐字一致、固定角色臉身份句、全局負面詞齊（${g14notes.join('；') || 'ok'}）`);
 
-  // Z5-G8 storyboard vs Z-003
+  // Z5-G8 storyboard vs R-003
   let g8 = true; const g8notes = [];
   if (sb && arr(sb.shots)) {
-    const swapFile = join(dirname(dir), 'Z-002', 'swapPlan.json');
+    const swapFile = join(dirname(dir), 'R-002', 'swapPlan.json');
     if (existsSync(swapFile)) {
       const sw = readJson(swapFile);
       const cards = arr(sw?.shotCards) ? sw.shotCards : [];
@@ -381,21 +381,21 @@ function checkPerShot(dir, tela, seg, chk) {
         if (a.id !== b.shot || Math.abs(a.startSec - b.startSec) > 0.01 || Math.abs(a.endSec - b.endSec) > 0.01) { g8 = false; g8notes.push(`${a.id} 時間碼不一致`); }
         if (a.shotSize !== b.keep?.shotSize || a.camera !== b.keep?.camera) { g8 = false; g8notes.push(`${a.id} 景別／運鏡不一致`); }
       }
-    } else g8notes.push('未見 Z-002 swapPlan.json（略過鎖定對帳）');
+    } else g8notes.push('未見 R-002 swapPlan.json（略過鎖定對帳）');
     // storyboard 時間碼以原片為準；segments 另有 17k+5 對齊，totalDuration 只作寬鬆提醒\n    if (Math.abs((sb.totalDurationSec ?? -1) - seg.totalDurationSec) > 2) { g8notes.push('提示：storyboard totalDuration 與 segments 相差 >2 秒（對齊差異）'); }
   } else g8notes.push('未見 storyboard.json（略過）');
-  chk('Z5-G8', g8, `storyboard 與 Z-002 鎖定一致（${g8notes.join('；') || 'ok'}）`);
+  chk('Z5-G8', g8, `storyboard 與 R-002 鎖定一致（${g8notes.join('；') || 'ok'}）`);
 
   // Z5-G9 assets.json
   let g9 = true; const g9notes = ['未見 assets.json（略過）'];
-  const assetsFile = join(dirname(dir), 'Z-004', 'assets.json');
+  const assetsFile = join(dirname(dir), 'R-004', 'assets.json');
   if (existsSync(assetsFile)) {
     const a = readJson(assetsFile);
     const list = arr(a?.assets) ? a.assets : [];
     g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
     g9notes.length = 0;
     for (const x of list) {
-      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'Z-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
+      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'R-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
     }
   }
   chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
@@ -411,9 +411,9 @@ function checkPerShot(dir, tela, seg, chk) {
   }
   chk('Z5-G12', g12, `Step 4 用戶確認 Gate（${g12notes.join('；') || 'ok'}）`);
 
-  // Z5-G10 人讀檔（Z-005 目錄）
-  let g10 = true; let g10msg = '（非 Z-005 目錄，略過）';
-  if (basename(dir) === 'Z-005') {
+  // Z5-G10 人讀檔（R-005 目錄）
+  let g10 = true; let g10msg = '（非 R-005 目錄，略過）';
+  if (basename(dir) === 'R-005') {
     const need = ['h3Prompts.md', 'videoPrompts.json'];
     const missing = need.filter(f => !existsSync(join(dir, f)));
     g10 = missing.length === 0;
@@ -423,7 +423,7 @@ function checkPerShot(dir, tela, seg, chk) {
 
   // Z5-G11 HTML 報告
   const baseDir = basename(dir);
-  if (baseDir === 'Z-004') {
+  if (baseDir === 'R-004') {
     const htmls = ['script.html', 'storyboard.html', 'assets.html', 'h3Prompts.html', 'videoPrompts.html'];
     const notes = []; let g11 = true;
     for (const f of htmls) {
@@ -432,8 +432,8 @@ function checkPerShot(dir, tela, seg, chk) {
       const st = statSync(p); const t = readFileSync(p, 'utf8').toLowerCase();
       if (st.size < 2000 || !t.includes('<html') || !t.includes('</html>')) { g11 = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`); }
     }
-    chk('Z5-G11', g11, `Z-004 五份 HTML 齊（${notes.join('；') || 'ok'}）`);
-  } else if (baseDir === 'Z-005') {
+    chk('Z5-G11', g11, `R-004 五份 HTML 齊（${notes.join('；') || 'ok'}）`);
+  } else if (baseDir === 'R-005') {
     const htmls = ['optimizationReport.html', 'h3Prompts.html'];
     const notes = []; let ok = true;
     for (const f of htmls) {
@@ -442,7 +442,7 @@ function checkPerShot(dir, tela, seg, chk) {
       const st = statSync(p); const t = readFileSync(p, 'utf8').toLowerCase();
       if (st.size < 2000 || !t.includes('<html') || !t.includes('</html>')) { ok = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`); }
     }
-    chk('Z5-H1', ok, `Z-005 HTML 齊（optimizationReport.html／h3Prompts.html）（${notes.join('；') || 'ok'}）`);
+    chk('Z5-H1', ok, `R-005 HTML 齊（optimizationReport.html／h3Prompts.html）（${notes.join('；') || 'ok'}）`);
   }
 }
 
@@ -465,7 +465,7 @@ function readJson(file) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node r-check-prompts.mjs <Z-005 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-prompts.mjs <R-005 目錄>'); process.exit(2); }
   const dir = resolve(arg);
   const tela = join(dir, 'telaAssets');
   const segFile = join(tela, 'segments.json');
@@ -477,7 +477,7 @@ function main() {
   const seg = readJson(segFile);
   if (!seg) { console.log('FAIL: segments.json 解析失敗'); process.exit(1); }
 
-  // 電影式逐鏡模式（Z-004 新格式：mode:"perShot"＋shots[]；舊 15 秒 segments 相容）
+  // 電影式逐鏡模式（R-004 新格式：mode:"perShot"＋shots[]；舊 15 秒 segments 相容）
   if (isPerShot(seg)) {
     checkPerShot(dir, tela, seg, chk);
     for (const p of pass) console.log(`PASS  ${p}`);
@@ -510,7 +510,7 @@ function main() {
   chk('Z5-G2', g2, `分段連續、≥5 秒、frames 對齊 17k+5（${g2notes.join('；') || 'ok'}）`);
 
   // Z5-G3 shot coverage
-  const sb = existsSync(join(dirname(dir), 'Z-003', 'storyboard.json')) ? readJson(join(dirname(dir), 'Z-003', 'storyboard.json')) : undefined;
+  const sb = existsSync(join(dirname(dir), 'R-003', 'storyboard.json')) ? readJson(join(dirname(dir), 'R-003', 'storyboard.json')) : undefined;
   const covered = segs.flatMap(s => arr(s.shotIds) ? s.shotIds : []);
   const dup = covered.filter((x, i) => covered.indexOf(x) !== i);
   let g3 = segs.every(s => arr(s.shotIds) && s.shotIds.length >= 1) && dup.length === 0;
@@ -574,10 +574,10 @@ function main() {
   }
   chk('Z5-G7', g7, `videoPrompts.json 對應（${g7notes.join('；') || 'ok'}）`);
 
-  // Z5-G8 storyboard vs Z-003
+  // Z5-G8 storyboard vs R-003
   let g8 = true; const g8notes = [];
   if (sb && arr(sb.shots)) {
-    const swapFile = join(dirname(dir), 'Z-002', 'swapPlan.json');
+    const swapFile = join(dirname(dir), 'R-002', 'swapPlan.json');
     if (existsSync(swapFile)) {
       const sw = readJson(swapFile);
       const cards = arr(sw?.shotCards) ? sw.shotCards : [];
@@ -587,28 +587,28 @@ function main() {
         if (a.id !== b.shot || Math.abs(a.startSec - b.startSec) > 0.01 || Math.abs(a.endSec - b.endSec) > 0.01) { g8 = false; g8notes.push(`${a.id} 時間碼不一致`); }
         if (a.shotSize !== b.keep?.shotSize || a.camera !== b.keep?.camera) { g8 = false; g8notes.push(`${a.id} 景別／運鏡不一致`); }
       }
-    } else g8notes.push('未見 Z-002 swapPlan.json（略過鎖定對帳）');
+    } else g8notes.push('未見 R-002 swapPlan.json（略過鎖定對帳）');
     // storyboard 時間碼以原片為準；segments 另有 17k+5 對齊，totalDuration 只作寬鬆提醒\n    if (Math.abs((sb.totalDurationSec ?? -1) - seg.totalDurationSec) > 2) { g8notes.push('提示：storyboard totalDuration 與 segments 相差 >2 秒（對齊差異）'); }
   } else g8notes.push('未見 storyboard.json（略過）');
-  chk('Z5-G8', g8, `storyboard 與 Z-002 鎖定一致（${g8notes.join('；') || 'ok'}）`);
+  chk('Z5-G8', g8, `storyboard 與 R-002 鎖定一致（${g8notes.join('；') || 'ok'}）`);
 
   // Z5-G9 assets.json
   let g9 = true; const g9notes = ['未見 assets.json（略過）'];
-  const assetsFile = join(dirname(dir), 'Z-004', 'assets.json');
+  const assetsFile = join(dirname(dir), 'R-004', 'assets.json');
   if (existsSync(assetsFile)) {
     const a = readJson(assetsFile);
     const list = arr(a?.assets) ? a.assets : [];
     g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
     g9notes.length = 0;
     for (const x of list) {
-      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'Z-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
+      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'R-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
     }
   }
   chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
 
-  // Z5-G10 人讀檔（Z-005 目錄）
-  let g10 = true; let g10msg = '（非 Z-005 目錄，略過）';
-  if (basename(dir) === 'Z-005') {
+  // Z5-G10 人讀檔（R-005 目錄）
+  let g10 = true; let g10msg = '（非 R-005 目錄，略過）';
+  if (basename(dir) === 'R-005') {
     const need = ['h3Prompts.md', 'videoPrompts.json'];
     const missing = need.filter(f => !existsSync(join(dir, f)));
     g10 = missing.length === 0;
@@ -616,9 +616,9 @@ function main() {
   }
   chk('Z5-G10', g10, g10msg);
 
-  // Z5-G11：Z-004 五份 HTML 報告（必做；只在 Z-004 目錄檢查）
+  // Z5-G11：R-004 五份 HTML 報告（必做；只在 R-004 目錄檢查）
   const baseDir = basename(dir);
-  if (baseDir === 'Z-004') {
+  if (baseDir === 'R-004') {
     const htmls = ['script.html', 'storyboard.html', 'assets.html', 'h3Prompts.html', 'videoPrompts.html'];
     const notes = [];
     let g11 = true;
@@ -631,9 +631,9 @@ function main() {
         g11 = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`);
       }
     }
-    chk('Z5-G11', g11, `Z-004 五份 HTML 齊（script／storyboard／assets／h3Prompts／videoPrompts）（${notes.join('；') || 'ok'}）`);
-  } else if (baseDir === 'Z-005') {
-    // Z-005 複檢時順便驗 Z-005 自己的 HTML 報告
+    chk('Z5-G11', g11, `R-004 五份 HTML 齊（script／storyboard／assets／h3Prompts／videoPrompts）（${notes.join('；') || 'ok'}）`);
+  } else if (baseDir === 'R-005') {
+    // R-005 複檢時順便驗 R-005 自己的 HTML 報告
     const htmls = ['optimizationReport.html', 'h3Prompts.html'];
     const notes = [];
     let ok = true;
@@ -646,7 +646,7 @@ function main() {
         ok = false; notes.push(`${f} 太細或唔係完整 HTML（${st.size}B）`);
       }
     }
-    chk('Z5-H1', ok, `Z-005 HTML 齊（optimizationReport.html／h3Prompts.html）（${notes.join('；') || 'ok'}）`);
+    chk('Z5-H1', ok, `R-005 HTML 齊（optimizationReport.html／h3Prompts.html）（${notes.join('；') || 'ok'}）`);
   }
 
   for (const p of pass) console.log(`PASS  ${p}`);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow｜Step 4 分鏡（構圖鎖）質量門（零依賴）
-// 用法：node r-check-storyboard.mjs <productSlug>/<videoSlug>/Z-004 目錄>
+// 用法：node r-check-storyboard.mjs <productSlug>/<videoSlug>/R-004 目錄>
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -21,28 +21,28 @@ function htmlOk(file) {
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node r-check-storyboard.mjs <Z-004 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-storyboard.mjs <R-004 目錄>'); process.exit(2); }
   const dir = resolve(arg);
   const fails = [], pass = [];
   const chk = (id, cond, msg) => (cond ? pass : fails).push(`${id} ${msg}`);
 
-  // Z3-G1 檔案齊（文檔＋HTML）＋Z-003 劇本已 approved
+  // Z3-G1 檔案齊（文檔＋HTML）＋R-003 劇本已 approved
   const files = ['storyboard.json', 'storyboard.md', 'storyboard.html'];
   const missing = files.filter(f => !existsSync(join(dir, f)));
   const htmlMissing = ['storyboard.html'].filter(f => existsSync(join(dir, f)) && !htmlOk(join(dir, f)));
   chk('Z3-G1', missing.length === 0 && htmlMissing.length === 0,
-    `Z-004 分鏡檔案齊（缺：${[...missing, ...htmlMissing].join('、') || '無'}）`);
+    `R-004 分鏡檔案齊（缺：${[...missing, ...htmlMissing].join('、') || '無'}）`);
   if (missing.includes('storyboard.json')) { for (const p of pass) console.log(`PASS  ${p}`); for (const f of fails) console.log(`FAIL  ${f}`); console.log('\n結果：FAIL'); process.exit(1); }
 
-  // Z3-G0 先驗：Z-003 劇本已備（台詞審閱移至 T-007 一采之後：Z-003 可為 pending「待一采台詞審閱」，approved 亦可）
-  const scriptFile = join(dirname(dir), 'Z-003', 'script.json');
+  // Z3-G0 先驗：R-003 劇本已備（台詞審閱移至 V-007 一采之後：R-003 可為 pending「待一采台詞審閱」，approved 亦可）
+  const scriptFile = join(dirname(dir), 'R-003', 'script.json');
   let sc = null;
   try { sc = existsSync(scriptFile) ? JSON.parse(readFileSync(scriptFile, 'utf8').replace(/^\uFEFF/, '')) : null; } catch {}
   const scShotById = new Map((arr(sc?.shots) ? sc.shots : []).map(x => [x.id, x]));
   const g0Status = sc?.approval?.status || '';
   const g0Ok = !!sc && ['pending', 'approved'].includes(g0Status) && (g0Status !== 'approved' || str(sc.approval?.approvedAt));
   chk('Z3-G0', g0Ok,
-    `Z-003 劇本已備（${sc ? `status=${g0Status || '?'}` : '未見 script.json'}；台詞審閱移至 T-007 一采之後，不在此等通過）`);
+    `R-003 劇本已備（${sc ? `status=${g0Status || '?'}` : '未見 script.json'}；台詞審閱移至 V-007 一采之後，不在此等通過）`);
 
   let sb;
   try { sb = JSON.parse(readFileSync(join(dir, 'storyboard.json'), 'utf8').replace(/^\uFEFF/, '')); }
@@ -61,9 +61,9 @@ function main() {
   }
   chk('Z3-G2', g2, `storyboard schema／shots 時間碼連續（shots=${shots.length}；${g2notes.join('；') || 'ok'}）`);
 
-  // Z3-G3 與已通過的 Z-002 swapPlan.shotCards 對帳（沿用原片結構）
+  // Z3-G3 與已通過的 R-002 swapPlan.shotCards 對帳（沿用原片結構）
   let g3 = true; const g3notes = [];
-  const swapFile = join(dirname(dir), 'Z-002', 'swapPlan.json');
+  const swapFile = join(dirname(dir), 'R-002', 'swapPlan.json');
   const swap = existsSync(swapFile) ? JSON.parse(readFileSync(swapFile, 'utf8').replace(/^\uFEFF/, '')) : null;
   if (swap) {
     if (swap.approval?.status !== 'approved') { g3 = false; g3notes.push('swapPlan 未 approved'); }
@@ -79,8 +79,8 @@ function main() {
       if (Math.abs(Number(a.startSec) - Number(b.startSec)) > 0.02 || Math.abs(Number(a.endSec) - Number(b.endSec)) > 0.02) { g3 = false; g3notes.push(`${a.id} 時間碼與 swapPlan 不一致`); }
       if (a.shotSize !== b.keep?.shotSize || a.camera !== b.keep?.camera) { g3 = false; g3notes.push(`${a.id} 景別／運鏡與保留鎖不一致`); }
     }
-  } else g3notes.push('未見 Z-002/swapPlan.json（略過鎖定對帳）');
-  chk('Z3-G3', g3, `storyboard 與 Z-002 保留鎖一致（${g3notes.join('；') || 'ok'}）`);
+  } else g3notes.push('未見 R-002/swapPlan.json（略過鎖定對帳）');
+  chk('Z3-G3', g3, `storyboard 與 R-002 保留鎖一致（${g3notes.join('；') || 'ok'}）`);
 
   // Z3-G4 每鏡必須有構圖鎖（compositionLock）且欄位齊
   const g4notes = [];
@@ -99,7 +99,7 @@ function main() {
   }
   chk('Z3-G4', g4, `逐鏡構圖鎖 compositionLock 齊（${g4notes.join('；') || 'ok'}）`);
 
-  // Z3-G5 每鏡核心欄位＋與 Z-003 已通過劇本台詞一致
+  // Z3-G5 每鏡核心欄位＋與 R-003 已通過劇本台詞一致
   let g5 = shots.length >= 1; const g5notes = [];
   const normD = v => String(v || '').replace(/[\s／/、，。,.!?！？「」『』“”"'']/g, '');
   for (const s of shots) {
@@ -109,9 +109,9 @@ function main() {
     if (typeof s.dialogue !== 'string') { g5 = false; g5notes.push(`${s.id} dialogue 需為字串（無台詞用 ""）`); }
     if (!str(s.speaker) && str(s.dialogue)) { g5 = false; g5notes.push(`${s.id} 有台詞但缺 speaker`); }
     const ss = scShotById.get(s.id);
-    if (ss && normD(s.dialogue) !== normD(ss.dialogue)) { g5 = false; g5notes.push(`${s.id} 分鏡台詞≠Z-003 已通過劇本台詞`); }
+    if (ss && normD(s.dialogue) !== normD(ss.dialogue)) { g5 = false; g5notes.push(`${s.id} 分鏡台詞≠R-003 已通過劇本台詞`); }
   }
-  chk('Z3-G5', g5, `逐鏡 subject／scene／action／dialogue／speaker 且對齊 Z-003 劇本（${g5notes.join('；') || 'ok'}）`);
+  chk('Z3-G5', g5, `逐鏡 subject／scene／action／dialogue／speaker 且對齊 R-003 劇本（${g5notes.join('；') || 'ok'}）`);
 
   // Z3-G6 台詞只按已通過 dialogueMap.to（沒有改寫則沿用原片台詞）
   const norm = v => String(v || '').replace(/[\s／/、，。,.!?！？「」『』“”"'']/g, '');
@@ -120,7 +120,7 @@ function main() {
     if (swap.approval?.status !== 'approved') { g6 = false; g6notes.push('swapPlan 未 approved'); }
     const dm = arr(swap.dialogueMap) ? swap.dialogueMap : [];
     const byId = new Map(shots.map(s => [s.id, s]));
-    const tdFile = join(dirname(dir), 'Z-001', 'teardown.json');
+    const tdFile = join(dirname(dir), 'R-001', 'teardown.json');
     const td = existsSync(tdFile) ? JSON.parse(readFileSync(tdFile, 'utf8').replace(/^\uFEFF/, '')) : null;
     const tdById = new Map((arr(td?.shots) ? td.shots : []).map(x => [x.id, x]));
     const dmByShot = new Map();
@@ -140,7 +140,7 @@ function main() {
       const o = tdById.get(s.id);
       if (o && str(o.dialogue) && norm(s.dialogue) !== norm(o.dialogue)) { g6 = false; g6notes.push(`${s.id} 未經替換方案改了台詞`); }
     }
-  } else g6notes.push('未見 Z-002/swapPlan.json（略過台詞對帳）');
+  } else g6notes.push('未見 R-002/swapPlan.json（略過台詞對帳）');
   chk('Z3-G6', g6, `台詞只按已通過替換方案（${g6notes.join('；') || 'ok'}）`);
 
   for (const p of pass) console.log(`PASS  ${p}`);

@@ -7,16 +7,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 
 const NEXT = {
-  'T-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
-  'Z-001': 'Step 1 拆解＋原片資產提取：r-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → r-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
-  'Z-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → r-check-swap.mjs → sync',
-  'Z-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
-  'Z-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → r-check-storyboard＋r-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → r-check-assets → sync',
-  'Z-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → r-check-prompts.mjs → sync',
-  'T-007': 'T-telaPipeline／t7-tela-generate：讀 Z-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
-  'T-008': 't8-tela-audit：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
-  'T-009': 't9-tela-sound-cover：BGM＋封面＋發布包',
-  DONE: '全部完成：可交付 T-007/master_upscale.mp4、封面與 BGM 報告',
+  'V-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
+  'R-001': 'Step 1 拆解＋原片資產提取：r-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → r-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
+  'R-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → r-check-swap.mjs → sync',
+  'R-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 V-007 一采之後：一采完成不做 V-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
+  'R-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → r-check-storyboard＋r-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → r-check-assets → sync',
+  'R-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → r-check-prompts.mjs → sync',
+  'V-007': 'T-telaPipeline／v7-tela-generate：讀 R-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 V-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 V-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
+  'V-008': 'v8-tela-audit：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
+  'V-009': 'v9-tela-sound-cover：BGM＋封面＋發布包',
+  DONE: '全部完成：可交付 V-007/master_upscale.mp4、封面與 BGM 報告',
 };
 
 const has = (dir, ...files) => files.filter(f => existsSync(join(dir, f)));
@@ -31,46 +31,46 @@ const htmlOk = f => {
 const readJson = f => { try { return JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, '')); } catch { return null; } };
 
 function stepStatus(videoDir, step, productDir) {
-  if (step === 'T-001') {
-    const base = join(productDir, 'T-001');
+  if (step === 'V-001') {
+    const base = join(productDir, 'V-001');
     if (!existsSync(base)) return { state: 'missing', note: '未做' };
     const ok = existsSync(join(base, 'productDecomposition.md')) || readdirSync(base).some(n => /^productDecompositionV\d+\.md$/.test(n));
     const html = existsSync(join(base, 'productReport.html')) || readdirSync(base).some(n => /^productReportV\d+\.html$/.test(n));
     if (ok && html) return { state: 'done', note: '產品分解已備' };
     return { state: ok || html ? 'partial' : 'missing', note: '未完成產品分解' };
   }
-  if (step === 'T-007' || step === 'T-008' || step === 'T-009') {
-    const f = { 'T-007': 'report.html', 'T-008': 'auditReport.html', 'T-009': 'bgmCoverReport.html' }[step];
+  if (step === 'V-007' || step === 'V-008' || step === 'V-009') {
+    const f = { 'V-007': 'report.html', 'V-008': 'auditReport.html', 'V-009': 'bgmCoverReport.html' }[step];
     const p = join(videoDir, step, f);
     return existsSync(p) ? { state: 'done', note: `${f} 已存在` } : { state: 'missing', note: `未有 ${step}/${f}` };
   }
   const dir = join(videoDir, step);
   if (!existsSync(dir)) return { state: 'missing', note: '未做' };
-  if (step === 'Z-001') {
+  if (step === 'R-001') {
     const hit = has(dir, 'teardown.json', 'teardown.md', 'teardown.html').length;
     const src = existsSync(join(dir, 'source', 'source.mp4')) && statSync(join(dir, 'source', 'source.mp4')).size >= 1024;
     const oa = existsSync(join(dir, 'originalAssets.json'));
     if (hit === 3 && src && oa) return { state: 'done', note: '拆解＋原片資產圖已備' };
     return { state: 'partial', note: `缺：${[hit < 3 && 'teardown 三件套', !src && 'source/source.mp4', !oa && 'originalAssets.json'].filter(Boolean).join('、')}` };
   }
-  if (step === 'Z-002') {
+  if (step === 'R-002') {
     const need = ['swapPlan.json', 'swapPlan.md', 'swapPlan.html'];
     if (need.some(f => !existsSync(join(dir, f)))) return { state: 'partial', note: `缺 ${need.filter(f => !existsSync(join(dir, f))).join('、')}` };
     const plan = readJson(join(dir, 'swapPlan.json'));
     if (plan?.approval?.status !== 'approved') return { state: 'partial', note: '替換方案已備；等用戶選擇／說「通過」寫入 approval' };
     return { state: 'done', note: '替換方案已通過（approval=approved）' };
   }
-  if (step === 'Z-003') {
+  if (step === 'R-003') {
     const need = ['script.json', 'script.md', 'script.html'];
     const miss = need.filter(f => !existsSync(join(dir, f)));
     if (miss.length) return { state: 'partial', note: `缺 ${miss.join('、')}` };
     const sc = readJson(join(dir, 'script.json'));
-    // 台詞審閱已移至 T-007 一采之後：script 齊（pending 可）即當呢步完成，可進 Step 4
+    // 台詞審閱已移至 V-007 一采之後：script 齊（pending 可）即當呢步完成，可進 Step 4
     if (sc?.approval?.status === 'approved') return { state: 'done', note: '劇本＋演出台詞已通過（script approval=approved）' };
-    if (['pending', undefined].includes(sc?.approval?.status)) return { state: 'done', note: '劇本＋演出台詞已備（台詞審閱移至 T-007 一采後：一采完成不審計，發 MP4＋逐鏡台詞）' };
+    if (['pending', undefined].includes(sc?.approval?.status)) return { state: 'done', note: '劇本＋演出台詞已備（台詞審閱移至 V-007 一采後：一采完成不審計，發 MP4＋逐鏡台詞）' };
     return { state: 'partial', note: `script.approval.status=${sc?.approval?.status} 無效（需 pending 或 approved）` };
   }
-  if (step === 'Z-004') {
+  if (step === 'R-004') {
     const need = ['storyboard.json', 'storyboard.md', 'storyboard.html', 'assets.json', 'assets.md', 'assets.html'];
     const miss = need.filter(f => !existsSync(join(dir, f)));
     if (miss.length) return { state: 'partial', note: `缺 ${miss.join('、')}` };
@@ -82,7 +82,7 @@ function stepStatus(videoDir, step, productDir) {
     }
     return { state: 'done', note: '分鏡＋資產卡＋用戶通過已備' };
   }
-  if (step === 'Z-005') {
+  if (step === 'R-005') {
     const need = ['videoPrompts.json', 'h3Prompts.md', 'telaAssets/segments.json', 'optimizationReport.html'];
     const miss = need.filter(f => !existsSync(join(dir, f)));
     if (miss.length) return { state: 'partial', note: `缺 ${miss.join('、')}` };
@@ -108,16 +108,16 @@ function main() {
   if (!arg) { console.error('用法：node r-status.mjs <Projects>/<productSlug>/<videoSlug>'); process.exit(2); }
   const target = resolve(arg);
   let productDir = target, videoDir = target;
-  // 如果傳 product 目錄（有 T-001 但無 Z-001），找其下唯一的 videoSlug
+  // 如果傳 product 目錄（有 V-001 但無 R-001），找其下唯一的 videoSlug
   const children = existsSync(target) ? readdirSync(target, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name) : [];
-  if (existsSync(join(target, 'T-001')) && !existsSync(join(target, 'Z-001')) && !existsSync(join(target, 'Z-002'))) {
+  if (existsSync(join(target, 'V-001')) && !existsSync(join(target, 'R-001')) && !existsSync(join(target, 'R-002'))) {
     const vids = children.filter(n => !/^T-00\d$/.test(n) && !n.startsWith('.'));
     if (vids.length === 1) { videoDir = join(target, vids[0]); console.log(`\n（自動進入 video：${vids[0]}）`); }
   } else {
     productDir = resolve(target, '..');
-    if (!existsSync(join(productDir, 'T-001'))) productDir = resolve(target, '..');
+    if (!existsSync(join(productDir, 'V-001'))) productDir = resolve(target, '..');
   }
-  const steps = ['T-001', 'Z-001', 'Z-002', 'Z-003', 'Z-004', 'Z-005', 'T-007', 'T-008', 'T-009'];
+  const steps = ['V-001', 'R-001', 'R-002', 'R-003', 'R-004', 'R-005', 'V-007', 'V-008', 'V-009'];
   console.log(`\n📁 ${videoDir}`);
   let next = 'DONE';
   for (const s of steps) {

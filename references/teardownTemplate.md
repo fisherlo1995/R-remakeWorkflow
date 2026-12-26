@@ -1,11 +1,11 @@
-> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：Z-001 拆解｜Z-002 替換方案（完整版本方案＋總概括 Gate）｜Z-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜Z-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 T-004 設定圖）；產品先查 T-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜Z-005 提示詞＋TELA assets。
+> ℹ️ 本檔沿用自舊 R 技能參考資料；新流程步驟目錄以 `SKILL.md` 為準：R-001 拆解｜R-002 替換方案（完整版本方案＋總概括 Gate）｜R-003 劇本＋演出台詞（唔設 Gate；台詞審閱移至 T 首輪一采後）｜R-004 分鏡＋資產卡提示詞→進入 Step 4 按提示詞自動用 seedream 5.5 生成場景／改動道具／角色形象圖＋角色設定圖（形象圖後立即自動圖生圖生成 V-004 設定圖）；產品先查 V-001：有產品資產圖直接用、只有產品圖才生成、都無先問用戶；角色無指定參考人像先問用戶，說「直接生成」就不用參考圖直接生成｜R-005 提示詞＋TELA assets。
 
-# Z-001 視頻拆解輸出模板
+# R-001 視頻拆解輸出模板
 
 ## 一、`teardown.md` 模板
 
 ```markdown
-# Z-001 爆款拆解報告｜【videoSlug】
+# R-001 爆款拆解報告｜【videoSlug】
 
 - 來源：<原始鏈接>
 - 標題：<title>　作者：<author>　時長：<durationSec> 秒　比例：<aspect>　解析度：<resolution>
@@ -111,4 +111,4 @@
 
 ## 三、`teardown.html`（必做）
 
-按 `references/htmlReport.md` 產出單檔離線 HTML：`<header>`（Z-001 視頻拆解＋標題／作者／videoSlug／日期）、`<video controls playsinline src="source/source.mp4"></video>`（本地視頻）、摘要、結構時間軸、逐鏡表、台詞逐字稿、cast、包裝、聲音、DNA、不可照搬、待確認。≥2KB，內容與 `teardown.md`／`teardown.json` 一致；質量門 Z2-G7 會檢查。
+按 `references/htmlReport.md` 產出單檔離線 HTML：`<header>`（R-001 視頻拆解＋標題／作者／videoSlug／日期）、`<video controls playsinline src="source/source.mp4"></video>`（本地視頻）、摘要、結構時間軸、逐鏡表、台詞逐字稿、cast、包裝、聲音、DNA、不可照搬、待確認。≥2KB，內容與 `teardown.md`／`teardown.json` 一致；質量門 Z2-G7 會檢查。

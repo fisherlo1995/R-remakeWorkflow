@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // R-remakeWorkflow Step 2 替換方案質量門（零依賴）
-// 用法：node r-check-swap.mjs <productSlug>/<videoSlug>/Z-002/swapPlan.json
+// 用法：node r-check-swap.mjs <productSlug>/<videoSlug>/R-002/swapPlan.json
 
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -11,7 +11,7 @@ const arr = v => Array.isArray(v);
 
 function main() {
   const arg = process.argv[2];
-  if (!arg) { console.error('用法：node r-check-swap.mjs <swapPlan.json 或 Z-002 目錄>'); process.exit(2); }
+  if (!arg) { console.error('用法：node r-check-swap.mjs <swapPlan.json 或 R-002 目錄>'); process.exit(2); }
   let file = arg;
   try { if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'swapPlan.json'); } catch { /* ignore */ }
   if (!existsSync(file)) { console.log(`FAIL: 找不到 ${file}`); process.exit(1); }
@@ -33,9 +33,9 @@ function main() {
   const fieldsOk = cards.length >= 1 && cards.every(c => c && str(c.subject) && str(c.scene) && str(c.action) && typeof c.dialogue === 'string' && c.keep && str(c.keep.shotSize) && str(c.keep.camera));
   chk('Z3-G3', sameOrder && fieldsOk, `shotCards 與 shotIds 同長同序、欄位齊（cards=${cards.length}，sameOrder=${sameOrder}）`);
 
-  // Z3-G4：與 Z-001 對帳
-  const z2file = join(dirname(dirname(file)), 'Z-001', 'teardown.json');
-  let g4 = true, g4msg = '未見 Z-001/teardown.json（略過時間碼對帳）';
+  // Z3-G4：與 R-001 對帳
+  const z2file = join(dirname(dirname(file)), 'R-001', 'teardown.json');
+  let g4 = true, g4msg = '未見 R-001/teardown.json（略過時間碼對帳）';
   if (existsSync(z2file)) {
     try {
       const z2 = JSON.parse(readFileSync(z2file, 'utf8'));
@@ -47,8 +47,8 @@ function main() {
         if (Math.abs((zshots[i].endSec ?? -1) - (cards[i].endSec ?? -2)) > 0.01) timeOk = false;
       }
       g4 = sameCount && timeOk;
-      g4msg = `shotCards 與 Z-001 逐鏡時間碼一致（z2Shots=${zshots.length}，cards=${cards.length}，timeOk=${timeOk}）`;
-    } catch (e) { g4 = false; g4msg = `讀 Z-001 失敗：${e.message}`; }
+      g4msg = `shotCards 與 R-001 逐鏡時間碼一致（z2Shots=${zshots.length}，cards=${cards.length}，timeOk=${timeOk}）`;
+    } catch (e) { g4 = false; g4msg = `讀 R-001 失敗：${e.message}`; }
   }
   chk('Z3-G4', g4, g4msg);
 
