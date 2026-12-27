@@ -141,7 +141,7 @@ function main() {
   let g6 = true; const g6notes = [];
   if (!['pending', 'approved'].includes(ap.status)) { g6 = false; g6notes.push(`approval.status=${ap.status || '缺'}（需 pending 或 approved）`); }
   if (ap.status === 'approved' && !str(ap.approvedAt)) { g6 = false; g6notes.push('approved 但缺 approvedAt'); }
-  chk('Z3S-G6', g6, `劇本 Gate（status=${ap.status || '?'}；${g6notes.join('；') || (ap.status === 'approved' ? '已通過' : '待 T-007 一采後台詞審閱（影片＋逐鏡台詞）')}）`);
+  chk('Z3S-G6', g6, `劇本 Gate（status=${ap.status || '?'}；${g6notes.join('；') || (ap.status === 'approved' ? '已通過' : 'R 系列不設台詞預審 Gate；首輪一采後直接 T-008 逐鏡審計，完整一采交用戶 Gate 1')}）`);
 
   for (const p of pass) console.log(`PASS  ${p}`);
   for (const f of fails) console.log(`FAIL  ${f}`);
