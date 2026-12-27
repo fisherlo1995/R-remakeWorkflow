@@ -136,7 +136,7 @@ function main() {
   }
   chk('Z3S-G5', g5, `台詞只按已通過版本方案 dialogueMap（${g5notes.join('；') || 'ok'}）`);
 
-  // Z3S-G6 approval 狀態合法（pending＝待「一采台詞審閱」可；approved 需 approvedAt）
+  // Z3S-G6 approval 狀態合法（R 系列不設台詞預審 Gate：pending 可；approved 需 approvedAt）
   const ap = sc.approval || {};
   let g6 = true; const g6notes = [];
   if (!['pending', 'approved'].includes(ap.status)) { g6 = false; g6notes.push(`approval.status=${ap.status || '缺'}（需 pending 或 approved）`); }

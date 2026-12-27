@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// R-remakeWorkflow｜逐鏡台詞表（給 T 技能首輪一采「台詞審閱版」用；零依賴）
+// R-remakeWorkflow｜逐鏡台詞表（工具保留；僅 G 技能 Step 1Z 劇本審計版使用，R 系列不要求；零依賴）
 // 讀 <branch>/R-003/script.json，逐鏡對上 R-005/telaAssets/segments.json 的鏡號 code（A1、A2…），
 // 輸出可直接貼入對話的簡表 Markdown：鏡號（A1、A2…）｜台詞（無台詞＝（無台詞））。
 //
@@ -7,7 +7,7 @@
 //   node r-dialogue-list.mjs <branch 或 <branch>/R-003>
 //   node r-dialogue-list.mjs <branch> --out "<file.md>"   # 同時寫檔
 //
-// 說明：台詞審閱已移至 T 技能首輪一采之後（R-remakeWorkflow v3.6.0）。本表在 master_first.mp4 發用戶時一併貼在對話。
+// 說明：2026-12-27 最新口徑——只有 G 技能首輪一采交「劇本審計版（MP4＋逐鏡台詞表）」；R 技能首輪一采後直接 T-008 審計，全 PASS 後完整一采 MP4 交 Gate 1，不交台詞表。
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
