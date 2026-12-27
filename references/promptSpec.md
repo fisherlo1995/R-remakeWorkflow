@@ -8,7 +8,7 @@
 
 - **一鏡一條提示詞**：每個分鏡（`storyboard.shots[i]`）獨立一條 H3 提示詞，檔名 `prompts/<code>.txt`（`A1`＝第一段第一個分鏡、`A2`…；`B1`＝第二段第一個分鏡…）。
 - **逐鏡幀數**：該鏡時間跨度 `span` → `frames = 5 + 17 × round((span × 24 − 5) ÷ 17)`（17k+5，最短 5 幀）；`alignedSec = durationSec = frames ÷ 24`。
-- **分段（T-007 平均分段）**：最少段數；每段 Σframes `< 1440`（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
+- **分段（T-007 平均分段）**：最少段數；每段 每段 ≤32 鏡（已移除 60 秒／≤32 鏡（已移除 60 秒／1440 幀限制）限制）（<60 秒）；切點只在分鏡邊界；先最小化最大段長，再最小化平方和；**無 ≥5 秒下限**。段代號 A、B、C…，段內分鏡 A1、A2…／B1、B2…。
 - 每鏡 `refs` **0–9 張**（0 張＝純文字 T2VA，僅用於本鏡完全沒有任何已建資產的角色／場景／產品）；提示詞裡的 `<Picture N>` 是**該鏡局部編號**，依 `shots[].refs` 陣列順序（1 起算）。
 - **逐鏡 refs，禁止共用「四圖池」**：每鏡只列、只傳本鏡真正用到的參考圖；不得在提示詞寫「Fixed four-image reference pool（C01.PNG, C12.PNG, SC09.PNG, PR01.PNG…）」或列出未使用圖名——T-007 會把每鏡 `refs` 寫入同一 storyboard job 的 `shots[].refs`，各鏡用自己那組，互不共用；若所有鏡被塞同一組四圖池，路人／背景人物就會套用主角臉。
 - **角色鎖（CHARACTER LOCK，硬規則，v3.7.0；男女主與所有 `Cxx` 強制）**：每個含 `Cxx` 角色的鏡，`refs` 必須同時有 `Cxx.PNG`（基準參考）＋`Cxx_FACE.PNG`（R-004 專用正面臉部錨定參考），排前段；`h3.cn`、`h3.en`、`promptFile` 必須有角色鎖行且同一角色全片逐字一致（CN `角色鎖（Cxx）：<assets.json characterLock.cn 原文>；全程同一張固定角色臉，不換臉、不變臉、五官不漂移、髮型不變。`；EN `CHARACTER LOCK (Cxx): <characterLock.en 原文>; the same fixed character face throughout, no face morph, no identity drift, no face swap, no mid-shot face change.`）；`detailed_description` 必須有固定角色臉身份句（臉部以 `<Picture N>`（`Cxx_FACE.PNG`）與 `<Picture M>`（`Cxx.PNG`）為唯一身份錨定，不突然變臉；EN 同步）。缺任一即 `r-check-prompts.mjs` Z5-G14 FAIL，T-007 生成前也會拒生成。詳見 R-005 角色鎖硬規則。
@@ -123,7 +123,7 @@ non_diegetic_music:
 
 ## 五、自檢（`r-check-prompts.mjs` 覆蓋大部分）
 
-- 逐鏡：`shots[]` 每鏡 17k+5、A1…／B1… 命名；平均分段每段 <60 秒、切點只在分鏡邊界、無 ≥5 秒下限。
+- 逐鏡：`shots[]` 每鏡 17k+5、A1…／B1… 命名；平均分段每段 ≤32 鏡（已移除 60 秒限制；≤32 鏡＝單一段 A 全片）、切點只在分鏡邊界、無 ≥5 秒下限。
 - 六段齊、順序對、段名前無散落文字；EN 以 `subject_definitions:` 開頭後 `Global language:`。
 - **只有 `[Shot 1]` 且無時間碼**；不得有 `[Shot 2+]` 或 `At 00:xx.xxx`。
 - `<Subject N>`／`<Picture N>` 每鏡一致；`<d>` 成對且含語言標籤。

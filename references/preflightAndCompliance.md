@@ -25,7 +25,7 @@
 ## 2. 卡門（任一 FAIL 不得入 T；按 Z 的 H3 逐鏡提示詞實際情況判 N/A）
 
 ### 2.1 包絡硬門
-- 每鏡 frames 為 `5 + 17k`、分段每段 `<60 秒（<1440 幀）`、切點只在分鏡邊界；`segments.json` 覆蓋全部鏡不重不漏；`segments[].durationSec`、`shots[].alignedFrames` 與 `videoPrompts` 對齊。
+- 每鏡 frames 為 `5 + 17k`、分段每段 ≤32 鏡（已移除 60 秒限制；≤32 鏡＝單一段 A 全片）`、切點只在分鏡邊界；`segments.json` 覆蓋全部鏡不重不漏；`segments[].durationSec`、`shots[].alignedFrames` 與 `videoPrompts` 對齊。
 - H3 六段標題順序齊：`subject_definitions:`／`summary:`／`retention_analysis:`／`detailed_description:`／`overall_soundscape:`／`non_diegetic_music:`；每鏡只有 `[Shot 1]`、無時碼；`<d>` 成對；欄目只按獨占整行標題識別。
 
 ### 2.2 模型可見載荷門

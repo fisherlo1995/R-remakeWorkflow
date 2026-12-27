@@ -420,7 +420,7 @@ R-004/
 
 > 時機：**R-004 資產圖全部生成並獲用戶明確通過（`characterApproved=true`）之後、進 R-005 之前**：先看白模確認機位／走位／時序，再整理素材（R-005）。規範：`D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`。
 
-23. **先定逐鏡 `code`＋`frames`（與 R-005 對齊）**：按 `R-003/script.json` 各鏡 `startSec/endSec` 用 `5+17k`（24fps，最接近 24×秒數）定每鏡 `frames`；`code`（`A1、A2…`／`B1…`）按 R-005 平均分段規則（每段 <60 秒、切點只在分鏡邊界）分配。**同一組 `code`／`frames` 寫入 `R-004/whitebox/previz.json`，R-005 `segments.json` 必須逐字沿用**。
+23. **先定逐鏡 `code`＋`frames`（與 R-005 對齊）**：按 `R-003/script.json` 各鏡 `startSec/endSec` 用 `5+17k`（24fps，最接近 24×秒數）定每鏡 `frames`；`code`（`A1、A2…`／`B1…`）按 R-005 平均分段規則（每段 ≤32 鏡（已移除 60 秒限制；≤32 鏡＝單一段 A 全片）、切點只在分鏡邊界）分配。**同一組 `code`／`frames` 寫入 `R-004/whitebox/previz.json`，R-005 `segments.json` 必須逐字沿用**。
 24. **寫 `R-004/whitebox/previz.json`**（schema `whitebox-previz.v1`）：`width/height/fps` 按成片 aspect（9:16＝`1080×1920`、16:9＝`1920×1080`；`fps:24`）；`sets` 每個 `SCxx` 場景一組灰盒布景（尺寸／家具位置／門窗／牆角線按 `R-004/storyboard.json` 的 Space Map 世界座標，**不鏡像**）；`shots[]` 每鏡：`code`、`shotId`（＝storyboard 鏡號）、`frames`、`set`、`cast[]`（劇本 `Cxx` 角色 ID＋固定分色，同一角色全片同色；`face` 朝向按 `compositionLock.eyeline／subjectPosition`；`anim[]` 寫走位／進出畫／倒地／遞物／消失關鍵幀）、`props[]`（產品 `PR01` 與改動道具位置／時間）、`fx[]`（爆炸／粉霧 `birth` ≥ 台詞結束幀，對齊時序鎖）、`camera`（`keys` 按 `compositionLock` 的 shotSize／camera／angle／lens／subjectPosition 寫起止機位；`lensKeys` 做變焦；`handheld` 做手持）；**反打鏡（機位在另側）不得拍到鏡頭後方家具**。
 25. **抽靜格 QA＋改 spec**：`node D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\scripts\whiteboxPreviz.mjs --spec "<branch>\R-004\whitebox\previz.json" --stills "A1:1,28,56;A2:5,40"` → 逐鏡對 `compositionLock`（景別／機位角度／主體在畫面位置／軸線／反打背景）改到滿意；白模靜格／整片可用 `<RichMediaCard>` 發用戶看（白模＝過程預演，唔係成片）。
 26. **正式渲染**：`node D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\scripts\whiteboxPreviz.mjs --spec "<branch>\R-004\whitebox\previz.json" --out "<branch>\R-004\whitebox"` → `clips/A1.mp4…`（逐鏡）＋`whitebox_master.mp4`（整片）＋`whitebox_manifest.json`。只改某幾鏡：`--shots A5,A9 --resume`（其餘 clip 略過，自動重拼 master）。渲染期間如 TELA 隊列正忙（GPU 滿載）先等空檔，不得 cancel／kill TELA（T 鐵則 15）。
@@ -481,7 +481,7 @@ R-005/
 
 1. **逐鏡對齊與平均分段**（T-007 規則，24fps）：
    - 每鏡 `frames = 5 + 17k`（最接近 24×秒數；`alignFramesSec`）；`alignedSec = frames/24`；
-   - A1、A2…／B1… 命名：按原順序**平均分段、每段 <60 秒（<1440 幀）、切點只在分鏡邊界**；
+   - A1、A2…／B1… 命名：按原順序**平均分段、每段 ≤32 鏡（已移除 60 秒限制；≤32 鏡＝單一段 A 全片）、切點只在分鏡邊界**；
    - `segments.json` `shots[]` 保留 `shotId`＝`R-004/storyboard.json` 鏡號、`code`＝A1…、`startSec/endSec`＝原片時間碼、`timelineDurationSec`、`frames`、`alignedSec`、`durationSec`、`segment`、`orderInSegment`、`promptFile`、`negativePromptFile`、`refs[]`。
 2. **寫 `videoPrompts.json`（逐鏡）**：`shots[]` 每鏡：`code`／`shotId`／`content`／`dialogueFlow[]`／`seedance`（首行「時長：」）／`h3{cn,en}`（六段式：`subject_definitions:`／`summary:`／`retention_analysis:`／`detailed_description:`／`overall_soundscape:`／`non_diegetic_music:`）／`refs[]`。
 3. **寫 `telaAssets/prompts/<code>.txt`**：每鏡一條 H3 六段式 EN（只有 `[Shot 1]`、無時間碼）；`np.txt` 全局反向詞；把 `R-004/refs` 複製到 `R-005/telaAssets/refs/`。**`refs[]`、`pool[].file`、`telaAssets/refs/` 檔名必須沿用資產 ID（如 `C01.PNG`、`C12.PNG`、`SC09.PNG`、`PR01.PNG`），不得改成 `1.PNG`、`2.PNG` 等流水號；`<Picture N>` 只代表該鏡 `refs[]` 中的第 N 個順序。**
