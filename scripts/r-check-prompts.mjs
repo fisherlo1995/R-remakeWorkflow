@@ -29,7 +29,7 @@ function refIdOf(raw) {
 }
 
 function alignFrames(frames) { return 5 + 17 * Math.max(0, Math.round((frames - 5) / 17)); }
-const FPS = 24, MIN_FRAMES = 5, MAX_SEGMENT_FRAMES = 1440;
+const FPS = 24, MIN_FRAMES = 5, MAX_SEGMENT_SHOTS = 32; // 2026-12-27 用戶定：已移除 60 秒（1440 幀）分段限制，只保留 TELA 單次 storyboard ≤32 鏡上限
 function alignFramesSec(span) {
   const raw = Math.round(Number(span) * FPS);
   return Math.max(MIN_FRAMES, MIN_FRAMES + 17 * Math.round((raw - MIN_FRAMES) / 17));
@@ -40,7 +40,7 @@ function segmentLetter(index) {
   do { s = String.fromCharCode(65 + (n % 26)) + s; n = Math.floor(n / 26) - 1; } while (n >= 0);
   return s;
 }
-// 平均分段：最少段數、每段 Σframes < 1440（<60 秒）、切點只在分鏡邊界、先最小化最大段長再最小化平方和
+// 平均分段（2026-12-27 起已移除 <60 秒限制）：最少段數、每段 ≤32 鏡（TELA 單次 storyboard 上限）、切點只在分鏡邊界、先最小化最大段長再最小化平方和；≤32 鏡＝單一段 A（全片一個 job）
 function partitionFrames(frames) {
   const n = frames.length;
   const prefix = [0];
@@ -51,8 +51,8 @@ function partitionFrames(frames) {
   for (let i = 1; i <= n; i++) {
     for (let j = 0; j < i; j++) {
       if (!dp[j]) continue;
+      if (i - j > MAX_SEGMENT_SHOTS) continue;
       const s = sum(j, i);
-      if (s >= MAX_SEGMENT_FRAMES) continue;
       const cand = { segs: dp[j].segs + 1, max: Math.max(dp[j].max, s), sq: dp[j].sq + s * s, cuts: [...dp[j].cuts, [j, i]] };
       const cur = dp[i];
       if (!cur || cand.segs < cur.segs || (cand.segs === cur.segs && cand.max < cur.max)
@@ -71,7 +71,7 @@ function checkPerShot(dir, tela, seg, chk) {
     && str(seg.aspect) && num(seg.totalDurationSec) && seg.totalDurationSec > 0 && shots.length >= 1,
     `segments.json schema／mode=perShot／aspect／totalDurationSec／shots（shots=${shots.length}）`);
 
-  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ T-007 平均分段 <60 秒（切點只在分鏡邊界）
+  // Z5-G2 逐鏡 17k+5 對齊（無 ≥5 秒下限）＋ 分段 ≤32 鏡（已移除 60 秒限制；切點只在分鏡邊界）
   let g2 = shots.length >= 1;
   const g2notes = [];
   let prevEnd = 0;
@@ -93,7 +93,7 @@ function checkPerShot(dir, tela, seg, chk) {
 
   const cuts = shots.length ? partitionFrames(shots.map(s => Number(s.frames))) : null;
   let groups = [];
-  if (!cuts) { g2 = false; g2notes.push('無法平均分段（每段需 <60 秒）'); }
+  if (!cuts) { g2 = false; g2notes.push('無法平均分段（每段需 ≤32 鏡）'); }
   else {
     groups = cuts.map(([a, b], segIdx) => ({
       id: segmentLetter(segIdx),
@@ -121,14 +121,13 @@ function checkPerShot(dir, tela, seg, chk) {
       if (arr(sg.shotIds) && sg.shotIds.join(',') !== g.shotIds.join(',')) { g2 = false; g2notes.push(`段 ${g.id} shotIds 不一致`); }
       const sf = Number(sg.frames ?? 0);
       if (sf && sf !== g.frames) { g2 = false; g2notes.push(`段 ${g.id} frames=${sf}≠${g.frames}`); }
-      if (Number(sg.frames ?? 0) >= MAX_SEGMENT_FRAMES) { g2 = false; g2notes.push(`段 ${g.id} 幀數 ≥1440（≥60 秒）`); }
       const sd = Number(sg.durationSec ?? sg.alignedSec ?? 0);
       if (sd && Math.abs(sd - g.alignedSec) > 0.03) { g2 = false; g2notes.push(`段 ${g.id} durationSec=${sd}≠${g.alignedSec}`); }
     });
   } else {
     g2notes.push('未提供 segments[]（自動分段摘要可由 shots 推導）');
   }
-  chk('Z5-G2', g2, `逐鏡 17k+5 對齊（無 ≥5 秒下限）、A1…/B1… 命名、平均分段每段 <60 秒（${g2notes.join('；') || 'ok'}）`);
+  chk('Z5-G2', g2, `逐鏡 17k+5 對齊（無 ≥5 秒下限）、A1…/B1… 命名、每段 ≤32 鏡（已移除 60 秒限制）（${g2notes.join('；') || 'ok'}）`);
 
   // Z5-G3 逐鏡覆蓋 storyboard
   let g3 = shots.length >= 1 && shots.every(s => str(s.shotId));
