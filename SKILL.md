@@ -511,9 +511,12 @@ R-005/
 5. **HTML 必做**：`videoPrompts.html`、`h3Prompts.html`、`optimizationReport.html`。
 6. **質量門 ⛔**：`node …\scripts\r-check-prompts.mjs <…>/R-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
 7. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-005 --message "R-005 提示詞＋telaAssets"`。
-8. **直接進入 T 技能（Z 首輪一采＝台詞審閱版，唔審計）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 T 技能**；不得分開叫用 `T-telaPipeline`／`T-telaPipeline`／`T-telaPipeline`。
-   - **首位入口（R 系列專用）＝ T 技能 Step 1Z**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采後，**不做 T-008 審計**，直接 `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → `v0-sync` 同步 → **同一回覆**用 `<RichMediaCard>` 發 MP4（移動端先 `FileBatchUpload` 取 URL）＋ `node …\R-remakeWorkflow\scripts\r-dialogue-list.mjs "<branch>"` 產出的**逐鏡台詞表**（Markdown，貼在對話中），寫明「睇完片回覆點改（例如 A12 台詞改為……）；冇問題就回覆『通過』」。
-   - **用戶回覆修改** → 按 Step 3 第 6 點改 R-003／R-004／R-005 → 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → `shotQueue.mjs --stage first --code <受影響鏡> --force`（單鏡 lineage，其他鏡保留）→ `shotConcat --stage first --segment all --skipAuditGate` → 再發最新 MP4＋逐鏡台詞表。循環到用戶明確回覆「通過」→ 寫 `script.approval.status="approved"`（重跑 `r-check-script`＋sync）→ **回 T 標準流程**：T-008 逐鏡逐幀審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3 → T-009。T 技能的三個人工 Gate 仍須當次將母版發用戶並等明確「通過」。
+8. **直接進入 T 技能（R 系列首輪一采 → 直接 T-008 審計 → 完整一采 MP4）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 T 技能**；不得分開叫用 `T-telaPipeline`／`T-telaPipeline`／`T-telaPipeline`。R 系列**不套用 G 技能 Step 1Z 台詞審閱版**。
+   - **首輪一采**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采。
+   - **直接 T-008 逐鏡逐幀審計**：逐鏡核語意、調度、台詞讀音、口型、手勢、產品用法、站位、跨鏡連續性、首尾錨 bleed；全部 PASS 後才可合成。
+   - **合成完整一采**：`shotConcat.mjs --folder "<branch>" --stage first --segment all`（正式合成，**不加 `--skipAuditGate`**）→ `master_first.mp4` → `v0-sync` 同步 → **當次以 `<RichMediaCard>` 發完整一采 MP4 給用戶（Gate 1）**（移動端先 `FileBatchUpload` 取 URL），等用戶明確回覆「通過」。R 系列不交付台詞審閱版、不要求先核對台詞。
+   - **用戶提出修改** → 按 Step 3 第 6 點改齊 R-003／R-004／R-005 三層 → 重跑 check PASS → sync → `shotQueue.mjs --stage first --code <受影響鏡> --force`（一采一改，保留其他鏡下游）→ 重跑 T-008 受影響鏡全部 PASS → `shotConcat.mjs --stage first --segment all` 重拼完整一采 → 再發完整一采 MP4。
+   - **用戶明確回覆 Gate 1「通過」後** → `shotQueue --approve first` → 二采 → 二采 T-008 審計 → 重拼 `master_second.mp4` → Gate 2 → 超分 → Gate 3 → T-009。T 技能的三個人工 Gate 均須當次將母版發用戶並等明確「通過」。
 
 ### 自檢
 - [ ] `segments.json` shots 覆蓋 `R-004/storyboard.json` 不重不漏；17k+5 對齊、每段 <60s
@@ -535,9 +538,9 @@ R-005/
 
 - **直接進入（硬性）**：Step 5 PASS＋sync 後，直接進入 T 技能開始生成，不再詢問「是否進入 T 技能？」。
 - **T 技能（`T-telaPipeline`，T-007＋T-008＋T-009 已合併）**：**直接使用本合併技能**，讀 `<Projects>/<productSlug>/<videoSlug>/R-005/telaAssets/`，由同一入口依序完成：
-  1. **Z 首輪一采（台詞審閱版，不做 T-008 審計）**：`shotQueue --stage first --auto` → `shotConcat --stage first --segment all --skipAuditGate` → 同一回覆發 `master_first.mp4`（`RichMediaCard`；移動端先 `FileBatchUpload`）＋逐鏡台詞表（`r-dialogue-list.mjs`）。
-  2. 用戶回覆修改 → 改 R-003／R-004／R-005 對應內容 → check PASS → sync → `shotQueue --stage first --code <鏡> --force` → `shotConcat --stage first --segment all --skipAuditGate` → 再發 MP4＋台詞表。
-  3. 用戶明確「通過」→ 寫 `R-003/script.json.approval.status="approved"` → `r-check-script` PASS → sync → 回 T 標準流程：T-008 逐鏡逐幀審計 → Gate 1 `master_first.mp4` 發用戶確認 → 二采 → 審計 → Gate 2 → 超分 → 審計 → Gate 3 → 自動接續 T-009 後期。
+  1. **首輪一采 → 直接 T-008 審計 → 完整一采 MP4**：`shotQueue --stage first --auto` → T-008 逐鏡逐幀審計全部 PASS → `shotConcat --stage first --segment all`（正式合成，不用 `--skipAuditGate`）→ 以 `<RichMediaCard>` 發完整一采 `master_first.mp4` 給用戶（Gate 1；移動端先 `FileBatchUpload`）。不套用 G 式 Step 1Z 台詞審閱版、不附逐鏡台詞表。
+  2. 用戶回覆修改 → 改齊 R-003／R-004／R-005 對應三層 → check PASS → sync → `shotQueue --stage first --code <鏡> --force`（只重抽受影響鏡）→ 重跑 T-008 全部 PASS → `shotConcat --stage first --segment all` 重拼完整一采 → 再發完整一采 MP4。
+  3. 用戶明確 Gate 1「通過」→ `shotQueue --approve first` → 二采 → 二采 T-008 審計 → `shotConcat --stage second --segment all` 重拼 `master_second.mp4` → Gate 2 → 超分 → 審計 → Gate 3 → 自動接續 T-009 後期。
   **不要分開叫用 t7／t8／t9 原技能。**
 - 回退：T-008 發現提示詞問題 → 改 `R-005`（重跑 r-check-prompts）→ 重抽；若替換內容出錯 → 返 `R-002` 重新過用戶 Gate。
 
@@ -545,16 +548,16 @@ R-005/
 |---|---|---|
 | Step 1 | Step 2 | `R-001/teardown.json`＋`originalAssets.json` |
 | Step 2 | Step 3 | `R-002/swapPlan.json`（`approval.status="approved"`＋`selectedBundle`＋總概括） |
-| Step 3 | Step 4 | `R-003/script.json`（`r-check-script` PASS；`approval.status` 可為 `pending`＝待一采台詞審閱）＋`script.md/html` |
+| Step 3 | Step 4 | `R-003/script.json`（`r-check-script` PASS；`approval.status="pending"` 僅表示未另設預審 Gate，R 系列不設台詞審閱版）＋`script.md/html` |
 | Step 4 | Step 5 | `R-004/storyboard.json`＋`R-004/assets.json`＋`refs/`＋`R-004/whitebox/`（分鏡白模 clips＋`whitebox_manifest.json`＋`whiteboxAudit.json` PASS） |
-| Step 5 | T 技能 | `R-005/telaAssets/`（用 `T-telaPipeline`：先 Step 1Z 台詞審閱版一采 → 通過後回 T-008 審計 → Gate 1…） |
+| Step 5 | T 技能 | `R-005/telaAssets/`（用 `T-telaPipeline`：R 首輪一采 → 直接 T-008 審計全 PASS → 完整一采 `master_first.mp4` 交用戶 Gate 1 → 通過後二采 → Gate 2 → 超分 → Gate 3） |
 
 ---
 
 ## 回退路由
 
 - 用戶改替換選項 → 返 Step 2 改 `swapPlan.json`（更新版本方案與 `oneLine` 總概括，重設 `approval.status="pending"`）→ 用戶再次明確通過 → 重跑 Step 3～5。
-- Step 3 劇本／台詞／演出指示要改（包括用戶看 T 首輪一采後回覆的台詞修改）→ 改 `R-003/script.*`（同步 `R-004/storyboard.*`、`R-005/videoPrompts.json`、`R-005/telaAssets/prompts/<code>.txt`、`h3Prompts.*`）→ 重跑 check → sync；`approval.status` 保持／重設 `pending`；已出片就只重抽受影響鏡 `shotQueue --stage first --code <鏡> --force` → `shotConcat --stage first --segment all --skipAuditGate` → 重發 MP4＋逐鏡台詞表；等用戶明確通過才寫 `approved` 並回 T 標準流程。
+- Step 3 劇本／台詞／演出指示要改（包括用戶看完整一采後回覆的修改）→ 改齊 `R-003/script.*`（同步 `R-004/storyboard.*`、`R-005/videoPrompts.json`、`R-005/telaAssets/prompts/<code>.txt`、`h3Prompts.*`）→ 重跑 check → sync → 已出片就只重抽受影響鏡 `shotQueue --stage first --code <鏡> --force` → 重跑 T-008 全 PASS → `shotConcat --stage first --segment all` 重拼完整一采 → 重發完整一采 MP4；等用戶 Gate 1 明確通過才 `--approve first` 進二采。
 - Step 4 分鏡構圖鎖／台詞對唔上 → 修 `R-004/storyboard.*` 再 `r-check-storyboard.mjs`；資產提示詞修 `R-004/assets.*` 再 `r-check-assets.mjs --prompts-only`。
 - Step 4 角色卡唔似 → 重生成角色卡；未通過唔可以生成其他資產。
 - Step 5 提示詞問題 → 改 `R-005` 提示詞（`videoPrompts.json`＋`telaAssets/prompts/*.txt`＋`h3Prompts.*`）→ `r-check-prompts.mjs` PASS → sync。
@@ -579,7 +582,7 @@ R-005/
 └── T-009/  …
 ```
 
-腳本（`R-remakeWorkflow/scripts/`）：`r-sync.mjs`（pull／sync／new-product／new-video／sync-skills／list-skills）、`r-status.mjs`、`r-teardown.mjs`（resolve／download／decompose／check）、`r-extract-assets.mjs`、`r-check-swap.mjs`、`r-check-script.mjs`、`r-check-storyboard.mjs`、`r-check-assets.mjs`、`r-check-prompts.mjs`、`r-dialogue-list.mjs`（讀 `R-003/script.json`＋`R-005/telaAssets/segments.json` 輸出精簡逐鏡台詞表（只兩欄：鏡號 code｜台詞；無台詞標「（無台詞）」），給 T 首輪一采台詞審閱貼對話用）。
+腳本（`R-remakeWorkflow/scripts/`）：`r-sync.mjs`（pull／sync／new-product／new-video／sync-skills／list-skills）、`r-status.mjs`、`r-teardown.mjs`（resolve／download／decompose／check）、`r-extract-assets.mjs`、`r-check-swap.mjs`、`r-check-script.mjs`、`r-check-storyboard.mjs`、`r-check-assets.mjs`、`r-check-prompts.mjs`、`r-dialogue-list.mjs`（工具保留：輸出精簡逐鏡台詞表只兩欄：鏡號 code｜台詞；**僅 G 技能 Step 1Z 劇本審計版使用，R 系列不要求**）。
 
 參考（`R-remakeWorkflow/references/`）：`assetCardSpec.md`（構圖鎖＋資產卡規格）、`promptSpec.md`、`teardownGuide.md`＋`teardownTemplate.md`、`shortDramaTeardown.md`（扒劇引擎→R-001 蒸餾版：雙通道／三把鎖／OS-VO／骨架卡）、`swapGuide.md`＋`swapTemplate.md`、`remakeTemplate.md`、`optimizationDimensions.md`＋`optimizeTemplate.md`、`preflightAndCompliance.md`（Fast Preflight＋六雷區）、`htmlReport.md`。
 
@@ -590,7 +593,7 @@ R-005/
 - [ ] 每一步目錄分開（R-001…R-005），每步有文檔＋HTML
 - [ ] 如啟動扒劇補強：通道已聲明、唯一人物表已建（同人變化唔拆名）、逐句中點綁畫面嘴型、OS/VO 已標、≥3.5s 斷層已查、逐字稿／還原劇本／骨架卡在 `R-001/teardownExtra/`，且 `teardown.json` 已回填唯一名與修正對白（原鏡號／時間碼不變）
 - [ ] Step 2 每版有 `oneLine` 總概括＋完整 `changes`＋推薦，用戶明確「通過」才 `approved`
-- [ ] Step 3 只出劇本＋演出台詞，無分鏡／資產提示詞；R-003 唔等台詞通過（pending 即入 Step 4）；用戶看 T 首輪一采（MP4＋逐鏡台詞）後明確「通過」才 `script.approval.status="approved"`
+- [ ] Step 3 只出劇本＋演出台詞，無分鏡／資產提示詞；R-003 不設台詞預審 Gate（pending 即入 Step 4）；R 首輪一采後直接 T-008 審計全 PASS → 完整一采 `master_first.mp4` 交用戶 Gate 1；用戶 Gate 1 明確「通過」才 `--approve first` 進二采
 - [ ] Step 4 先分鏡＋五類完整中文提示詞（只存 CN，負面詞併入 prompt 末尾「負面：」；提示詞只保存在檔案、**不在對話中主動發送**，只有生成失敗或報錯時才單獨發失敗資產的提示詞，除非用戶有實質指令要求發提示詞）→ 進入 Step 4 自動用 seedream 5.5 生成：場景／改動道具按提示詞生成；產品先查 P-001（有資產圖直接用、只有產品圖才生成、都無先問用戶）；角色先查之前指定參考人像（有就用並生成 9:16 角色形象圖後立即自動生成 R-004 角色設定圖；無先問用戶，說「直接生成」則不用參考圖直接生成）→ 全部生成後交用戶確認
 - [ ] Step 4 每鏡 `compositionLock`；只換已通過版本方案內容
 - [ ] Step 4 只有重點資產卡生成；角色形象圖 9:16 全身、其餘 16:9；改動道具才生成；角色設定圖／產品設定圖不得含任何主體描述
@@ -605,7 +608,7 @@ R-005/
 
 
 
-> 【劇本審計版交付鐵則（2026-12-26 用戶定，不可違反）】首輪一采（Step 1Z）每一次交付——包括按用戶修改後重抽重拼嘅任何版本（v1、v2、v3…）——都必須以「MP4 檔 ＋ 逐鏡台詞表」成套交付，並明確標明為「劇本審計版」（第 N 版；供審計劇本／台詞用，未做 T-008 審計）；唔可以只發 MP4、唔可以只發台詞表，亦唔可以只叫「修正版」。
+> 【G 技能專用・劇本審計版交付鐵則（2026-12-26 用戶定；2026-12-27 用戶最新口徑）】**只有 G 技能**首輪一采（Step 1Z）每一次交付——包括按用戶修改後重抽重拼嘅任何版本（v1、v2、v3…）——都必須以「MP4 檔 ＋ 逐鏡台詞表」成套交付，並明確標明為「劇本審計版」（第 N 版；供審計劇本／台詞用，未做 T-008 審計）；唔可以只發 MP4、唔可以只發台詞表，亦唔可以只叫「修正版」。**R 技能不適用本鐵則**：R 技能首輪一采後直接做 T-008 逐鏡審計，全 PASS 後把完整一采 `master_first.mp4` 發用戶即可，不要求台詞表。
 
 ---
 
@@ -629,4 +632,4 @@ R-005/
 10. **正向只寫要什麼（粉紅象）**：禁色禁物名只入 negative／np（orange-red tongue、prongs、red-orange dot、light strip、fire、flame、smoke、warning triangle、data cards、arrows、infinity symbol、blue glow ring、notification pill、shrunk、miniature people、cloned faces、frozen frame…）。發熱／升溫／阻燃只寫「均勻橙紅白熾輝光＋熱浪折射／熱流粒子＋表面變軟下垂滴落」，正向禁 fire/flame/smoke/arc，熱效果只限芯片局部。
 11. **微觀比例／屏幕 UI**：微觀只寫 POV 推近／放大內部結構，主角維持正常比例（前景手肩或畫外音）；禁 shrunk／miniature people／tiny version of hero；同鏡同角色只一次。所有屏幕 UI 一套固定圖示、逐字同款句子（例白電池框＋綠閃電、無藍光環／∞／數據卡／警示三角）；除指定字幕／名牌外零字零 logo。
 12. **字幕／名牌／音頻**：名牌在頭頂上方留白、唔遮頭飾／臉／產品；字幕／名牌寫明由 0.2s 起保持到鏡尾，逐字＝`onScreenText`；每鏡 `overall_soundscape` 寫近／中／遠三層，**無台詞鏡也要環境底噪**，不寫 N/A／靜音；音效寫觸發點（推入「咔」、合蓋「啪」、爆炸 F<onset> BOOM 不蓋台詞）；全片 −14 LUFS、≤−1.0 dBTP、無削波、無 >0.3s 非刻意靜音、無突跳。
-13. **T-008／R-005 驗收**：T-008 逐鏡按 `knownIssuesPrevention.md` §1.H（G15-01..10、AL-01..22、FP-01..06）＋§2.3／§2.9–2.14 核；T-005 Step 0.5 自检須加 r45 項；R-005 按 `knownIssuesPrevention.md` §4.7 r45 前段補強逐鏡核。**Step 1Z 跳 T-008 Gate 不等於唔检：交付前必跑 20 項抽帧＋聽看自检並留檔。**
+13. **T-008／R-005 驗收**：T-008 逐鏡按 `knownIssuesPrevention.md` §1.H（G15-01..10、AL-01..22、FP-01..06）＋§2.3／§2.9–2.14 核；T-005 Step 0.5 自检須加 r45 項；R-005 按 `knownIssuesPrevention.md` §4.7 r45 前段補強逐鏡核。**只有 G 技能 Step 1Z 跳 T-008 Gate；R 技能首輪一采必須直接做 T-008 逐鏡審計（不得跳過、不得用 --skipAuditGate），全部 PASS 後完整一采 `master_first.mp4` 交用戶 Gate 1。**
