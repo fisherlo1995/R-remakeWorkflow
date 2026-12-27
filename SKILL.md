@@ -85,7 +85,7 @@ metadata:
 node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs pull
 
 # 完成本步後（PASS + HTML 出齊）：commit＋push
-node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync --path <productSlug>/<videoSlug>/Z-00x --message "R 系列：<videoSlug> Step x …"
+node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync --path <productSlug>/<videoSlug>/R-00x --message "R 系列：<videoSlug> Step x …"
 ```
 
 - 新產品：`r-sync.mjs new-product --product <productSlug>`；同產品新參考視頻：`r-sync.mjs new-video --product <productSlug> --video <videoSlug>`。
