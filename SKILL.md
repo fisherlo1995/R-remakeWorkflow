@@ -342,7 +342,7 @@ R-003/
 > **R-003 劇本齊（`r-check-script.mjs` PASS，`approval.status="pending"` 即可）後即可啟動。** R 技能不設台詞審閱版：`r-check-script` PASS 後直接 Step 4 → Step 5 → T 首輪一采 → T-008 審計全 PASS → 完整一采 `master_first.mp4` 交用戶 Gate 1。先交「分鏡表＋資產卡提示詞」；進入 Step 4 後所有設定圖按提示詞自動用 **seedream 5.5** 生成：場景／改動道具自動生成；產品先查 P-001（有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供）；角色先查之前有沒有指定參考人像（有就生成 9:16 全身角色形象圖後**立即自動**生成 16:9 R-004 角色設定圖；沒有先問用戶，若說「直接生成」則不用參考圖直接生成，再自動生成設定圖）。生成圖 **16:9**（角色形象圖 9:16）；提示詞跟 **R-004 資產卡提示詞規格**；道具只生成改動／移動了的。
 
 ### 輸入
-- `R-003/script.json`（`r-check-script.mjs` PASS 即可；`approval.status` 可為 `pending`「待一采台詞審閱」或 `approved`）
+- `R-003/script.json`（`r-check-script.mjs` PASS 即可；`approval.status` 可為 `pending`（R 系列未另設預審 Gate）或 `approved`）
 - `R-001/originalAssets/`＋`originalAssets.json`（原片資產圖）
 - `R-002/swapPlan.json`（approved＋`selectedBundle`：改動後的角色／場景／道具／產品）
 - `P-001/productDecomposition.*`（產品錨點）
@@ -364,7 +364,7 @@ R-004/
 ### 執行流程
 
 #### A. 先出分鏡＋資產卡提示詞（未生成圖）
-1. **先驗**：`R-003/script.json` 存在且 `r-check-script.mjs` PASS（`approval.status` 可為 `pending`「待一采台詞審閱」或 `approved`）；**唔使等台詞通過**。
+1. **先驗**：`R-003/script.json` 存在且 `r-check-script.mjs` PASS（`approval.status` 可為 `pending`（R 系列未另設預審 Gate）或 `approved`）；**唔使等台詞通過**。
 2. **寫 `storyboard.json`／`storyboard.md`**（schema `z-remake-storyboard.v1`）：
    - 鏡號／時間碼／鏡長／景別／運鏡 = 原片與已通過 `swapPlan.shotCards`；鏡數 23 不改。
    - 每鏡必有 **`compositionLock`**（`locked:true`、`shotSize`、`camera`、`angle`、`subjectPosition`、`eyeline`、`layers{foreground,midground,background}`、`negativeSpace`、`headroom`、`axis`、`lens`）；規格見 `references/assetCardSpec.md` §1。
@@ -383,7 +383,7 @@ R-004/
 4. **寫 `storyboard.html`／`assets.html`**（必做，≥2KB；storyboard.html 顯示構圖鎖欄位）。
 5. **提示詞階段質量門與合規預檢 ⛔**：
    - **六雷區預檢（v3.9.0）**：分鏡畫面文字（`onScreenText` 等）、品牌 Logo、功效字幕、前後對比圖、資產提示詞的文字訴求逐項查六雷區（極限詞／行業越界／虛構背書／站外導流／隱私與 AI 標識／搬運未核實數據與爭議引戰）；不得要求照搬原片 Logo／字幕；命中直接改 `storyboard.*`／`assets.*`，再跑下面機檢。
-   - `node …\scripts\r-check-storyboard.mjs <…>/R-004` → PASS（Z3-G1…G6；Z3-G0 只驗 R-003 劇本已備（pending／approved 均可，台詞審閱在 T 一采後）＋分鏡構圖鎖）
+   - `node …\scripts\r-check-storyboard.mjs <…>/R-004` → PASS（Z3-G1…G6；Z3-G0 只驗 R-003 劇本已備（pending／approved 均可，R 系列不設台詞預審 Gate）＋分鏡構圖鎖）
    - `node …\scripts\r-check-assets.mjs <…>/R-004 --prompts-only` → PASS（略過生成／角色 Gate 檢查，只驗提示詞規格、原片參考與重點資產範圍）
 6. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-004 --message "R-004 分鏡＋資產卡提示詞（待生成場景／道具／產品；角色如有上傳參考人像才生成形象圖）"`。
 7. **提示詞只存檔，不主動發給用戶（v3.2.9，2026-12-24 用戶明確要求）**：完整中文（CN）提示詞只保存在 `assets.json`／`assets.md`／`assets.html`（反向提示詞已併入每條 prompt 末尾的「負面：」段，不另列獨立負面區塊，也不要列 EN 版本）。**進入 Step 4 時不要把提示詞貼在對話中；生成成功的資產不需要發提示詞。只有某個資產生成不了或發生錯誤時，才在對話中單獨發送該失敗資產的完整中文提示詞（Markdown code block，只發 CN，且只發失敗的那一項，不要連同其他成功資產的提示詞一併發）。除非用戶有實質指令明確要求你發提示詞，才可按其要求發。**
@@ -428,7 +428,7 @@ R-004/
 28. **留檔／交下游**：`whitebox/manifest.json`＋`whiteboxAudit.json`＋`previz.md`（逐鏡 code｜shotId｜frames｜機位｜走位／起爆格對照表）留 `R-004/whitebox/`；`clips/<code>.mp4` 即 T-007 該鏡 `<Video 1>` 的來源（**不複製**進 `R-004/refs/`、不進 `R-005/telaAssets/refs/`）；R-005 寫提示詞時每鏡加白模參考句（見 Step 5 第 3.5 點）。
 
 ### 自檢
-- [ ] `R-003/script.json` 已齊（`r-check-script.mjs` PASS；`pending`＝待一采台詞審閱亦可，`approved` 亦可）
+- [ ] `R-003/script.json` 已齊（`r-check-script.mjs` PASS；`pending` 僅表示 R 系列不設台詞預審 Gate，`approved` 亦可）
 - [ ] 角色人聲（voice）卡：每個有台詞角色一條 `VOxx`、`characterId` 綁定、一對一；有參考人聲用 `audio_to_audio_plus`、無則先問用戶（「直接生成」才 `text_to_audio_plus`）；音頻在 `audio/VOxx_voice.wav`
 - [ ] 產品卡帶 P-001 使用三態 `usagePhases`（使用前／使用中／使用後）
 - [ ] `storyboard.json` 每鏡 `compositionLock.locked===true` 且欄位齊，且與 `swapPlan.shotCards` 對帳
