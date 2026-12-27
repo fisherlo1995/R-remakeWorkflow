@@ -34,7 +34,7 @@ function main() {
     `R-004 分鏡檔案齊（缺：${[...missing, ...htmlMissing].join('、') || '無'}）`);
   if (missing.includes('storyboard.json')) { for (const p of pass) console.log(`PASS  ${p}`); for (const f of fails) console.log(`FAIL  ${f}`); console.log('\n結果：FAIL'); process.exit(1); }
 
-  // Z3-G0 先驗：R-003 劇本已備（台詞審閱移至 T-007 一采之後：R-003 可為 pending「待一采台詞審閱」，approved 亦可）
+  // Z3-G0 先驗：R-003 劇本已備（R 系列不設台詞預審 Gate：pending 或 approved 均可即入 Step 4）
   const scriptFile = join(dirname(dir), 'R-003', 'script.json');
   let sc = null;
   try { sc = existsSync(scriptFile) ? JSON.parse(readFileSync(scriptFile, 'utf8').replace(/^\uFEFF/, '')) : null; } catch {}
