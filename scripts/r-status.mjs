@@ -10,10 +10,10 @@ const NEXT = {
   'P-001': '用 P-productAnalysis 完成產品分解（productDecomposition.md＋productReport.html）',
   'R-001': 'Step 1 拆解＋原片資產提取：r-teardown.mjs（resolve→download→decompose→check）→ 寫 teardown.md/json/html → r-extract-assets.mjs 抽原片角色／場景／道具圖 → sync',
   'R-002': 'Step 2 替換方案：寫 swapPlan.md/json/html＋完整版本方案（每版有 oneLine 總概括）＋推薦 → 交用戶選擇／說「通過」寫 approval=approved＋selectedBundle → r-check-swap.mjs → sync',
-  'R-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（不再在此等台詞通過；台詞審閱移至 T-007 一采之後：一采完成不做 T-008 審計 → 合成 master_first → 發 MP4＋逐鏡台詞表 → 用戶修改）',
+  'R-003': 'Step 3 劇本＋演出台詞：只寫 script.json/md/html（無分鏡／無資產提示詞）→ r-check-script.mjs → 直接進 Step 4（R 系列不設台詞審閱版；首輪一采後直接 T-008 審計，全 PASS 後完整一采 MP4 交用戶 Gate 1）',
   'R-004': 'Step 4 分鏡＋資產卡：寫 storyboard.*（compositionLock）＋assets.* 提示詞 → r-check-storyboard＋r-check-assets --prompts-only → 問用戶索取參考影像（上傳或 AI 直接生成）→ 角色卡生成→用戶通過→其餘資產卡 → r-check-assets → sync',
   'R-005': 'Step 5 提示詞＋TELA assets：寫 videoPrompts.json/html、h3Prompts.md/html、telaAssets/（segments.json＋prompts＋refs）＋優化記錄 → r-check-prompts.mjs → sync',
-  'T-007': 'T-telaPipeline：讀 R-005/telaAssets 做分段 storyboard 生成。Z 首輪一采＝台詞審閱版（不做 T-008 審計）：一采完成 → shotConcat --stage first --segment all --skipAuditGate → 發 master_first.mp4＋逐鏡台詞表 → 等用戶修改／通過；通過後寫 script.approval=approved → 回 T-008 審計 → Gate 1 → 二采 → Gate 2 → 超分 → Gate 3',
+  'T-007': 'T-telaPipeline（R 系列）：讀 R-005/telaAssets 做分段 storyboard 生成 → 首輪一采完成後直接 T-008 逐鏡審計（不套 G 式台詞審閱版）→ 全 PASS → shotConcat --stage first --segment all（不加 --skipAuditGate）→ 完整一采 master_first.mp4 交用戶 Gate 1 → 用戶明確通過後 --approve first → 二采 → Gate 2 → 超分 → Gate 3',
   'T-008': 'T-telaPipeline：逐鏡逐幀審計（聯繫表＋zoom crop＋18 類 QC）',
   'T-009': 'T-telaPipeline：BGM＋混音＋封面＋發布文案（後期；發布用 S-socialPublish）',
   DONE: '全部完成：可交付 T-007/master_upscale.mp4、封面與 BGM 報告',
@@ -65,9 +65,9 @@ function stepStatus(videoDir, step, productDir) {
     const miss = need.filter(f => !existsSync(join(dir, f)));
     if (miss.length) return { state: 'partial', note: `缺 ${miss.join('、')}` };
     const sc = readJson(join(dir, 'script.json'));
-    // 台詞審閱已移至 T-007 一采之後：script 齊（pending 可）即當呢步完成，可進 Step 4
+    // R 系列不設台詞預審 Gate：script 齊（pending 可）即當呢步完成，可進 Step 4
     if (sc?.approval?.status === 'approved') return { state: 'done', note: '劇本＋演出台詞已通過（script approval=approved）' };
-    if (['pending', undefined].includes(sc?.approval?.status)) return { state: 'done', note: '劇本＋演出台詞已備（台詞審閱移至 T-007 一采後：一采完成不審計，發 MP4＋逐鏡台詞）' };
+    if (['pending', undefined].includes(sc?.approval?.status)) return { state: 'done', note: '劇本＋演出台詞已備（R 系列無台詞預審 Gate；首輪一采後直接 T-008 審計，全 PASS 後完整一采 MP4 交 Gate 1）' };
     return { state: 'partial', note: `script.approval.status=${sc?.approval?.status} 無效（需 pending 或 approved）` };
   }
   if (step === 'R-004') {
