@@ -267,9 +267,9 @@ R-002/
 
 ---
 
-## Step 3 — 劇本＋完整演出台詞（`R-003/`）▶ 不設 Gate（台詞審閱移到 T 一采後）
+## Step 3 — 劇本＋完整演出台詞（`R-003/`）▶ 不設台詞預審 Gate
 
-> **這一步只出劇本，不出分鏡、不出 `compositionLock`、不出資產提示詞。** **v3.6.0：R-003 唔再等台詞通過**——寫完 `script.*`＋`r-check-script.mjs` PASS 就直接入 Step 4 → Step 5 → T 技能首輪一采；**台詞審閱（MP4＋逐鏡台詞表）移到 T 技能一采完成之後**（見下面第 6 點與「交接」）。`script.approval.status` 在 R-003 保持 `pending`（＝待一采台詞審閱）。
+> **這一步只出劇本，不出分鏡、不出 `compositionLock`、不出資產提示詞。** **R 系列不設台詞審閱版**——寫完 `script.*`＋`r-check-script.mjs` PASS 就直接入 Step 4 → Step 5 → T 技能首輪一采；**R 首輪一采完成後直接做 T-008 逐鏡逐幀審計**，全部 PASS 後合成完整一采 `master_first.mp4` 交用戶 Gate 1（詳見下面第 6 點與「交接」）。`script.approval.status` 在 R-003 保持 `pending`（只表示未經用戶額外書面通過，不阻塞流程）。
 
 ### 輸入
 - `R-001/teardown.json`、`R-002/swapPlan.json`（必須 `approval.status="approved"`，且有 `selectedBundle` 及該版 `oneLine` 總概括）、`P-001`。
@@ -317,37 +317,29 @@ R-003/
 3. **寫 `script.md`／`script.html`**：逐鏡清楚列時間碼、鏡號、場景、人物、動作、**演出指示**、台詞、speaker、語氣、畫面文字；HTML 必做（≥2KB）。
 3.5 **六雷區合規逐句預檢（v3.9.0）**：逐句查 `dialogue`／`onScreenText`／`performance` 文案（極限詞與絕對化承諾、行業越界／超範圍功效、虛構人設／官媒背書／無憑證促銷、公域站外導流、隱私與 AI 標識、搬運／未核實數據／爭議引戰）；台詞只按已通過 `dialogueMap.to`，有踩線即場改劇本再落檔；有疑慮記入 `script.json` 對應鏡 `pending` 說明，詳見 `references/preflightAndCompliance.md`。
 4. **質量門 ⛔**：`node …\scripts\r-check-script.mjs <…>/R-003` → PASS（Z3S-G1…G6）。
-5. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-003 --message "R-003 劇本＋演出台詞（台詞審閱移至 T 一采後）"`。
-6. **▶ 直接進 Step 4（唔在此等用戶通過）**：
+5. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-003 --message "R-003 劇本＋演出台詞（R 首輪一采後直接 T-008 審計）"`。
+6. **▶ 直接進 Step 4（不在此等用戶通過）**：
    - `r-check-script.mjs` PASS＋sync 後，**立即繼續 Step 4 → Step 5 → T 技能首輪一采**，不用先發台詞清單、不用等「劇本通過」。`script.json.approval` 保持：
      ```json
-     "approval": { "status": "pending", "approvedAt": null, "pendingReason": "dialogue_review_after_first_pass", "note": "台詞審閱移至 T 技能首輪一采之後（影片＋逐鏡台詞）" }
+     "approval": { "status": "pending", "approvedAt": null, "pendingReason": "r_series_no_dialogue_pregate", "note": "R 技能不設台詞審閱版；首輪一采後直接 T-008 逐鏡審計，完整一采 MP4 交用戶 Gate 1" }
      ```
-   - **台詞審閱（在一采之後，不在此）**：T 技能首輪一采完成（**不做 T-008 審計**）→ `shotConcat --stage first --segment all --skipAuditGate` 合成 `master_first.mp4` → 當次把 **MP4＋逐鏡台詞表**（`node …\scripts\r-dialogue-list.mjs <videoDir>` 輸出）發到對話。用戶回覆要改哪句（例「S05 改為：……」或「A12 台詞換成……」）時：
-     - 改 `R-003/script.json` 對應鏡 `dialogue`（同步 `script.md／html`），再按新台詞調整 `performance`／`tone`／`onScreenText` 節奏與字數，**鎖定原鏡號、時間碼、鏡長與分鏡結構不變**；若新台詞明顯超出該鏡時長，先壓縮表演／字幕節奏並向用戶標明超時風險，不可擅自改鏡數、鏡長或分鏡。
-     - 同步改 `R-004/storyboard.*`（同鏡 `dialogue`／`action`）、`R-005/videoPrompts.json`（同鏡 `dialogueFlow`／`h3`）、`R-005/telaAssets/prompts/<code>.txt`（`summary`／`detailed_description` 的 `<d>…</d>` 台詞逐字；無台詞鏡刪掉對白句）與 `h3Prompts.md／html`；重跑 `r-check-script.mjs`、`r-check-storyboard.mjs`、`r-check-prompts.mjs` PASS → sync。
-     - 回 T 技能**只重抽受影響鏡**：`shotQueue.mjs --folder "<branch>" --stage first --code <codes> --force`（單鏡 lineage）→ `shotConcat.mjs --folder "<branch>" --stage first --segment all --skipAuditGate` → 再發最新 `master_first.mp4`＋更新後逐鏡台詞表。
-   - **用戶明確回覆「通過／台詞通過」後**，才寫：
-     ```json
-     "approval": { "status": "approved", "approvedAt": "2026-…", "note": "用戶看一采台詞審閱版（MP4＋逐鏡台詞）後明確表示通過" }
-     ```
-     重跑 `r-check-script.mjs` PASS → sync；然後**回 T 標準流程**：T-008 逐鏡逐幀審計 → 全 PASS → `master_first.mp4` → Gate 1（發 MP4＋報告，等用戶當次「通過」並 `--approve first`）→ 二采 → Gate 2 → 超分 → Gate 3 → T-009。
-   - **未有用戶明確「通過」前，不得寫 `script.approval.status="approved"`、不得 `--approve first`、不得進二采。** 若用戶在 R-003 之後、一采之前主動提出改台詞，照樣只改 script／storyboard／prompts，然後才生成。
+   - **R 首輪一采後（在 T 技能，不在此）**：`shotQueue --stage first --auto` 完成全片一采 → **直接 T-008 逐鏡逐幀審計**（逐鏡核語意、調度、台詞讀音、口型、手勢、產品用法、站位、跨鏡連續性、首尾錨 bleed；不得以「觀感連貫」放行；**不套用 G 技能 Step 1Z，不做 `--skipAuditGate` 合成**）→ 全部 PASS → `shotConcat --stage first --segment all` 合成完整一采 `master_first.mp4` → `v0-sync` → **立即以 `<RichMediaCard>` 發完整一采 MP4 給用戶（Gate 1）**（移動端先 `FileBatchUpload` 取 URL）。等用戶明確回覆「通過」後才 `shotQueue --approve first`。
+   - **用戶提出修改時**（例「S05 改為：……」「A12 台詞換成……」）：**必須三層全部改齊才可重新一采**——改 `R-003/script.json` 對應鏡 `dialogue`／`speaker`／`onScreenText`／`performance`（同步 `script.md／html`）＋ `R-004/storyboard.*`（同鏡 `dialogue`／`action`）＋ `R-005/videoPrompts.json`（同鏡 `dialogueFlow`／`h3`）＋ `R-005/telaAssets/prompts/<code>.txt`（`summary`／`detailed_description` 的 `<d>…</d>` 台詞逐字）／`h3Prompts.*` → 重跑 `r-check-script`／`r-check-storyboard`／`r-check-prompts` PASS → sync → `shotQueue.mjs --folder "<branch>" --stage first --code <codes> --force` **只重抽受影響鏡**（一采一改，保留其他鏡下游）→ 重跑 T-008 受影響鏡並全部 PASS → `shotConcat --stage first --segment all` 重拼完整一采 → 再發最新 `master_first.mp4`。鎖定原鏡號、時間碼、鏡長與分鏡結構不變；若新台詞明顯超出該鏡時長，先向用戶標明超時風險，不可擅自改鏡數或鏡長。
+   - **只有用戶明確回覆 Gate 1「通過」後**，才可執行 `shotQueue --approve first` 進入二采 → 二采 T-008 審計 → 重拼 `master_second.mp4` → Gate 2 → 超分 → Gate 3 → T-009；不得未經 Gate 1 明確通過就 --approve first 或進二采。
 
 ### 自檢
 - [ ] `R-002.approval.status === "approved"`，且有 `selectedBundle` 及該版 `oneLine` 總概括
 - [ ] `R-003` 只有 `script.json/md/html`（無 storyboard／assets）
 - [ ] 鏡數／時間碼 = `swapPlan.shotCards`
 - [ ] 每鏡有 `performance` 演出指示；台詞只按已通過 `dialogueMap.to`
-- [ ] **冇在 R-003 等台詞通過**：`script.approval.status="pending"`（附 `pendingReason:"dialogue_review_after_first_pass"`）即直接進 Step 4；台詞審閱由 T 技能首輪一采後（MP4＋逐鏡台詞表）接手
-- [ ] 用戶看一采台詞審閱版後明確講「通過」才有 `script.approval.status="approved"`（在此之前保持 pending）
+- [ ] **冇在 R-003 等台詞通過**：`script.approval.status="pending"` 即直接進 Step 4；R 系列首輪一采後直接 T-008 審計，不設台詞審閱版
 - [ ] `r-check-script.mjs` PASS
 
 ---
 
 ## Step 4 — 分鏡＋資產卡（`R-004/`）⛔ 角色卡／整體資產確認 Gate
 
-> **R-003 劇本齊（`r-check-script.mjs` PASS，`approval.status` 可為 `pending`＝待一采台詞審閱）後即可啟動。** v3.6.0：唔再等 R-003 台詞通過（台詞審閱移到 T 技能首輪一采後，見 Step 3 第 6 點／交接）。先交「分鏡表＋資產卡提示詞」；進入 Step 4 後所有設定圖按提示詞自動用 **seedream 5.5** 生成：場景／改動道具自動生成；產品先查 P-001（有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供）；角色先查之前有沒有指定參考人像（有就生成 9:16 全身角色形象圖後**立即自動**生成 16:9 R-004 角色設定圖；沒有先問用戶，若說「直接生成」則不用參考圖直接生成，再自動生成設定圖）。生成圖 **16:9**（角色形象圖 9:16）；提示詞跟 **R-004 資產卡提示詞規格**；道具只生成改動／移動了的。
+> **R-003 劇本齊（`r-check-script.mjs` PASS，`approval.status="pending"` 即可）後即可啟動。** R 技能不設台詞審閱版：`r-check-script` PASS 後直接 Step 4 → Step 5 → T 首輪一采 → T-008 審計全 PASS → 完整一采 `master_first.mp4` 交用戶 Gate 1。先交「分鏡表＋資產卡提示詞」；進入 Step 4 後所有設定圖按提示詞自動用 **seedream 5.5** 生成：場景／改動道具自動生成；產品先查 P-001（有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供）；角色先查之前有沒有指定參考人像（有就生成 9:16 全身角色形象圖後**立即自動**生成 16:9 R-004 角色設定圖；沒有先問用戶，若說「直接生成」則不用參考圖直接生成，再自動生成設定圖）。生成圖 **16:9**（角色形象圖 9:16）；提示詞跟 **R-004 資產卡提示詞規格**；道具只生成改動／移動了的。
 
 ### 輸入
 - `R-003/script.json`（`r-check-script.mjs` PASS 即可；`approval.status` 可為 `pending`「待一采台詞審閱」或 `approved`）
