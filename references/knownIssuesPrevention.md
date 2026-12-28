@@ -3,7 +3,7 @@
 > **來源**：
 > ① r44：`douyin-7720481542534991138`（酷飛鯊 9:16 充電器短片，21 鏡）T-007／T-008 反覆退回 + 用戶歷次指出問題 + `R-005/optimizationLog.md` F01–F27 + r42／r43 全鏡真人感審計。
 > ② r45：`kuFeiShaCharger/g15sTest`（G-15s 劇審版 v1–v5 用戶退回＋v5 抽帧复核）＋`kuFeiShaCharger/alienScience60sV2`／`alienScience60s` T-008 auditFindings／feedbackPlan（60+ 條）＋`fullPowerCharger/douyin-7689800214299236303` T-008 auditReport（A2/A4/A7/A12/A20 退回）＋`auditFailureDigest.md` v1.1（alien 60sV2 r1–r13 逐条）＋用戶爆炸／场景锚图／声音等长期铁律。
-> **用法**：**這不是事後審計清單，是上游生成前必須內化的規則**。分鏡（R-004／G-002／T-003）先填 §5「前置避坑表」＋§4.7 r45 表；提示詞（R-005／G-004／T-005）逐鏡照 §2 模板寫鎖；上游自检（G-004／T-005 Step 0.5）按 §7 機檢 G2B-G10／G4-G18；T-008 按 §1 逐項驗收，舊賬不能當新 take 的 PASS。**Step 1Z 跳的是 T-008 Gate，不是自檢：交付前必跑 §4.7 的 20 項自檢（僅 G 技能）；R 技能首輪一采必須直接做 T-008，不適用 Step 1Z。**
+> **用法**：**這不是事後審計清單，是上游生成前必須內化的規則**。分鏡（R-004／G-002／T-003）先填 §5「前置避坑表」＋§4.7 r45 表；提示詞（R-005／G-004／T-005）逐鏡照 §2 模板寫鎖；上游自检（G-004／T-005 Step 0.5）按 §7 機檢 G2B-G10／G4-G18；T-008 按 §1 逐項驗收，舊賬不能當新 take 的 PASS。**Step 1Z 跳的是 T-008 Gate，不是自檢：交付前必跑 §4.7 的 20 項自檢。**
 > **同文鏡像**：`T-telaPipeline/references/knownIssuesPrevention.md`、`R-remakeWorkflow/references/knownIssuesPrevention.md`、`G 系列 12 個技能／references/knownIssuesPrevention.md`、`videoSkills/v3-storyboard/references/knownIssuesPrevention.md`、`videoSkills/v5-videoPrompts/references/knownIssuesPrevention.md`、`优化技能/真人感优化技能/references/knownIssuesPrevention.md`（共 17 份逐字一致，改一處即全量鏡像＋sync）。
 
 ---
@@ -114,6 +114,10 @@
 | G15-08 | P1 | B18 字幕只在鏡頭中段出現、尾幀消失（G-15s v5 抽帧） | 字幕只寫「彈出」沒寫保持到尾幀 | **G-002 storyboard `onScreenText`＋G-004**：指定字幕／名牌寫明出現窗口（例「由第 0.2 秒起保持到鏡頭結束」）；字串逐字＝`onScreenText`（繁簡、標點、書名號全對）；np `misspelled subtitles, disappearing subtitle`。 |
 | G15-09 | P1 | 稱呼飄（周瑜唔叫孔明）；群聲唔清；主角人聲被 BGM 蓋（G-15s 用戶意見） | 角色稱呼／群聲／混音未鎖 | **G-002**：每個角色對他人固定稱呼（周瑜→諸葛亮「孔明」）、首登名牌用全名；羣聲鏡寫「5–6 名成年男聲同步齊聲畫外」；主角人聲乾爽居中、無 BGM 墊住。 |
 | G15-10 | P1 | 收尾 CTA 後想再加品牌 slogan 鏡（63s 用戶退回） | 收尾多寫一句／一鏡 | **G-002**：最後一鏡就是 CTA 句（例「點擊下方購物車，馬上入手！」／「認準酷飛鯊充電器！」）；其後不補 slogan／空鏡／字幕；全片只有一個主 CTA。 |
+| G15-11 | P0 | r46 Step 1Z 抽幀：A2 全鏡殘留「周瑜」名牌、A4 殘留「諸葛亮」名牌、A6 周瑜鏡錯掛「關羽」名牌；A15 應諸葛亮聽者變全鏡關羽（G-15s v5 首輪一采自檢） | `chain:true` 將上一鏡尾幀餵入下一鏡；首幀 bleed 唔止硬切，仲有整條鏡頭殘留 | **G-004＋segments＋shotQueue**：全部鏡 `chain:false`；重抽問題鏡亦只可 `chain:false`；`g-check-prompts` G4-G19 硬檢。名牌只准本鏡 `onScreenText` 空白時全鏡無字；禁止靠後期清名牌。 |
+| G15-12 | P0 | r46：A9–A11 應關帝廟神台／電子香平板／關羽拔機，實際變牆插特寫／牆上懸浮平板、無廟宇；A12 白線插牆側；B16–B18 產品朝外端面未接線＋底部多一條線（G-15s v5 自檢） | G-004 refs 用了 `PR01.PNG` 直立資產圖（含中文字、插腳、輸出孔 label），同時 `chain:true` 沿用上一鏡牆插 | **G-004**：牆插 in_use／after_use 鏡 refs 只放 `PR01_WALL.PNG`；手持未插／拔出用 `PR01_HAND.PNG`；**禁 `PR01.PNG`**（G4-G18）。A9–A11 提示詞逐鏡寫實廟宇神台、香爐、關公像、電子香平板，牆插在右上牆；禁止空牆／懸浮平板。 |
+| G15-13 | P0 | r46：A3 首 12+ 幀仍周瑜、A5 首 8 幀諸葛亮＋名牌、A8 首 15 幀諸葛亮入鏡、A13 首 15 幀牆插、A14 首 11 幀平板、B5 承接舊 B4 已著油燈、B9／B11／B12／B13／B15 首 6–12 幀上一鏡漸變 morph（G-15s v5 自檢） | 逐鏡首幀 bleed 以 2–12 幀漸變形式出現，`shotConcat` `HEAD_ANCHOR_MAX_FRAMES=3` 偵測唔到；凍結補回會令動作／口型錯 | **R／G／T**：正常一采必 `chain:false`；`shotConcat` 首錨上限提至 8 幀只清硬切 bleed（B6/B7/B8/B10/B14 等）；漸變 morph、身份疊影或 >8 幀首錨唔可以靠凍結硬補，受影響鏡以 `chain:false` 批量重抽。Step 1Z 必核母版邊界 frame 0 與上一鏡尾幀係新鏡（grayscale diff 正常 50–70；<10 即 bleed）。 |
+| G15-14 | P0 | r46：B4 七盞油燈 f12/f22 已著（應全熄），B5 開頭承接已亮、冇「烘一聲齊亮」（G-15s v5 自檢） | B4 正向未鎖無火，負面未列火焰／火光／煙；B5 靠舊 B4 尾幀 | **G-002／G-004**：B4 `FRAME-1 NO-FIRE LOCK`（全鏡七盞油燈完全熄滅、零火種零煙零火光）＋專屬 np（油燈已著／火焰／火苗／火光／煙）；B5 必 `chain:false`、由全熄開始，鏡內指定時刻七燈齊亮，唔可以延續舊 B4 已亮狀態。 |
 | AL-01 | P0 | 芯片發熱被畫成火焰柱＋濃煙（Alien v2 001；60s 022） | 正向寫「發熱／燃燒／阻燃」被直譯成明火 | **G-002 beat＋G-004 物理狀態鎖**：非火焰劇情一律「均勻橙紅白熾輝光＋細微熱浪折射／熱流粒子＋表面變軟下垂滴落」；正向禁 `flame/fire/smoke/burning/electric arc/blue arc`；np 全列 `flame, open fire, fire column, thick smoke, smoke plume, burning, sparks, electric arc, blue lightning`。阻燃測試寫「接觸熱源後表面微熔收縮、不起火」，火苗峰值不可大。 |
 | AL-02 | P1 | 床頭出現橙色發光團（似餘燼火源）（Alien v2 003） | 場景裡殘留橙色 glow 描述 | **G-002/G-004**：發熱效果只在指定芯片／材料局部；床頭／床邊不寫任何橙光、餘燼、光暈；np `orange glowing blob on nightstand, embers, glowing orb, ambient orange glow`。 |
 | AL-03 | P0 | 微縮鏡主角縮成小人、迷你版變形、同鏡正常＋縮小版並存（Alien v2 017–019；60s 021 同鏡兩身） | 提示詞寫「小人鑽進芯片」；每鏡套越肩模板 | **G-002/G-004 微觀比例鎖**：微觀只用 **POV 鏡頭推近／放大內部結構**，主角保持正常比例（只露前景手／肩／畫外音）；禁止 `shrunk/shrunken/miniature people/tiny version of hero`；同一角色每鏡只出現一次（除鏡面反射且明寫）；np `miniature people, tiny clone, two versions of the same person, duplicate character in frame, scale confusion`。 |
@@ -324,7 +328,7 @@
 - 舊 take 屬舊 prompt，改 prompt 後不得沿用；舊 `auditIntegrity`／`continuityGate` 必重跑；不能手改 PASS。
 - 遇不通過：記錄到本項目 `T-008` 但**同時回寫對應上游步**（若屬新類型，補進本文件 §1／§2 與技能），下一次生成前就避免。
 
-### 4.7 r45 跨項目補強與 Step 1Z 交付前 20 項自檢（2026-12-27；Step 1Z 僅 G 技能，R 技能首輪一采直接 T-008 不適用）
+### 4.7 r45 跨項目補強與 Step 1Z 交付前 20 項自檢（2026-12-27）
 
 > 本節把 G-15s v1–v5 用戶退回、Alien 60s/60sV2 T-008、fullPower T-008 全部前移到 G-001～G-004；與 §4.1–4.6 並用。**r44 舊文若寫「bottom port／底部接口／orange port faces out」，一律按 §2.3 新句（outer end face / 朝外端面）改正。**
 
@@ -355,8 +359,8 @@
 18. 角色卡：主角全景＋臉錨；髮型／服飾／領口／鬍鬚／疤痕／體型不可改；非人角色寫材質；路人只文字描述、不生成角色卡、不餵主角參考。
 
 **G-004 提示詞與交付前自檢**
-19. 逐鏡照 §2 選鎖：人類鏡 2.1＋2.14 尾幀微動；產品鏡 2.3（in_use 用新句）；名牌／切點／口號 2.9；發熱／阻燃 2.10；微觀 2.11；屏幕 2.12；字母數字 2.13；每鏡 `overall_soundscape` 三層（無台詞也有環境底噪）；正向只寫要什麼、禁物只入 np。跑 `g-check-prompts.mjs`（G4-G18 必須 PASS）。
-20. **G 技能 Step 1Z 交付前 20 項自检（抽帧＋聽看；R 技能首輪一采直接做 T-008，不適用）**——Step 1Z 跳 T-008 Gate 不等於唔检；以下任一 FAIL 先回改 G-002/G-003/G-004 重抽，確認 PASS 才發「劇本審計版」：
+19. 逐鏡照 §2 選鎖：人類鏡 2.1＋2.14 尾幀微動；產品鏡 2.3（in_use 用新句）；名牌／切點／口號 2.9；發熱／阻燃 2.10；微觀 2.11；屏幕 2.12；字母數字 2.13；每鏡 `overall_soundscape` 三層（無台詞也有環境底噪）；正向只寫要什麼、禁物只入 np。跑 `g-check-prompts.mjs`（**G4-G18 與 G4-G19 必須 PASS**）。**r46 新增**：G-004／segments 全部鏡 `chain:false`；牆插 in_use／after_use 只引 `PR01_WALL.PNG`，手持／拔出用 `PR01_HAND.PNG`，任何鏡不准引 `PR01.PNG` 直立資產圖（含文字與插腳）。
+20. **Step 1Z 交付前 20 項自检（抽帧＋聽看）**——Step 1Z 跳 T-008 Gate 不等於唔检；以下任一 FAIL 先回改 G-002/G-003/G-004 重抽，確認 PASS 才發「劇本審計版」：
    - ①開場逐人首登單人＋每鏡 ≤1 名牌？無三主角同框齊報名？
    - ②名牌不遮臉／頭飾／產品；非首登鏡無多餘名牌？
    - ③牆插：插腳全沒入零外露？只見白面板薄邊＋黑機身？白插頭插朝外端面？白線向反方向（離牆）再下彎？無橙／紅光點、無燈、無 logo？
@@ -378,6 +382,7 @@
    - ⑲字幕／名牌出現時段正確（不早退、不中段消失）、逐字無錯字／繁簡一致？
    - ⑳結尾 CTA 是最後一句／最後一鏡？無多餘 slogan 鏡、無明顯拖時間廢鏡？
    - 自检记录写入 `G-004/preflightReport.md` 或 `T-007`：逐項 PASS／FIXED＋鏡號＋抽帧秒數；未留檔視為未自检。
+   - **r46 追加必检（2026-12-28）**：㉑ 每鏡 frame 0 與上一鏡尾幀係真新鏡（非 2–12 幀漸變／名牌殘留／上一鏡角色或場景）；`shotConcat` 首錨只清到 8 幀硬切，清不到漸變 morph 或身份疊影，必須 `chain:false` 重抽該鏡；㉒ 牆插鏡 refs 用 `PR01_WALL.PNG`、手持用 `PR01_HAND.PNG`、零 `PR01.PNG`；如鏡應在關帝廟／神台／香爐／電子香平板，實際要有廟宇同神台（唔可是空牆或懸浮平板）；㉓ 油燈／燈具鏡起始狀態同上一鏡尾幀接得上（B4 全熄、B5 先全熄再鏡內齊亮），唔可以承接舊已亮狀態。
 
 ---
 
@@ -434,6 +439,21 @@
 9. 外星人／非人角色是否寫自身材質（非瓷器非人類膚）？主角服裝領口／披風／手部膚色袖口有無逐鏡 `costumeLock`／`handOwner`？有無縮小主角／同鏡分身？
 10. 有無檢查 `overall_soundscape` 每鏡三層、無台詞也有底噪、−14 LUFS／≤−1 dBTP 不削波？字母數字台詞有 `pronunciation`＋`Pronunciation lock`？Step 1Z 交付前有無跑完 §4.7 20 項自检並留檔？
 
+### 6.2 r46 追加 10 問（影院版《滿功率充電器》v3.18 專案沉澱，2026-12-29）
+
+> 完整重抽事件表／根因／預防見 `auditFailureDigest.md` §10；此處是生成前快速自檢。
+
+1. **角色鎖**：每鏡 refs 有本鏡在場角色 `Cxx`＋`Cxx_FACE`（最新版）？有舊四視圖殘留？角色鎖缺＝不要生成。
+2. **影院空間鎖**：影院鏡有 `SCxx_BLOCKING`／`SCENE_BLOCKING_LOCK`＋`SCREEN_<角色>_LOCK` refs？座位由下到上、全員面向銀幕、男主座位、左右鄰座、暖燈走道方向一致？銀幕內只出現指定 C01／C02，不會變白西裝主持？
+3. **台詞長度**：可用秒數＝鏡長/24－0.30s；華語 5–5.5 音節/秒；22f 只放 3–4 音節，7–10 音節至少 39–45f；金句／CTA 尾留 0.4–0.6s buffer。有無 9 音節塞 22f 或尾句被截？
+4. **說話人鎖**：每句有 `speakerId`、`onCamera/offCamera`、`voiceGender`、`screenLayer`、`listenerLipsClosed`？在鏡聽者嘴唇全程閉合？畫外音不會被聽成女主或畫面路人？
+5. **一句一發聲**：同鏡只有一個說話人；無「畫外男主＋畫面男配」被張冠李戴？銀幕內外台詞不對錯嘴型？
+6. **動作狀態鎖**：每鏡 manifest 有 `actionState.stateIn/stateOut`？相鄰鏡 `prev.stateOut == next.stateIn`？有無重複起身／已站再起／走道位置跳？A10 類四拍「起身→借過→轉身→小跑上左樓梯」有寫幀位或交上一鏡？
+7. **無台詞鏡**：台詞欄空時提示詞有 `no spoken dialogue`、負面列 `speech/talking/lip movement`？動作動詞單一（`jog` 非 `walk`）？有計畫跑 ASR 查幻聽？
+8. **鏡別可讀性**：關鍵句／讀情緒／認男主用中近景或特寫？A8 類不被放遠到看不清嘴型？長鏡每 12–18f 有動作進展、尾幀唔好靜止？遠景只作環境／走位？
+9. **複雜走位**：A10 類多步離場／上樓梯在首次一采前就有白模 previz 作 `<Video 1>`？不是重抽多輪才補？
+10. **後期三律**：facefix 只作可選且先單鏡 A/B 對照角色錨圖，變形／不像就回退未修母版；T-009 先查所有 `R-*` 原片有無 BGM，無 BGM 默認保留原聲並可直接 copy 已批准超分母版作 `final_master.mp4`；AI 封面逐項對照角色參考（尤其眼鏡有無／配件／產品數量），9:16 不可裁 16:9，須專用橫版背景＋合併 manifest。
+
 ---
 
 ## 7. 機檢落地（g-check-storyboard／g-check-prompts；r45 新增）
@@ -451,3 +471,4 @@
 
 - **r44（2026-12-27）**：初版；來源＝`douyin-7720481542534991138` 21 鏡 T-007／T-008 退回＋用戶反饋＋r42／r43 真人感審計；建立 §1 問題總表、§2 八組鎖、§3 黑名單、§4 各步前置職責、§5 避坑表、§6 自檢 12 問。
 - **v2.0／r45（2026-12-27）**：合訂升級。新增來源：`kuFeiShaCharger/g15sTest` G-15s 劇審版 v1–v5 用戶退回＋v5 抽帧（名牌逐个首登／半句切鏡純聽者／口號 ≤5s／牆插朝外端面／正向禁色粉紅象／尾幀錨衝突）；`alienScience60sV2`、`alienScience60s` T-008 auditFindings／feedbackPlan；`fullPowerCharger` T-008 auditReport（主角識別／銀幕方向／觀眾密度／尾幀微動／長鏡）；`auditFailureDigest.md` v1.1。新增 §1.H 跨項目表、§2.3 牆插修正版（**廢止 r44「bottom port／底部接口」錯寫法**）、§2.9–2.14 鎖句、§4.7 各步補強＋Step 1Z 20 項交付前自检、§5.2 避坑表、§6.1 追加 10 問、§7 機檢 G2B-G10／G4-G18。同步 16 份鏡像＋12 個 G 技能 SKILL／promptSpec／optimization 文檔＋2 個 g-check 腳本；G-15s SKILL.md 新增 r45 鐵律段。
+- **r46（2026-12-29）**：來源＝`fullPowerCharger/douyin-7689800214299236303` 影院版 v3.1–v3.18 全部重抽（A21 截斷、A8 台詞誤配／近景、A12 幻聽、A17 畫外女聲、A6 9 音節塞 22f、角色鎖全片重跑、影院五鏡／銀幕內容漂移、A9／A10／A12 重複起身、A10 多輪離場改台詞方向、A10 白模 previz 才 PASS）；新增 §6.2 追加 10 問；facefix 變形回退、BGM 0 號決策、封面眼鏡與 16:9 專用背景同步寫入 `auditFailureDigest.md` §10、T-telaPipeline 規則與後期指南；全量覆蓋 17 份鏡像。
