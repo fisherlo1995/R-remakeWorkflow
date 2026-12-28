@@ -67,7 +67,7 @@ metadata:
 
 ## 專案根目錄與環境
 
-- **Projects 根**＝`fisherlo1995/projects` 倉庫；本機預設 `E:\projects`（`Z_PROJECTS_DIR`／`T_PROJECTS_DIR` 可覆蓋）。
+- **Projects 根**＝`fisherlo1995/projects` 倉庫；本機預設 `D:\projects`（`Z_PROJECTS_DIR`／`T_PROJECTS_DIR` 可覆蓋）。
 - 目錄：`<Projects>/<productSlug>/T-001/`（產品級）、`<Projects>/<productSlug>/<videoSlug>/Z-001…Z-005`（視頻級）。
 - 技能本體：`D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\`（repo：`fisherlo1995/R-remakeWorkflow`）。
 - 本機鏡像：`C:\Users\USER\.agents\skills\r-remakeworkflow\`、`C:\Users\USER\AppData\Local\Doubao\User Data\Profile 1\.doubao\agent_mode\workspace\.user_skills\r-remakeworkflow\`（細寫目錄名）。

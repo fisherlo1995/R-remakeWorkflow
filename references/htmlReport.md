@@ -21,7 +21,7 @@
 6. **繁體中文、手機可讀**：`max-width: 1100px` 居中、字體 `system-ui`、表格外包 `overflow-x:auto`、卡片式區塊、可用 `<details>` 摺疊長文。
 7. 頁尾註明對應技能名（例「由 R-remakeWorkflow 產生」）與資料來源（上游檔案名）。
 8. 檔案大小 **≥ 2KB**（真報告，唔係空殼）；內文一定要有對應步驟嘅關鍵字（例 P-001 要有「產品分析」）。
-9. **位置與同步**：HTML 放在該步目錄（Projects 倉庫 `fisherlo1995/projects`：`<productSlug>/<videoSlug>/<步驟目錄>/`，R-001～R-005 用各自目錄；P-001 為 `<productSlug>/P-001/`，T-007～T-009 在 `<productSlug>/<videoSlug>/T-00x/`；本機預設 `E:\projects`）。HTML 出齊、質量門 PASS 之後，要用 `node R-remakeWorkflow/scripts/r-sync.mjs sync --path <該步目錄>` commit＋push；未同步唔算完成。HTML 內容唔可以出現本機絕對路徑。
+9. **位置與同步**：HTML 放在該步目錄（Projects 倉庫 `fisherlo1995/projects`：`<productSlug>/<videoSlug>/<步驟目錄>/`，R-001～R-005 用各自目錄；P-001 為 `<productSlug>/P-001/`，T-007～T-009 在 `<productSlug>/<videoSlug>/T-00x/`；本機預設 `D:\projects`）。HTML 出齊、質量門 PASS 之後，要用 `node R-remakeWorkflow/scripts/r-sync.mjs sync --path <該步目錄>` commit＋push；未同步唔算完成。HTML 內容唔可以出現本機絕對路徑。
 
 ## 2. 各步必需 HTML 檔名（放在該步目錄根）
 
