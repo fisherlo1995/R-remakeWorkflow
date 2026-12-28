@@ -142,5 +142,5 @@ non_diegetic_music:
 - 每鏡 `h3.cn`／`h3.en`／`telaAssets/prompts/<code>.txt`／`videoPrompts.json` 必須含一行（同一句全片一致）：
   - EN：`WHITEBOX PREVIZ REFERENCE: <Video 1> is a low-poly gray-box blocking previz for this shot only — follow its camera angle, lens/framing, subject blocking, screen direction and action timing; do NOT copy its clay colors, primitive shapes or lighting; final look comes from <Picture N> references and the description below.`
   - CN：`白模預演參考：<Video 1> 僅為本鏡灰盒走位預演——鏡位、焦段構圖、主體走位、螢幕方向與動作時序一律跟 <Video 1>；不得照抄其白模顏色、幾何造型或燈光；最終質感以 <Picture N> 資產參考與以下描述為準。`
-- `telaAssets/prompts/np.txt`＋`globalNegativePrompt` 加：`copying whitebox previz clay colors, gray-box placeholder look, low-poly mannequin shapes, previz overlay text`。
+- `telaAssets/prompts/np.txt`＋`globalNegativePrompt` 加：`copying whitebox previz clay colors, gray-box placeholder look, low-poly mannequin shapes, sculpted mannequin body, clay joint doll, previz overlay text`。
 - 純文字路人鏡（`refs: []`）同樣有本鏡白模 clip（T 端自動接），白模句照寫；`<Picture N>` 仍只代表該鏡 `refs[]` 圖片順序。
