@@ -28,6 +28,8 @@ metadata:
 
 # R-remakeWorkflow — 爆款改編流水線（R 系列唯一技能）
 
+> **帶鏡號審閱副本（2026-12-30 用戶定，R 系列適用）**：T 技能所有交付給用戶的 MP4 都係**帶鏡號副本**（畫面左上角燒錄該鏡鏡號 `A1`／`A8B`…）：Gate 1 `T-007\delivery\master_first_labeled.mp4`、Gate 2 `T-007\delivery\master_second_labeled.mp4`、Gate 3 `T-007\delivery\master_upscale_labeled.mp4`、T-009 `T-009\final_master_labeled.mp4`。乾淨母版 `master_*.mp4`／`final_master.mp4` 保持乾淨，只作審計／二采／超分來源／`shotQueue --approve` 的 SHA 校驗；`shotConcat --stage first|second|upscale --segment all` 完成後自動生成對應帶鏡號副本，`gate.mjs deliver` 自動生成／核對 final 副本並把 `displayFile`／`displaySha256` 記入 `deliveryState.json`；`gate.mjs status` 會顯示副本名及失效狀態（母版變／副本缺失／對不上母版 → 舊交付失效）。**R 系列不設劇本／台詞審閱版 Step 1Z、不用 `--skipAuditGate`**：一采完成 → 直接 T-008 逐鏡審計 → 全部 PASS → 合成一采母版（帶鏡號副本）→ Gate 1 發帶鏡號副本。
+
 > 原 `r0-remakeWorkflow`／`r2-videoTeardown`／`r3-swapPlan`／`r4-remakeProduction`／`r5-promptOptimize` 已合併成本技能，舊 5 個 R 技能已移除。
 > 本技能包辦 Step 1～Step 5；Step 5 完成後**直接進入**已合併 T-007／T-008／T-009 的單一 T 技能：`T-telaPipeline`（無須再詢問用戶是否進入 T 技能）。
 > 開工前先讀本文件；細節看 `references/`（`assetCardSpec.md`、`promptSpec.md`、`teardownGuide.md`、`swapGuide.md`、`optimizationDimensions.md`、`preflightAndCompliance.md`、`htmlReport.md`、各 `*Template.md`）。
