@@ -394,7 +394,8 @@ function checkPerShot(dir, tela, seg, chk) {
     g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
     g9notes.length = 0;
     for (const x of list) {
-      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'R-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
+      // 2026-12-31 修正：音頻資產（如 VO01 的 audio/VO01_voice.wav）相對 R-004 根目錄，不一定在 refs/ 下
+      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'R-004', 'refs', x.refFile)) && !existsSync(join(dirname(dir), 'R-004', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
     }
   }
   chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
@@ -600,7 +601,8 @@ function main() {
     g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
     g9notes.length = 0;
     for (const x of list) {
-      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'R-004', 'refs', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
+      // 2026-12-31 修正：音頻資產（如 VO01 的 audio/VO01_voice.wav）相對 R-004 根目錄，不一定在 refs/ 下
+      if (x.status === 'ready' && x.refFile && !existsSync(join(dirname(dir), 'R-004', 'refs', x.refFile)) && !existsSync(join(dirname(dir), 'R-004', x.refFile))) { g9 = false; g9notes.push(`${x.id} refFile 缺檔 ${x.refFile}`); }
     }
   }
   chk('Z5-G9', g9, `assets.json 資產欄位與 refFile（${g9notes.join('；') || 'ok'}）`);
