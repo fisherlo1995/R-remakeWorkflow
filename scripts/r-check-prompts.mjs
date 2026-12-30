@@ -391,7 +391,9 @@ function checkPerShot(dir, tela, seg, chk) {
   if (existsSync(assetsFile)) {
     const a = readJson(assetsFile);
     const list = arr(a?.assets) ? a.assets : [];
-    g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
+    // 2026-12-31 修正：voice／audio 資產用 voicePromptCN／refFile，無 image promptCN「負面：」，不納入圖像 prompt 檢查
+    const isAudioAsset = (x) => ['voice', 'audio'].includes(String(x?.type || '').toLowerCase()) || /^VO/i.test(String(x?.id || ''));
+    g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && (isAudioAsset(x) || (str(x.promptCN) && x.promptCN.includes('負面：'))));
     g9notes.length = 0;
     for (const x of list) {
       // 2026-12-31 修正：音頻資產（如 VO01 的 audio/VO01_voice.wav）相對 R-004 根目錄，不一定在 refs/ 下
@@ -598,7 +600,9 @@ function main() {
   if (existsSync(assetsFile)) {
     const a = readJson(assetsFile);
     const list = arr(a?.assets) ? a.assets : [];
-    g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && str(x.promptCN) && x.promptCN.includes('負面：'));
+    // 2026-12-31 修正：voice／audio 資產用 voicePromptCN／refFile，無 image promptCN「負面：」，不納入圖像 prompt 檢查
+    const isAudioAsset = (x) => ['voice', 'audio'].includes(String(x?.type || '').toLowerCase()) || /^VO/i.test(String(x?.id || ''));
+    g9 = list.length >= 1 && list.every(x => x && str(x.id) && str(x.type) && str(x.name) && (isAudioAsset(x) || (str(x.promptCN) && x.promptCN.includes('負面：'))));
     g9notes.length = 0;
     for (const x of list) {
       // 2026-12-31 修正：音頻資產（如 VO01 的 audio/VO01_voice.wav）相對 R-004 根目錄，不一定在 refs/ 下
