@@ -1,6 +1,6 @@
 ---
 name: R-remakeWorkflow
-version: 3.13.0
+version: 3.14.0
 description: R 系列唯一技能（五步一體，已整合原 r0-remakeWorkflow／r2-videoTeardown／r3-swapPlan／r4-remakeProduction／r5-promptOptimize，並蒸餾 short-drama-teardown 扒劇引擎至 R-001 高精度拆解通道：雙通道門禁、人物同人歸併／稱謂鎖名／逐句嘴型綁定、OS-VO 四維、防漏字、三段式逐字稿／還原劇本／骨架卡）。當用戶要把別人的抖音爆款視頻拆解、套用成自己產品／店舖的改編視頻時使用：①拆解＋抽取原片角色／場景／道具資產圖（R-001）→ ②替換方案（A／B／C／ABC… 完整版本方案＋總概括＋推薦，交用戶選擇／說「通過」寫 approval 才繼續，R-002）→ ③劇本＋完整演出台詞（沿用原視頻鏡號／時間碼／鏡長；只按已通過版本方案的內容換；只出 script，不出分鏡、不出資產提示詞；**R-003 不設台詞預審 Gate，寫完 check PASS 即直接入 Step 4**，R-003）→ ④分鏡＋資產卡提示詞（沿用原視頻結構＋逐鏡構圖鎖 compositionLock；進入 Step 4 後所有設定圖按提示詞自動用 seedream 5.5 生成；產品先查 P-001：有產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供；角色先查之前有無指定參考人像：有就用並生成 9:16 角色形象圖後立即自動生成 R-004 角色設定圖，無就問用戶，若用戶說「直接生成」則不用參考圖直接生成；提示詞只存檔、不在對話中主動發送，只有生成失敗時才單獨發失敗資產的提示詞，R-004）→ ⑤提示詞＋TELA assets（留在本技能內完成，R-005；寫提示詞前後先過六雷區合規與 **Fast Preflight 生成前預檢**〔A–F＋十道硬門〕，結果寫入 `optimizationLog.json` 的 `preflight`／`complianceReview`；完成後直接進入已合併 T-007／T-008／T-009 的單一 T 技能 `T-telaPipeline`，不再詢問用戶是否進入 T 技能；**R 系列首輪一采後直接進入 T-008 逐鏡審計（不套用 G 技能 Step 1Z 台詞審閱版，不做 --skipAuditGate 合成）：一采全片完成 → T-008 逐鏡審計全部 PASS → 合成完整一采 `master_first.mp4` → v0-sync → 立即以 RichMediaCard 發完整一采 MP4 給用戶（Gate 1）；用戶明確「通過」後才 --approve first 進入二采 → Gate 2 → 超分 → Gate 3 → T-009。台詞審閱（首輪一采 MP4＋逐鏡台詞表）只適用 G 技能**）。每個步驟的產物分開一個目錄保存；每步都要有文檔＋可離線 HTML；每一步開始前 pull、完成後 commit＋push GitHub Projects。每一步的退出碼 PASS 才算完成。當用戶問「R 系列怎麼用／下一步／這一步做什麼」時也用此技能。
 allowed-tools:
   - Read
@@ -124,6 +124,7 @@ node D:\Los-TELA-WebUI-Windows\skills\R-remakeWorkflow\scripts\r-sync.mjs sync -
    5. `productSheet` 產品設定圖：**圖生圖（image_to_image）**，以 P-001 產品圖或使用者產品參考圖為唯一輸入；**提示詞不得包含任何產品外觀／顏色／尺寸／材質／接口／插腳描述**，只寫保持一致、多視圖排版、背景與光線質感。
    - 角色生成順序（新規則）：先查之前有沒有指定參考人像 → 有：用參考圖生成 `roleImage`（9:16 全身）→ **立即自動**以角色形象圖作輸入跑 `roleSheet`（R-004 16:9 無頭四欄模板），中間不需等用戶通過；沒有：先問用戶提供參考人像，若用戶回覆「直接生成」則不用參考圖直接生成 `roleImage`，生成後同樣立即自動生成 `roleSheet`。全部生成後發圖交用戶確認角色卡／整體資產卡。場景／改動道具按提示詞自動以 seedream 5.5 生成（**場景順序固定：施工圖 `SCxx_PLAN`（室內＝鳥瞰俯視圖／戶外＝微縮模型圖）→ wide 主視角 `SCxx_BLOCKING` → 反打 `SCxx_OTS_*` 由同一施工圖＋wide image-to-image 派生**，見第 19 條）；產品先查 P-001：有分析報告產品資產圖直接用、只有產品圖才自動生成、兩樣都無先問用戶提供。資產 JSON 中圖生圖 prompt 必須寫 `mode:"image_to_image"` 與 `containsSubjectDescription:false`。
    - **所有生成／更新後的圖片（角色形象圖、角色設定圖、場景主視角、道具／寵物設定圖、產品設定圖、使用者提供的資產圖）必須直接在對話中以 `<RichMediaCard>` 圖片形式發給用戶**（用戶使用移動端查看）；不可只提供本地路徑、HTML 檔案或下載連結冒充交付。每張圖生成後立即發圖；角色形象圖生成後立即自動生成角色設定圖（不需要中間 Gate）；全部生成後交用戶確認。
+   - **🚨 資產圖移動端全量發圖鐵律（2026-12-31 用戶定，v3.14.0，硬性，全部 R-remakeWorkflow 流程適用）**：**所有資產圖生成完之後，必須把「全部」資產圖（不只新生成那張）逐張／分組用 `<RichMediaCard>` 以圖片訊息發到對話中，等用戶可以在移動端逐張查看；任何一張未發到對話＝未交付，不得講「已交付／已完成／請確認資產 Gate」。** 具體做法：① 每次發圖前先 `manage_environment get_current` 取當前 `project_directory`（每次對話可能不同，例：`C:\Users\USER\Doubao\chats\2026-12-31\new-chat-423`），把每張資產圖**複製**到該目錄並用清楚中文檔名（例：`C01_東海龍王_角色設定圖.png`），用絕對路徑放入 `<RichMediaCard>`（唔好用舊對話 folder、唔好只發 URL、唔好只發 `present_files`／HTML／路徑）；② 全量清單＝角色形象圖（9:16）＋角色設定圖（16:9）＋`Cxx_FACE.PNG` 臉部錨定＋場景 `SCxx_CAM_A.png` ＋ `SCxx_CAM_B.png`（兩張都要發，唔可以只發 CAM_A）＋改動道具設定圖＋產品設定圖；③ 每個 `<RichMediaCard>` 最多 6 個 ref，超出就分多個 card（例：角色一組、場景一組、產品一組），每張都要有引言講明係邊張；④ 生成失敗重抽或修改後重新生成嘅圖，要重新複製及重新發該張（連同今次更新嘅全部圖）；⑤ 未把全部資產圖以圖片發到對話之前，不得叫用戶「確認資產」、不得寫 `userApproval=approved`、不得入 R-004 E 白模 previz／R-005。
    - **只保存 CN**：`promptPack` 各條只設 `promptCN`（已包含末尾「負面：」段），**不保存 `promptEN`／`negativeEN`**，`.md／.html` 也只顯示中文提示詞，不列 EN 版本或獨立負面區塊。角色類 CN 負面至少包含：塑料皮膚、過度磨皮、玻璃眼、數字人、遊戲 CG、五官漂移、肢體穿模、多餘手指、場景背景、家具、道具。
 
 16. **R-004 角色人聲（Voice）音頻資產（2026-12-24 用戶明確要求，v3.5.0）**：R-004 資產卡新增 `type:"voice"` 音頻資產，**固定每個有台詞角色的音色**，必須綁定角色 ID：
@@ -448,7 +449,7 @@ R-004/
 - [ ] **角色鎖（Z4-G10）**：每張 `character` 卡有 `characterLock{cn,en}`（8 項臉部錨點＋不換臉句）、`roleImage.promptCN` 含 `characterLock.cn`、`faceRef:"Cxx_FACE.PNG"`；`refs/Cxx_FACE.PNG` 正面臉部裁切（非 AI 重畫、長邊 ≥512px）已生成並用 `<RichMediaCard>` 發用戶
 - [ ] **角色參考人像只採臉型五官（Z4-G11）**：有 `generation.userRef` 的角色已寫 `referenceScope:"face_shape_and_features_only"`＋`editScope`；`roleImage.promptCN` 明寫只採臉型五官、保留原髮型／服飾／鬚髮／疤痕等；原角色髮型、服飾、鬍鬚、疤痕、飾物冇被參考人像覆蓋
 - [ ] 未改動道具只有 `detailedDescription`＋錨點（無生成圖）；改動道具已生成 16:9
-- [ ] 所有生成／更新後的圖片已直接在對話中以圖片卡（`<RichMediaCard>`）發給用戶，不是只給路徑、HTML 或下載連結
+- [ ] 所有生成／更新後的圖片已直接在對話中以圖片卡（`<RichMediaCard>`）發給用戶，不是只給路徑、HTML 或下載連結；**全部資產圖（角色形象圖、角色設定圖、Cxx_FACE.PNG、場景 CAM_A＋CAM_B、改動道具、產品設定圖）已逐張／分組以圖片訊息發到對話供移動端查看，冇漏任何一張、冇只發一部分**
 - [ ] 全部資產圖生成後交用戶確認；用戶明確通過角色卡／整體資產卡後才進 R-005
 - [ ] `r-check-storyboard.mjs` PASS；`r-check-assets.mjs --prompts-only` PASS；生成完成後 `r-check-assets.mjs` PASS
 - [ ] **r44 前置避坑表**：`storyboard.md` 已有 `## r44 前置避坑表`（人物／爆炸目標＋單色＋onset 幀／產品三態位置／道具白名單禁物／台詞易混字拼音／場景錨 A/B＋畫幅／風險鎖），`storyboard.json` 有 `riskFlags[]`（可選欄位）
