@@ -73,6 +73,9 @@ metadata:
 >
 > **v3.14.0 新增（2026-12-31 用戶定｜動作類＝TELA 武戲預設）**：用戶講「**打斗戏／打鬥戲／動作戲／动作戏／武戏／武戲**」＝R-005 完成後入 T 技能（`T-telaPipeline`）生成時，**T-007 一采、二采、重抽全部用 TELA 武戲預設 `--scene action`**（一采 `er_sde`／`steps 15`／`cfg 1`＋固定 knots；二采 `er_sde`／3 步／`denoise 0.75`）。`shotQueue.mjs`／`telaGenerate.mjs` 的 `--scene` 默認 `balanced`，**一定要顯式寫 `--scene action`**：`shotQueue.mjs --folder "<branch>" --stage first --auto --scene action`、二采 `--stage second … --scene action`、重抽 `--stage first --code <鏡> --force --scene action`。R-004 分鏡（`action`）與 R-005 提示詞照動作場面寫，入 T 後唔好漏傳 `--scene action`。
 
+>
+> **v3.15.0 新增（2027-01-01 用戶定｜原片對位＝一模一樣照原片）**：用戶：「我需要根据原视频，基本上是一模一样地按照原视频这样生成出来，只不过换了角色和场景，以及最后的两镜，其他的基本上包括运镜、构图等都需要一模一样。」R 系列重製**除用戶指明例外鏡（例：最後兩鏡 S28／S29 產品展示照新設計）外，每一鏡都要對齊 `R-001/source/source.mp4` 原鏡**：鏡別時長（同幀數 ±1 幀）／鏡頭大小／機位高低角度（平視／仰拍／俯拍）／焦距 mm／運鏡路徑同速度／主體喺畫面位置同高度佔比／朝向／進出畫方向／背景構圖元素／光線色調；**只換角色（Cxx）同場景（SCxx）**，唔改鏡序、唔併鏡拆鏡、唔加原片冇嘅主體。做法：① 逐鏡讀 `R-001/rea/breakdown.json`＋`R-001/rea/shots/shot_XXX.jpg`＋原片逐幀抽格量度（主體高度比例／位置／鏡頭走向）；② **R-004 `whitebox/previz.json` 照 `R-001/whitebox/previz.json` 同名鏡（Sxx）嘅 `camera.keys`／`lensKeys`／`cast[].p`／`anim`／`sets`／`setItems` 改寫**（唔准自己創作機位；缺嘅背景元素用 `setItems` 內聯加，唔好刪）；③ R-004 `storyboard.json` 該鏡 `shotSize／camera／angle／subjectPosition／lens／action` 同 R-005 提示詞（`h3Prompts` 中英＋`telaAssets/prompts/<code>.txt`）要逐項寫實原片構圖＋運鏡；④ 改完白模照 T 鐵則 19③ 重渲＋重審 `whiteboxAudit.json`＋`storyboardCoverageCheck --scope production` PASS 先入 T-007；⑤ T-008 逐鏡審計加「原片對位核對」（`auditFindings.json.originalAlignment`），構圖／運鏡／主體佔比偏離原鏡＝FAIL（唔准 PASS＋limitation）。⚠ 教訓（`douyin-7721735556439085647` A4／A13）：只照自己改寫過嘅分鏡文字做白模同 prompt，A4 變純黑虛空俯視齒輪陣（原片：極近背影→急速拉遠升高→高位俯視深藍殿宇同心環→緩推）、A13 變白底一支青銅火柱（原片：五指山形巨岩山＋火海＋悟空背影喺下中佔高 28%、低機位仰望）＝偏離原片即 FAIL。
+
 ---
 
 ## 專案根目錄與環境
