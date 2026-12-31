@@ -70,6 +70,9 @@ metadata:
 >
 > **v3.12.0 新增（2026-12-27 用戶定｜白模 previz 入正式流程）**：**先白模、後渲染**。① **R-001 拆解＋原片資產圖之後**新增必做「**原片白模影片**」（`R-001/whitebox/`）：用 T 技能的共用工具 `T-telaPipeline\scripts\whiteboxPreviz.mjs`（Blender Workbench 灰盒）按 `teardown.json` 的 `shots[]` 逐鏡生成 `clips/<鏡號>.mp4`＋`whitebox_master.mp4`＋`whitebox_manifest.json`＋`whiteboxAudit.json`（見 Step 1 第 6C 步）；② **R-004 資產圖全部生成並獲用戶明確通過之後、R-005 之前**新增必做「**分鏡白模影片**」（`R-004/whitebox/`）：按 `R-004/storyboard.json` 逐鏡 `compositionLock` 逐鏡渲染，`shots[].code`／`frames` 與之後 R-005 `segments.json` 逐字一致；先看白模確認機位／走位／時序，再進 R-005 整理素材（見 Step 4「E. 分鏡白模影片」）；③ **R-005 提示詞**每鏡必須加白模參考句提及 `<Video 1>`（`h3.cn`／`h3.en`／`telaAssets/prompts/<code>.txt`），`np.txt` 加禁照抄灰模色／灰盒造型負面詞；白模 clip 不入 `telaAssets/refs/`，由 T-007 `shotPlanLib` 自動把 `R-004/whitebox/clips/<code>.mp4` 接入該鏡 refs＝TELA `<Video 1>`（不佔 9 張圖片名額）；④ 規範全文：`D:\Los-TELA-WebUI-Windows\skills\T-telaPipeline\references\whitebox-previz.md`。**已廢止的 360° 白模環視影片／equirect 全景不在本條範圍，繼續禁用。**
 
+>
+> **v3.14.0 新增（2026-12-31 用戶定｜動作類＝TELA 武戲預設）**：用戶講「**打斗戏／打鬥戲／動作戲／动作戏／武戏／武戲**」＝R-005 完成後入 T 技能（`T-telaPipeline`）生成時，**T-007 一采、二采、重抽全部用 TELA 武戲預設 `--scene action`**（一采 `er_sde`／`steps 15`／`cfg 1`＋固定 knots；二采 `er_sde`／3 步／`denoise 0.75`）。`shotQueue.mjs`／`telaGenerate.mjs` 的 `--scene` 默認 `balanced`，**一定要顯式寫 `--scene action`**：`shotQueue.mjs --folder "<branch>" --stage first --auto --scene action`、二采 `--stage second … --scene action`、重抽 `--stage first --code <鏡> --force --scene action`。R-004 分鏡（`action`）與 R-005 提示詞照動作場面寫，入 T 後唔好漏傳 `--scene action`。
+
 ---
 
 ## 專案根目錄與環境
@@ -515,7 +518,7 @@ R-005/
 6. **質量門 ⛔**：`node …\scripts\r-check-prompts.mjs <…>/R-005` → PASS（Z5-G1…G14；含角色鎖 Z5-G14）。
 7. **sync**：`r-sync.mjs sync --path <productSlug>/<videoSlug>/R-005 --message "R-005 提示詞＋telaAssets"`。
 8. **直接進入 T 技能（R 系列首輪一采 → 直接 T-008 審計 → 完整一采 MP4）**：Step 5 PASS＋sync 後，**直接使用** `T-telaPipeline`（已合併 T-007／T-008／T-009）開始生成，**不再詢問用戶是否進入 T 技能**；不得分開叫用 `T-telaPipeline`／`T-telaPipeline`／`T-telaPipeline`。R 系列**不套用 G 技能 Step 1Z 台詞審閱版**。
-   - **首輪一采**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采。
+   - **首輪一采**：`shotQueue.mjs --folder "<branch>" --stage first --auto` 完成全片一采（**動作類影片／用戶講「打斗戏／動作戲」→ 加 `--scene action`，之後二采、重抽同樣帶 `--scene action`**）。
    - **直接 T-008 逐鏡逐幀審計**：逐鏡核語意、調度、台詞讀音、口型、手勢、產品用法、站位、跨鏡連續性、首尾錨 bleed；全部 PASS 後才可合成。
    - **合成完整一采**：`shotConcat.mjs --folder "<branch>" --stage first --segment all`（正式合成，**不加 `--skipAuditGate`**）→ `master_first.mp4` → `v0-sync` 同步 → **當次以 `<RichMediaCard>` 發完整一采 MP4 給用戶（Gate 1）**（移動端先 `FileBatchUpload` 取 URL），等用戶明確回覆「通過」。R 系列不交付台詞審閱版、不要求先核對台詞。
    - **用戶提出修改** → 按 Step 3 第 6 點改齊 R-003／R-004／R-005 三層 → 重跑 check PASS → sync → `shotQueue.mjs --stage first --code <受影響鏡> --force`（一采一改，保留其他鏡下游）→ 重跑 T-008 受影響鏡全部 PASS → `shotConcat.mjs --stage first --segment all` 重拼完整一采 → 再發完整一采 MP4。
